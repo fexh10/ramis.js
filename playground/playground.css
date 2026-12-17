@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-family: system-ui, sans-serif;
+  background: #f3f5fa;
+}
+
+main {
+  padding: 2rem 3rem;
+  border-radius: 1rem;
+  border-top: 4px solid var(--ramis-accent);
+}
+
+h1,
+p {
+  margin: 0;
+}
+p {
+  margin-top: 0.5rem;
+}

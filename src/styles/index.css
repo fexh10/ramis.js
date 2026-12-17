@@ -1,0 +1,12 @@
+@import 'tailwindcss/theme.css' layer(theme) prefix(ramis);
+@import 'tailwindcss/utilities.css' layer(utilities) source('..');
+@source inline('ramis:isolate');
+
+.ramis-root {
+  --ramis-background: #fff;
+  --ramis-foreground: #192338;
+  --ramis-accent: #5055c8;
+
+  background-color: var(--ramis-background);
+  color: var(--ramis-foreground);
+}
