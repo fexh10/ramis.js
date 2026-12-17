@@ -3,6 +3,7 @@
 @import './layout.css';
 @import './toolbar.css';
 @import './overlay.css';
+@import './tools.css';
 
 :where(.ramis-root) {
   --ramis-shell-background: #111b2b;
@@ -17,6 +18,7 @@
   --ramis-toolbar-radius: 10px;
   --ramis-toolbar-height: 48px;
   --ramis-toolbar-gap: 10px;
+  --ramis-tools-height: 82px;
 }
 
 .ramis-root {

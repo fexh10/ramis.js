@@ -1,27 +1,78 @@
 import type { KeyboardEvent } from 'react'
 import type { PresentationState } from './context'
+import type { PresentationTool } from '../tools/config'
+
+interface ToolShortcuts {
+  select(tool: PresentationTool): void
+  toggle(): void
+  undo(): boolean
+  redo(): boolean
+}
+
+const toolKeys: Partial<Record<string, PresentationTool>> = {
+  v: 'pointer',
+  l: 'laser',
+  p: 'pen',
+  h: 'highlighter',
+  e: 'eraser',
+}
+
+function handleToolKey(
+  event: KeyboardEvent<HTMLElement>,
+  tools: ToolShortcuts,
+) {
+  const { target, altKey, ctrlKey, metaKey, shiftKey, repeat } = event
+  const interactive =
+    target instanceof Element &&
+    target.closest(
+      'button,a[href],summary,[tabindex],[role="button"],[role="tab"],[role="slider"],[role="menuitem"]',
+    )
+  if (
+    altKey ||
+    (interactive &&
+      interactive.closest('.ramis-viewport')?.closest('.ramis-root') ===
+        event.currentTarget)
+  )
+    return false
+  const key = event.key.toLowerCase()
+  if (ctrlKey || metaKey)
+    return key === 'z' && (shiftKey ? tools.redo() : tools.undo())
+  if (key === 't' && !repeat) {
+    tools.toggle()
+    return true
+  }
+  const tool = Object.hasOwn(toolKeys, key) ? toolKeys[key] : undefined
+  if (!tool) return false
+  tools.select(tool)
+  return true
+}
 
 export function handleKey(
   event: KeyboardEvent<HTMLElement>,
   state: PresentationState,
-  overlayOpen = false,
+  shortcuts: {
+    tools?: ToolShortcuts
+    toggleNavigation?: () => void
+    panel?: { selectTool?: (tool: 'pointer' | 'laser') => void }
+  },
 ) {
   const { target, key, ctrlKey, metaKey, altKey, defaultPrevented } = event
-  if (
-    defaultPrevented ||
-    ctrlKey ||
-    metaKey ||
-    altKey ||
-    event.nativeEvent.isComposing
-  )
-    return
+  if (defaultPrevented || event.nativeEvent.isComposing) return
   if (
     target instanceof Element &&
-    target.closest(
-      'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]',
-    )
+    (target.closest('.ramis-root') !== event.currentTarget ||
+      target.closest(
+        'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]',
+      ))
   )
     return
+
+  const { tools, toggleNavigation, panel } = shortcuts
+  if (!panel && tools && handleToolKey(event, tools)) {
+    event.preventDefault()
+    return
+  }
+  if (ctrlKey || metaKey || altKey) return
 
   if (key === 'f' || key === 'F') {
     if (
@@ -36,7 +87,27 @@ export function handleKey(
     void state.toggleFullscreen()
     return
   }
-  if (overlayOpen || !state.isReady) return
+  const letter = key.toLowerCase()
+  if (panel) {
+    if (panel.selectTool && (letter === 'v' || letter === 'l')) {
+      panel.selectTool(letter === 'v' ? 'pointer' : 'laser')
+      event.preventDefault()
+    }
+    return
+  }
+  if (letter === 'n' && toggleNavigation && !event.repeat) {
+    toggleNavigation()
+    event.preventDefault()
+    return
+  }
+  if (
+    !state.isReady ||
+    (target instanceof Element &&
+      target.closest(
+        '[role="menu"],[role="tablist"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="listbox"],[role="grid"],[role="tree"]',
+      ))
+  )
+    return
   switch (key) {
     case 'ArrowLeft':
     case 'PageUp':

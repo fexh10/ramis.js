@@ -82,6 +82,10 @@ export function App() {
         <Slide id="start" title="Introduction" className="demo">
           <h1>Ramis.js</h1>
           <p>Use ← and → to move. Press F for fullscreen.</p>
+          <p>
+            In fullscreen, press N to toggle navigation and T to toggle
+            presentation tools.
+          </p>
         </Slide>
         <Slide title="Layout" className="demo">
           <h2>One canvas</h2>
@@ -124,6 +128,10 @@ export function App() {
               The API looks up the order and returns its current status to the
               browser.
             </p>
+            <p>
+              Press L and drag for a temporary mark. Press V to use the panel
+              normally.
+            </p>
           </DetailPanel>
           <DetailPanel id="messages" title="Order lookup">
             <RequestTabs />
@@ -131,7 +139,10 @@ export function App() {
         </Slide>
         <Slide title="React state" className="demo">
           <h2>Local state</h2>
-          <p>Click, leave this slide, then come back.</p>
+          <p>
+            Press V and click the counter. Draw around it with P, then leave
+            this slide and return.
+          </p>
           <Counter />
         </Slide>
         <Slide title="Keyboard input" className="demo">
@@ -142,8 +153,16 @@ export function App() {
           />
           <p>Click outside the field to resume navigation.</p>
         </Slide>
-        <Slide title="Presentation state" className="demo">
-          <h2>Live state</h2>
+        <Slide title="Presentation state" className="demo demo-dark">
+          <h2>Annotate the slide</h2>
+          <p>
+            Press L and drag for a temporary underline. Use H to highlight the
+            text, P to underline it, or E to erase a saved mark.
+          </p>
+          <p>
+            Use Undo, Redo, or Clear in the tools toolbar. Press F or resize the
+            window to check that your marks stay aligned.
+          </p>
           <Status />
         </Slide>
       </Presentation>

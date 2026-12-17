@@ -110,10 +110,32 @@
   margin-left: auto;
   flex: none;
 }
+.ramis-panel-body {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
 .ramis-panel-content {
   overflow: auto;
   overscroll-behavior: contain;
   padding: min(5%, 28px);
+}
+.ramis-panel-content[data-laser] {
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.ramis-panel-content[data-laser] * {
+  cursor: inherit;
+}
+.ramis-panel-laser {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  pointer-events: none;
 }
 .ramis-panel-content:focus-visible {
   outline: 2px solid currentColor;

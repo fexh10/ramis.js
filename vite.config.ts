@@ -16,6 +16,8 @@ export default defineConfig({
         'src/react/overlay.ts',
         'src/react/Toolbar.tsx',
         'src/react/SlideMenu.tsx',
+        'src/react/tools',
+        'src/tools/{canvas,geometry,history,laser,pointerGesture,surface}.ts',
       ],
       entryRoot: 'src',
     }),

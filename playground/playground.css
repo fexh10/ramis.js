@@ -20,6 +20,10 @@ main {
   gap: 40px;
   font-size: 48px;
 }
+.demo-dark {
+  background: #111827;
+  color: #f1f5f9;
+}
 .demo :is(h1, h2, p) {
   margin: 0;
 }

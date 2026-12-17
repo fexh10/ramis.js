@@ -1,5 +1,6 @@
 .ramis-toolbar,
-.ramis-slide-menu {
+.ramis-slide-menu,
+.ramis-tool-settings {
   box-sizing: border-box;
   background: var(--ramis-toolbar-background);
   color: var(--ramis-toolbar-foreground);
@@ -39,7 +40,12 @@
   background: var(--ramis-toolbar-hover);
 }
 .ramis-toolbar
-  button:is(:enabled:active, [aria-expanded='true'], [aria-checked='true']) {
+  button:is(
+    :enabled:active,
+    [aria-expanded='true'],
+    [aria-checked='true'],
+    [aria-pressed='true']
+  ) {
   background: var(--ramis-toolbar-active);
 }
 .ramis-toolbar button:focus-visible {

@@ -4,6 +4,7 @@ import {
   isValidElement,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -22,6 +23,10 @@ import { PresentationContext } from './context'
 import { OverlayContext, useOverlayState } from './overlay'
 import { handleKey } from './keyboard'
 import { Toolbar } from './Toolbar'
+import { AnnotationSurface } from './tools/AnnotationSurface'
+import { ToolsToolbar } from './tools/ToolsToolbar'
+import { ToolsContext, usePresentationTools } from './tools/context'
+import type { PresentationToolsOptions } from '../tools/config'
 import { Slide } from './Slide'
 import type { SlideProps } from './Slide'
 
@@ -31,6 +36,7 @@ export interface PresentationProps {
   initialSlide?: number
   transition?: Transition
   showToolbar?: boolean
+  tools?: PresentationToolsOptions
   className?: string
 }
 
@@ -50,10 +56,15 @@ export function Presentation({
   initialSlide = 0,
   transition = 'none',
   showToolbar = true,
+  tools,
   className = '',
 }: PresentationProps) {
   const root = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
+  const slideCanvas = useRef<HTMLDivElement>(null)
+  const layoutAnnotations = useRef<(() => void) | null>(null)
+  const toolsId = useId()
+  const focusTools = useRef(false)
   const engine = useRef<PresentationEngine | null>(null)
   const slides = useMemo(() => metadata(children), [children])
   const [state, setState] = useState<EngineState>({
@@ -61,13 +72,86 @@ export function Presentation({
     currentIndex: 0,
     totalSlides: slides.length,
   })
-  const [isFullscreen, setFullscreen] = useState(false)
+  const [fullscreen, setFullscreen] = useState({
+    active: false,
+    navigation: false,
+    tools: false,
+  })
+  const [normalToolsOpened, setNormalToolsOpened] = useState(false)
+  const isFullscreen = fullscreen.active
 
+  const toolState = usePresentationTools(slideCanvas, tools)
+  const normalToolsVisible =
+    !isFullscreen && toolState.enabled && toolState.normalExpanded
   const overlay = useOverlayState(
     root,
     state.currentIndex,
-    showToolbar && !isFullscreen,
+    toolState.enabled && toolState.activeTool === 'laser',
   )
+  const mainVisible = showToolbar && (!isFullscreen || fullscreen.navigation)
+  const toolsVisible = isFullscreen
+    ? toolState.enabled && fullscreen.tools
+    : normalToolsVisible
+  const slideId = slides[state.currentIndex]?.id
+  const annotationSlide =
+    slideId && slides.filter(({ id }) => id === slideId).length === 1
+      ? slideId
+      : state.currentIndex
+
+  function restoreToolbarFocus() {
+    if (
+      !root.current
+        ?.querySelector(':scope > .ramis-tools-panel')
+        ?.contains(document.activeElement)
+    )
+      return
+    const trigger = root.current?.querySelector<HTMLButtonElement>(
+      ':scope > [data-ramis-controls]:not([aria-hidden="true"]) [aria-controls="' +
+        toolsId +
+        '"]',
+    )
+    const destination = trigger ?? root.current
+    destination?.focus({ preventScroll: true })
+  }
+
+  function toggleTools(keyboard: boolean) {
+    if (keyboard && !toolsVisible) focusTools.current = true
+    if (toolsVisible) closeTools()
+    else if (isFullscreen)
+      setFullscreen((current) => ({ ...current, tools: true }))
+    else {
+      setNormalToolsOpened(true)
+      toolState.setNormalExpanded(true)
+    }
+  }
+
+  function closeTools() {
+    restoreToolbarFocus()
+    if (isFullscreen) setFullscreen((current) => ({ ...current, tools: false }))
+    else toolState.setNormalExpanded(false)
+  }
+
+  function toggleNavigation() {
+    if (
+      mainVisible &&
+      root.current?.querySelector(':scope > .ramis-toolbar :focus')
+    )
+      root.current.focus({ preventScroll: true })
+    setFullscreen((current) => ({
+      ...current,
+      navigation: !current.navigation,
+    }))
+  }
+
+  useLayoutEffect(() => {
+    if (!toolsVisible || !focusTools.current) return
+    focusTools.current = false
+    root.current
+      ?.querySelector<HTMLButtonElement>(
+        ':scope > .ramis-tools-panel [aria-pressed="true"]',
+      )
+      ?.focus({ preventScroll: true })
+  }, [toolsVisible])
 
   useEffect(() => {
     const element = root.current!
@@ -84,7 +168,10 @@ export function Presentation({
           : nextState,
       )
     })
-    const resize = () => instance.layout()
+    const resize = () => {
+      instance.layout()
+      layoutAnnotations.current?.()
+    }
     const observer =
       typeof ResizeObserver === 'function'
         ? new ResizeObserver(resize)
@@ -93,12 +180,19 @@ export function Presentation({
     function fullscreenChanged() {
       const active = document.fullscreenElement === element
       if (
-        active &&
-        !element.querySelector(':scope > .ramis-overlay') &&
-        !viewport.current?.contains(document.activeElement)
+        (active &&
+          !element.querySelector(':scope > .ramis-overlay') &&
+          !viewport.current?.contains(document.activeElement)) ||
+        (!active &&
+          element.hasAttribute('data-fullscreen') &&
+          element.querySelector(':scope > [data-ramis-controls] :focus'))
       )
         element.focus({ preventScroll: true })
-      setFullscreen(active)
+      setFullscreen((current) =>
+        current.active === active
+          ? current
+          : { active, navigation: false, tools: false },
+      )
     }
     document.addEventListener('fullscreenchange', fullscreenChanged)
     fullscreenChanged()
@@ -119,6 +213,7 @@ export function Presentation({
 
   useLayoutEffect(() => {
     engine.current?.layout()
+    layoutAnnotations.current?.()
   }, [isFullscreen, showToolbar])
 
   const toggleFullscreen = useCallback(async () => {
@@ -164,13 +259,86 @@ export function Presentation({
         data-fullscreen={isFullscreen || undefined}
         style={{ aspectRatio: aspectRatio.replace(':', ' / ') }}
         className={`ramis-root ramis:isolate ${className}`.trim()}
-        onKeyDown={(event) => handleKey(event, value, !!overlay.active)}
+        onClickCapture={(event) => {
+          const button =
+            event.target instanceof Element && event.target.closest('button')
+          if (
+            button &&
+            button.closest('[data-ramis-controls]')?.parentElement ===
+              event.currentTarget &&
+            !event.currentTarget.contains(document.activeElement)
+          )
+            button.focus({ preventScroll: true })
+        }}
+        onKeyDown={(event) =>
+          handleKey(event, value, {
+            panel: overlay.active
+              ? {
+                  selectTool: toolState.enabled
+                    ? overlay.setPanelTool
+                    : undefined,
+                }
+              : undefined,
+            toggleNavigation:
+              isFullscreen && showToolbar ? toggleNavigation : undefined,
+            tools: toolState.enabled
+              ? {
+                  select: toolState.setActiveTool,
+                  toggle: () => toggleTools(true),
+                  undo: () => toolState.history.undo(annotationSlide),
+                  redo: () => toolState.history.redo(annotationSlide),
+                }
+              : undefined,
+          })
+        }
       >
         <OverlayContext.Provider value={overlay}>
-          <div ref={viewport} className="ramis-viewport">
-            <div className="ramis-canvas">{children}</div>
-          </div>
-          {showToolbar && !isFullscreen && <Toolbar />}
+          <ToolsContext.Provider value={toolState}>
+            <div ref={viewport} className="ramis-viewport">
+              <div ref={slideCanvas} className="ramis-canvas">
+                {children}
+              </div>
+              {toolState.enabled && state.isReady && (
+                <AnnotationSurface
+                  root={root}
+                  viewport={viewport}
+                  slideCanvas={slideCanvas}
+                  layoutRef={layoutAnnotations}
+                  slide={annotationSlide}
+                  slideIndex={state.currentIndex}
+                  suspended={!!overlay.active}
+                  fullscreen={isFullscreen}
+                />
+              )}
+            </div>
+            {showToolbar && (!isFullscreen || !overlay.active) && (
+              <Toolbar
+                key={isFullscreen ? 'fullscreen' : 'embedded'}
+                visible={mainVisible}
+                blocked={!!overlay.active}
+                tools={
+                  toolState.enabled
+                    ? {
+                        id: toolsId,
+                        expanded: toolsVisible,
+                        toggle: () => toggleTools(false),
+                      }
+                    : undefined
+                }
+              />
+            )}
+            {toolState.enabled &&
+              (isFullscreen ? !overlay.active : normalToolsOpened) && (
+                <ToolsToolbar
+                  id={toolsId}
+                  slide={annotationSlide}
+                  visible={toolsVisible}
+                  blocked={!!overlay.active}
+                  fullscreen={isFullscreen}
+                  close={closeTools}
+                />
+              )}
+          </ToolsContext.Provider>
         </OverlayContext.Provider>
       </div>
     </PresentationContext.Provider>

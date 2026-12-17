@@ -18,10 +18,11 @@ interface ActivePanel {
 export function useOverlayState(
   root: RefObject<HTMLElement | null>,
   index: number,
-  toolbarVisible: boolean,
+  laserActive: boolean,
 ) {
   const registry = useRef(new Map<string, Set<symbol>>())
   const [active, setActive] = useState<ActivePanel | null>(null)
+  const [panelTool, setPanelTool] = useState<'pointer' | 'laser'>('pointer')
   const actions = useMemo(
     () => ({
       register(id: string, token: symbol) {
@@ -50,13 +51,10 @@ export function useOverlayState(
 
   useLayoutEffect(() => {
     if (!active) return
-    const background = active.root.querySelectorAll(
-      ':scope > :is(.ramis-viewport,.ramis-toolbar)',
-    )
-    background.forEach((element) => element.setAttribute('inert', ''))
-    return () =>
-      background.forEach((element) => element.removeAttribute('inert'))
-  }, [active, toolbarVisible])
+    const viewport = active.root.querySelector(':scope > .ramis-viewport')
+    viewport?.setAttribute('inert', '')
+    return () => viewport?.removeAttribute('inert')
+  }, [active])
 
   useLayoutEffect(() => {
     if (!active) return
@@ -76,6 +74,8 @@ export function useOverlayState(
     () => ({
       ...actions,
       active,
+      panelTool,
+      setPanelTool,
       open(id: string, trigger: HTMLElement) {
         const token = registry.current.get(id)?.values().next().value
         if (!token) {
@@ -83,11 +83,13 @@ export function useOverlayState(
             console.warn(`Ramis.js: no DetailPanel registered for "${id}".`)
           return
         }
-        if (root.current && !active)
+        if (root.current && !active) {
+          setPanelTool(laserActive ? 'laser' : 'pointer')
           setActive({ token, root: root.current, trigger, index })
+        }
       },
     }),
-    [actions, active, index, root],
+    [actions, active, index, root, laserActive, panelTool],
   )
 }
 

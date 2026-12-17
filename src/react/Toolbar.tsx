@@ -1,4 +1,10 @@
-import { ChevronLeft, ChevronRight, Maximize } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Maximize,
+  Minimize,
+  PenTool,
+} from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { usePresentation } from './context'
 import { SlideMenu } from './SlideMenu'
@@ -76,7 +82,15 @@ function SlideCounter({
   )
 }
 
-export function Toolbar() {
+export function Toolbar({
+  visible,
+  blocked,
+  tools,
+}: {
+  visible: boolean
+  blocked: boolean
+  tools?: { id: string; expanded: boolean; toggle: () => void }
+}) {
   const restoreFocusRef = useRef(false)
   const {
     canPrevious,
@@ -84,13 +98,22 @@ export function Toolbar() {
     previous,
     next,
     currentIndex,
+    isFullscreen,
     toggleFullscreen,
   } = usePresentation()
+  const fullscreenLabel = isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
+  const FullscreenIcon = isFullscreen ? Minimize : Maximize
 
   return (
     <div
       role="group"
       aria-label="Presentation controls"
+      aria-hidden={!visible || blocked || undefined}
+      data-ramis-controls=""
+      data-fullscreen-controls={isFullscreen || undefined}
+      ref={(element) => {
+        element?.toggleAttribute('inert', !visible || blocked)
+      }}
       className="ramis-toolbar ramis:flex ramis:items-center ramis:justify-self-center"
     >
       <button
@@ -102,7 +125,10 @@ export function Toolbar() {
       >
         <ChevronLeft aria-hidden size={20} />
       </button>
-      <SlideCounter key={currentIndex} restoreFocusRef={restoreFocusRef} />
+      <SlideCounter
+        key={visible ? currentIndex : 'counter-hidden'}
+        restoreFocusRef={restoreFocusRef}
+      />
       <button
         type="button"
         aria-label="Next slide"
@@ -113,19 +139,31 @@ export function Toolbar() {
         <ChevronRight aria-hidden size={20} />
       </button>
       <span className="ramis-divider" />
-      <SlideMenu />
+      <SlideMenu key={visible ? 'menu-visible' : 'menu-hidden'} />
+      {tools && (
+        <button
+          type="button"
+          aria-label="Toggle presentation tools"
+          title="Presentation tools (T)"
+          aria-expanded={tools.expanded}
+          aria-controls={tools.expanded ? tools.id : undefined}
+          onClick={tools.toggle}
+        >
+          <PenTool aria-hidden size={18} />
+        </button>
+      )}
       <span className="ramis-divider" />
       <button
         type="button"
-        aria-label="Enter fullscreen"
-        title="Enter fullscreen (F)"
+        aria-label={fullscreenLabel}
+        title={fullscreenLabel + ' (F)'}
         onClick={toggleFullscreen}
         disabled={
           typeof document !== 'undefined' &&
           document.fullscreenEnabled === false
         }
       >
-        <Maximize aria-hidden size={18} />
+        <FullscreenIcon aria-hidden size={18} />
       </button>
     </div>
   )

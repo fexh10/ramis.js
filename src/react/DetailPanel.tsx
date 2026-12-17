@@ -3,6 +3,8 @@ import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useOverlay } from './overlay'
+import { PanelLaser } from './tools/PanelLaser'
+import { useTools } from './tools/context'
 
 export interface DetailPanelProps {
   id: string
@@ -17,10 +19,13 @@ export function DetailPanel({
   children,
   className,
 }: DetailPanelProps) {
-  const { active, register, close } = useOverlay()
+  const { active, register, close, panelTool } = useOverlay()
+  const { enabled } = useTools()
   const [token] = useState(() => Symbol())
   const titleId = useId()
   const button = useRef<HTMLButtonElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const laser = enabled && panelTool === 'laser'
   const visible = active?.token === token
   useLayoutEffect(() => register(id, token), [register, id, token])
   useLayoutEffect(() => {
@@ -89,8 +94,16 @@ export function DetailPanel({
             <X size={20} aria-hidden />
           </button>
         </div>
-        <div className="ramis-panel-content" tabIndex={0}>
-          {children}
+        <div className="ramis-panel-body">
+          <div
+            ref={content}
+            className="ramis-panel-content"
+            data-laser={laser || undefined}
+            tabIndex={0}
+          >
+            {children}
+          </div>
+          {laser && <PanelLaser contentRef={content} />}
         </div>
       </div>
     </div>,
