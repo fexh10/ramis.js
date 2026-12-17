@@ -14,3 +14,5 @@ export type {
   SlideMetadata,
   Transition,
 } from './core/presentation'
+export { DetailPanel, type DetailPanelProps } from './react/DetailPanel'
+export { InfoTrigger, type InfoTriggerProps } from './react/InfoTrigger'

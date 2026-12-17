@@ -20,11 +20,6 @@ main {
   gap: 40px;
   font-size: 48px;
 }
-.demo small {
-  color: #465fc3;
-  font-weight: 600;
-  letter-spacing: 4px;
-}
 .demo :is(h1, h2, p) {
   margin: 0;
 }
@@ -34,7 +29,7 @@ main {
 .demo h2 {
   font-size: 90px;
 }
-.demo :is(button, input) {
+.demo > :is(button:not(.demo-link), input) {
   font: inherit;
   padding: 0.35em 0.6em;
   border: 2px solid #aeb8c9;
@@ -45,17 +40,95 @@ main {
 .demo input {
   width: 90%;
 }
-.demo button {
+.demo > button:not(.demo-link) {
   background: #334ab1;
   color: white;
   cursor: pointer;
 }
-.pair {
+.demo-cards {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 40px;
+  width: 100%;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin-block: 24px;
 }
-.pair span {
-  background: #e9edf1;
-  padding: 40px;
+.demo-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 2em auto;
+  align-items: center;
+  gap: 24px;
+  padding: 36px;
+  border: 3px solid #d6deea;
+  border-radius: 16px;
+  background: #f7f9fc;
+  font: inherit;
+  font-size: 40px;
+  text-align: left;
+}
+.demo-card > span {
+  grid-column: 1 / -1;
+  font-size: 32px;
+  color: #455571;
+}
+button.demo-card {
+  border-color: #4465bd;
+  background: #eef3ff;
+  color: #24449f;
+}
+button.demo-card > span {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+button.demo-card:hover {
+  background: #e2ebff;
+}
+button.demo-card:active {
+  background: #cfdeff;
+}
+.demo-actions {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  font-size: 40px;
+}
+.demo-link {
+  padding: 8px 0;
+  background: transparent;
+  border: 0;
+  color: #24449f;
+  font: inherit;
+  font-size: 36px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.demo-link:hover {
+  color: #152960;
+}
+.demo-flow {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.demo-flow span,
+.request-demo pre {
+  padding: 1.2em;
+  background: #edf1fa;
+  border-radius: 6px;
+}
+.request-demo button {
+  font: inherit;
+  cursor: pointer;
+  background: white;
+  border: none;
+  padding: 10px 16px;
+  color: #344258;
+  border-bottom: 3px solid transparent;
+}
+.request-demo button[aria-selected='true'] {
+  border-color: #334ab1;
+  color: #334ab1;
 }

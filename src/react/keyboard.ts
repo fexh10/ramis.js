@@ -4,6 +4,7 @@ import type { PresentationState } from './context'
 export function handleKey(
   event: KeyboardEvent<HTMLElement>,
   state: PresentationState,
+  overlayOpen = false,
 ) {
   const { target, key, ctrlKey, metaKey, altKey, defaultPrevented } = event
   if (
@@ -35,7 +36,7 @@ export function handleKey(
     void state.toggleFullscreen()
     return
   }
-  if (!state.isReady) return
+  if (overlayOpen || !state.isReady) return
   switch (key) {
     case 'ArrowLeft':
     case 'PageUp':

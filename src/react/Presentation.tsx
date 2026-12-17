@@ -4,6 +4,7 @@ import {
   isValidElement,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,7 +19,9 @@ import type {
   Transition,
 } from '../core/presentation'
 import { PresentationContext } from './context'
+import { OverlayContext, useOverlayState } from './overlay'
 import { handleKey } from './keyboard'
+import { Toolbar } from './Toolbar'
 import { Slide } from './Slide'
 import type { SlideProps } from './Slide'
 
@@ -27,6 +30,7 @@ export interface PresentationProps {
   aspectRatio?: AspectRatio
   initialSlide?: number
   transition?: Transition
+  showToolbar?: boolean
   className?: string
 }
 
@@ -45,6 +49,7 @@ export function Presentation({
   aspectRatio = '16:9',
   initialSlide = 0,
   transition = 'none',
+  showToolbar = true,
   className = '',
 }: PresentationProps) {
   const root = useRef<HTMLDivElement>(null)
@@ -57,6 +62,12 @@ export function Presentation({
     totalSlides: slides.length,
   })
   const [isFullscreen, setFullscreen] = useState(false)
+
+  const overlay = useOverlayState(
+    root,
+    state.currentIndex,
+    showToolbar && !isFullscreen,
+  )
 
   useEffect(() => {
     const element = root.current!
@@ -78,10 +89,16 @@ export function Presentation({
       typeof ResizeObserver === 'function'
         ? new ResizeObserver(resize)
         : undefined
-    observer?.observe(element)
+    observer?.observe(viewport.current!)
     function fullscreenChanged() {
-      setFullscreen(document.fullscreenElement === element)
-      resize()
+      const active = document.fullscreenElement === element
+      if (
+        active &&
+        !element.querySelector(':scope > .ramis-overlay') &&
+        !viewport.current?.contains(document.activeElement)
+      )
+        element.focus({ preventScroll: true })
+      setFullscreen(active)
     }
     document.addEventListener('fullscreenchange', fullscreenChanged)
     fullscreenChanged()
@@ -99,6 +116,10 @@ export function Presentation({
       instance.destroy()
     }
   }, [aspectRatio, initialSlide, transition, slides.length])
+
+  useLayoutEffect(() => {
+    engine.current?.layout()
+  }, [isFullscreen, showToolbar])
 
   const toggleFullscreen = useCallback(async () => {
     const element = root.current
@@ -140,13 +161,17 @@ export function Presentation({
         ref={root}
         tabIndex={0}
         aria-busy={!state.isReady}
+        data-fullscreen={isFullscreen || undefined}
         style={{ aspectRatio: aspectRatio.replace(':', ' / ') }}
         className={`ramis-root ramis:isolate ${className}`.trim()}
-        onKeyDown={(event) => handleKey(event, value)}
+        onKeyDown={(event) => handleKey(event, value, !!overlay.active)}
       >
-        <div ref={viewport} className="ramis-viewport">
-          <div className="ramis-canvas">{children}</div>
-        </div>
+        <OverlayContext.Provider value={overlay}>
+          <div ref={viewport} className="ramis-viewport">
+            <div className="ramis-canvas">{children}</div>
+          </div>
+          {showToolbar && !isFullscreen && <Toolbar />}
+        </OverlayContext.Provider>
       </div>
     </PresentationContext.Provider>
   )

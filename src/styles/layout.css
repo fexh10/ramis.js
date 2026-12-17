@@ -1,7 +1,8 @@
 /* Scoped horizontal layout adapted from Reveal.js (see LICENSE.reveal). */
 .ramis-viewport {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
 }
 .ramis-viewport > :not(.ramis-canvas, .aria-status) {
@@ -38,4 +39,9 @@
 }
 .ramis-viewport.slide > .ramis-canvas > section.future {
   transform: translateX(100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ramis-viewport {
+    --ramis-transition-duration: 0s;
+  }
 }

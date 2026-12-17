@@ -1,12 +1,42 @@
 @import 'tailwindcss/theme.css' layer(theme) prefix(ramis);
 @import 'tailwindcss/utilities.css' layer(utilities) source('..');
 @import './layout.css';
+@import './toolbar.css';
+@import './overlay.css';
+
+:where(.ramis-root) {
+  --ramis-shell-background: #111b2b;
+  --ramis-toolbar-background: #202d40;
+  --ramis-toolbar-border: #344258;
+  --ramis-toolbar-foreground: #e2e8f0;
+  --ramis-toolbar-muted: #b6c4d7;
+  --ramis-toolbar-hover: #304158;
+  --ramis-toolbar-active: #40536d;
+  --ramis-toolbar-focus: #afceff;
+  --ramis-toolbar-disabled: #78889f;
+  --ramis-toolbar-radius: 10px;
+  --ramis-toolbar-height: 48px;
+  --ramis-toolbar-gap: 10px;
+}
 
 .ramis-root {
+  background: var(--ramis-shell-background);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+
+.ramis-root[data-fullscreen],
+.ramis-root[data-fullscreen] > .ramis-viewport {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: black;
 }

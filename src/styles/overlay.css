@@ -1,0 +1,121 @@
+:where(.ramis-root) {
+  --ramis-overlay-backdrop: rgb(10 20 36 / 58%);
+  --ramis-panel-background: #fff;
+  --ramis-panel-foreground: #182336;
+  --ramis-panel-border: #ced6e2;
+  --ramis-panel-radius: var(--ramis-toolbar-radius);
+}
+.ramis-info-trigger,
+.ramis-panel-header > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  padding: 0.35em;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border-radius: 6px;
+  cursor: pointer;
+  min-width: 32px;
+  min-height: 32px;
+}
+.ramis-trigger-icon {
+  display: inline-flex;
+}
+:where(.ramis-custom-trigger) {
+  cursor: pointer;
+}
+.ramis-info-trigger {
+  box-sizing: border-box;
+  min-width: 40px;
+  min-height: 40px;
+  background: #e8effb;
+  border: 1px solid #94add4;
+  color: #203f77;
+}
+@media (hover: hover) {
+  :where(.ramis-custom-trigger:hover) {
+    filter: brightness(0.96);
+  }
+  .ramis-info-trigger:hover {
+    background: #d7e5fa;
+    border-color: #5779ac;
+  }
+}
+:where(.ramis-custom-trigger:active) {
+  filter: brightness(0.9);
+}
+.ramis-info-trigger:active {
+  background: #c3d7f4;
+  border-color: #203f77;
+}
+:where(.ramis-custom-trigger:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.ramis-panel-header > button:hover {
+  background: rgb(120 145 185 / 18%);
+}
+.ramis-info-trigger:focus-visible {
+  outline: 3px solid #4276ce;
+  outline-offset: 3px;
+}
+.ramis-panel-header > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.ramis-root > .ramis-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: min(4%, 32px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.ramis-overlay {
+  background: var(--ramis-overlay-backdrop);
+}
+.ramis-panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(100%, 56rem);
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--ramis-panel-background);
+  color: var(--ramis-panel-foreground);
+  border: 1px solid var(--ramis-panel-border);
+  border-radius: var(--ramis-panel-radius);
+}
+.ramis-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--ramis-panel-border);
+}
+.ramis-panel-header > h2 {
+  margin: 0;
+  font:
+    600 1.125rem/1.35 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.ramis-panel-header > button {
+  margin-left: auto;
+  flex: none;
+}
+.ramis-panel-content {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: min(5%, 28px);
+}
+.ramis-panel-content:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}

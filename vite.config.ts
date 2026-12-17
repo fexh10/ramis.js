@@ -10,7 +10,13 @@ export default defineConfig({
     dts({
       compilerOptions: { stripInternal: true },
       include: ['src'],
-      exclude: ['src/adapters', 'src/react/keyboard.ts'],
+      exclude: [
+        'src/adapters',
+        'src/react/keyboard.ts',
+        'src/react/overlay.ts',
+        'src/react/Toolbar.tsx',
+        'src/react/SlideMenu.tsx',
+      ],
       entryRoot: 'src',
     }),
   ],

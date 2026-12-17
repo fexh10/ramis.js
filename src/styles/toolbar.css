@@ -1,0 +1,120 @@
+.ramis-toolbar,
+.ramis-slide-menu {
+  box-sizing: border-box;
+  background: var(--ramis-toolbar-background);
+  color: var(--ramis-toolbar-foreground);
+  border: 1px solid var(--ramis-toolbar-border);
+  border-radius: var(--ramis-toolbar-radius);
+  font:
+    500 14px/1.4 system-ui,
+    sans-serif;
+  padding: 3px;
+}
+.ramis-toolbar {
+  margin-block: var(--ramis-toolbar-gap);
+  height: var(--ramis-toolbar-height);
+  max-width: 100%;
+}
+.ramis-toolbar button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-width: 0;
+  height: calc(var(--ramis-toolbar-height) - 8px);
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ramis-toolbar button:disabled {
+  color: var(--ramis-toolbar-disabled);
+  cursor: default;
+}
+.ramis-toolbar button:enabled:hover {
+  background: var(--ramis-toolbar-hover);
+}
+.ramis-toolbar
+  button:is(:enabled:active, [aria-expanded='true'], [aria-checked='true']) {
+  background: var(--ramis-toolbar-active);
+}
+.ramis-toolbar button:focus-visible {
+  outline: 2px solid var(--ramis-toolbar-focus);
+  outline-offset: -2px;
+}
+.ramis-divider {
+  height: 20px;
+  border-left: 1px solid var(--ramis-toolbar-border);
+  margin-inline: 4px;
+}
+.ramis-counter {
+  white-space: nowrap;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(24px, 1fr) auto minmax(24px, 1fr);
+  line-height: 32px;
+}
+.ramis-total {
+  padding-inline: 5px;
+  text-align: center;
+}
+.ramis-slide-menu {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  margin-inline: auto;
+  bottom: calc(var(--ramis-toolbar-height) + 2 * var(--ramis-toolbar-gap));
+  width: min(320px, 100% - 16px);
+  max-height: min(
+    360px,
+    100% - var(--ramis-toolbar-height) - 2 * var(--ramis-toolbar-gap) - 8px
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ramis-slide-menu button {
+  display: grid;
+  grid-template-columns: 3ch 1fr 16px;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.ramis-slide-menu button > :first-child {
+  text-align: end;
+  color: var(--ramis-toolbar-muted);
+}
+.ramis-counter,
+.ramis-slide-menu button > :first-child {
+  font-variant-numeric: tabular-nums;
+}
+.ramis-counter :is(button, input) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  justify-content: center;
+  text-align: center;
+}
+.ramis-counter input {
+  width: 0;
+  min-width: 100%;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: var(--ramis-toolbar-hover);
+  outline: 2px solid var(--ramis-toolbar-focus);
+  outline-offset: -2px;
+}
+.ramis-counter input[aria-invalid='true'] {
+  outline-color: var(--ramis-toolbar-invalid, #ff6464);
+}

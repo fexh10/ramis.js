@@ -1,11 +1,60 @@
+import { ArrowUpRight, CodeXml } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Presentation, Slide, usePresentation } from '../src'
+import {
+  InfoTrigger,
+  DetailPanel,
+  Presentation,
+  Slide,
+  usePresentation,
+} from '../src'
 
 const ratio = '16:9'
 
 function Counter() {
   const [count, setCount] = useState(0)
   return <button onClick={() => setCount(count + 1)}>Count · {count}</button>
+}
+
+function RequestTabs() {
+  const [step, setStep] = useState(0)
+  const tabs = ['Request', 'Response']
+  return (
+    <div className="request-demo">
+      <div role="tablist" aria-label="Message">
+        {tabs.map((name, i) => (
+          <button
+            key={name}
+            id={'step-' + i}
+            role="tab"
+            aria-selected={step === i}
+            aria-controls="message"
+            tabIndex={step === i ? 0 : -1}
+            onClick={() => setStep(i)}
+            onKeyDown={(event) => {
+              if (['ArrowRight', 'ArrowLeft'].includes(event.key)) {
+                event.preventDefault()
+                setStep(1 - i)
+                document.getElementById('step-' + (1 - i))?.focus()
+              }
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <pre
+        id="message"
+        role="tabpanel"
+        aria-labelledby={'step-' + step}
+        tabIndex={0}
+      >
+        {step === 0 ? 'GET /orders/42' : '200 OK\n{ "status": "shipped" }'}
+      </pre>
+      <label>
+        Notes <input />
+      </label>
+    </div>
+  )
 }
 
 function Status() {
@@ -31,26 +80,61 @@ export function App() {
     <main ref={container}>
       <Presentation aspectRatio={ratio}>
         <Slide id="start" title="Introduction" className="demo">
-          <small>01 / 05</small>
           <h1>Ramis.js</h1>
           <p>Use ← and → to move. Press F for fullscreen.</p>
         </Slide>
         <Slide title="Layout" className="demo">
-          <small>02 / 05</small>
           <h2>One canvas</h2>
-          <div className="pair">
-            <span>{ratio}</span>
-            <span>Resize the window to check the edges.</span>
+          <p>{ratio} · Resize the window to check the edges.</p>
+          <div className="demo-cards">
+            <div className="demo-card">
+              <strong>Order</strong>
+              <span>Order #42 has shipped.</span>
+            </div>
+            <div className="demo-card">
+              <strong>Request flow</strong>
+              <InfoTrigger target="flow" aria-label="View request flow" />
+              <span>Browser, API and database</span>
+            </div>
+            <InfoTrigger target="messages">
+              <button type="button" className="demo-card">
+                <strong>Messages</strong>
+                <ArrowUpRight aria-hidden size="1.25em" />
+                <span>Inspect request and response</span>
+              </button>
+            </InfoTrigger>
           </div>
+          <div className="demo-actions">
+            <InfoTrigger
+              target="messages"
+              aria-label="Inspect API messages"
+              icon={<CodeXml size="1.25em" />}
+            />
+            <InfoTrigger target="flow">
+              <button type="button" className="demo-link">
+                View the request diagram
+              </button>
+            </InfoTrigger>
+          </div>
+          <DetailPanel id="flow" title="Request flow">
+            <div className="demo-flow">
+              <span>Browser</span>→<span>API</span>→<span>Database</span>
+            </div>
+            <p>
+              The API looks up the order and returns its current status to the
+              browser.
+            </p>
+          </DetailPanel>
+          <DetailPanel id="messages" title="Order lookup">
+            <RequestTabs />
+          </DetailPanel>
         </Slide>
         <Slide title="React state" className="demo">
-          <small>03 / 05</small>
           <h2>Local state</h2>
           <p>Click, leave this slide, then come back.</p>
           <Counter />
         </Slide>
         <Slide title="Keyboard input" className="demo">
-          <small>04 / 05</small>
           <h2>Type here</h2>
           <input
             aria-label="Sample text"
@@ -59,7 +143,6 @@ export function App() {
           <p>Click outside the field to resume navigation.</p>
         </Slide>
         <Slide title="Presentation state" className="demo">
-          <small>05 / 05</small>
           <h2>Live state</h2>
           <Status />
         </Slide>
