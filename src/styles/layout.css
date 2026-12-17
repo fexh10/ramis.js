@@ -1,0 +1,41 @@
+/* Scoped horizontal layout adapted from Reveal.js (see LICENSE.reveal). */
+.ramis-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ramis-viewport > :not(.ramis-canvas, .aria-status) {
+  display: none;
+}
+.ramis-viewport > .ramis-canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  overflow: hidden;
+}
+.ramis-canvas > section {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+.ramis-canvas > section > div {
+  height: 100%;
+}
+.ramis-viewport.ready > .ramis-canvas > section.present {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ramis-viewport:is(.fade, .slide)
+  > .ramis-canvas:not(.no-transition, .disable-slide-transitions)
+  > section {
+  transition-property: opacity, transform;
+  transition-duration: var(--ramis-transition-duration, 350ms);
+}
+.ramis-viewport.slide > .ramis-canvas > section.past {
+  transform: translateX(-100%);
+}
+.ramis-viewport.slide > .ramis-canvas > section.future {
+  transform: translateX(100%);
+}

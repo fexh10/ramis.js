@@ -7,7 +7,12 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    dts({ include: ['src'], entryRoot: 'src' }),
+    dts({
+      compilerOptions: { stripInternal: true },
+      include: ['src'],
+      exclude: ['src/adapters', 'src/react/keyboard.ts'],
+      entryRoot: 'src',
+    }),
   ],
   build: {
     lib: {

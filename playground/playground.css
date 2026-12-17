@@ -1,22 +1,61 @@
 body {
   margin: 0;
-  display: grid;
-  min-height: 100dvh;
-  place-items: center;
-  font-family: system-ui, sans-serif;
-  background: #f3f5fa;
+  background: #e9edf1;
+  color: #182336;
+  font:
+    16px system-ui,
+    sans-serif;
 }
-
 main {
-  padding: 2rem 3rem;
-  border-radius: 1rem;
-  border-top: 4px solid var(--ramis-accent);
+  height: 100dvh;
 }
-
-h1,
-p {
+.demo {
+  box-sizing: border-box;
+  background: white;
+  padding: 90px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 40px;
+  font-size: 48px;
+}
+.demo small {
+  color: #465fc3;
+  font-weight: 600;
+  letter-spacing: 4px;
+}
+.demo :is(h1, h2, p) {
   margin: 0;
 }
-p {
-  margin-top: 0.5rem;
+.demo h1 {
+  font-size: 150px;
+}
+.demo h2 {
+  font-size: 90px;
+}
+.demo :is(button, input) {
+  font: inherit;
+  padding: 0.35em 0.6em;
+  border: 2px solid #aeb8c9;
+  border-radius: 0.2em;
+  background: white;
+  color: inherit;
+}
+.demo input {
+  width: 90%;
+}
+.demo button {
+  background: #334ab1;
+  color: white;
+  cursor: pointer;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 40px;
+}
+.pair span {
+  background: #e9edf1;
+  padding: 40px;
 }
