@@ -5,6 +5,7 @@
 @import './overlay.css';
 @import './tools.css';
 @import './carousel.css';
+@import './tabs.css';
 
 :where(.ramis-root) {
   --ramis-shell-background: #111b2b;

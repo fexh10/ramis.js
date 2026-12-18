@@ -12,6 +12,7 @@ import {
 import type { RefObject } from 'react'
 import { PresentationContext } from '../context'
 import { OverlayContext } from '../overlay'
+import { TabsVisibilityContext } from '../tabs/visibility'
 import { ToolsContext } from '../tools/context'
 
 const motionQuery = '(prefers-reduced-motion: reduce)'
@@ -42,6 +43,7 @@ export function useCarousel({
   const presentation = useContext(PresentationContext)
   const overlay = useContext(OverlayContext)
   const tools = useContext(ToolsContext)
+  const tabVisible = useContext(TabsVisibilityContext)
   const activeSurface = overlay?.active?.token ?? null
   const toolActive =
     !!tools?.enabled &&
@@ -63,6 +65,7 @@ export function useCarousel({
     next: false,
   })
   const interaction = useRef({
+    index: 0,
     hovered: false,
     focused: false,
     dragging: false,
@@ -90,6 +93,7 @@ export function useCarousel({
     },
     [region],
   )
+  const watchResize = useCallback(() => interaction.current.visible, [])
   const plugins = useMemo(
     () =>
       autoplay && count > 1
@@ -111,7 +115,7 @@ export function useCarousel({
       loop,
       watchDrag: draggable && count > 1 && watchDrag,
       watchFocus: false,
-      watchResize: typeof ResizeObserver === 'function',
+      watchResize: typeof ResizeObserver === 'function' && watchResize,
     },
     plugins,
   )
@@ -145,8 +149,9 @@ export function useCarousel({
   useLayoutEffect(() => {
     if (!api) return
     function sync() {
-      if (!api) return
+      if (!api || !interaction.current.visible) return
       const index = api.selectedScrollSnap()
+      interaction.current.index = index
       const currentSlide = api.slideNodes()[index]
       const focused = document.activeElement
       const focusedSlide = focused?.closest('.ramis-carousel-slide')
@@ -228,12 +233,13 @@ export function useCarousel({
   useLayoutEffect(() => {
     if (!api) return
     const current = interaction.current
-    const visible = presentation
-      ? presentation.isReady &&
-        activeSurface === surface &&
-        (surface !== null ||
-          !!api.rootNode().closest('.ramis-canvas > section.present'))
-      : activeSurface === surface
+    const visible =
+      tabVisible &&
+      activeSurface === surface &&
+      (!presentation ||
+        (presentation.isReady &&
+          (surface !== null ||
+            !!api.rootNode().closest('.ramis-canvas > section.present'))))
     const moved = current.surface !== surface
     const resume = visible && (!current.visible || moved)
     const cancelDrag = current.dragging && (!visible || toolActive || moved)
@@ -256,7 +262,8 @@ export function useCarousel({
       permitted: autoplay && permitted,
       surface,
     })
-    if (resume || cancelDrag) api.reInit()
+    // Hidden surfaces can have zero-width snaps. Restore the last visible item.
+    if (resume || cancelDrag) api.reInit({ startIndex: current.index })
     reconcile()
   }, [
     api,
@@ -264,6 +271,7 @@ export function useCarousel({
     surface,
     presentation,
     toolActive,
+    tabVisible,
     autoplay,
     permitted,
     reconcile,

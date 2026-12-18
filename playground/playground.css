@@ -124,23 +124,15 @@ button.demo-card:active {
   gap: 12px;
 }
 .demo-flow span,
-.request-demo pre {
+.demo-messages pre {
   padding: 1.2em;
   background: #edf1fa;
   border-radius: 6px;
 }
-.request-demo button {
-  font: inherit;
-  cursor: pointer;
-  background: white;
-  border: none;
-  padding: 10px 16px;
-  color: #344258;
-  border-bottom: 3px solid transparent;
-}
-.request-demo button[aria-selected='true'] {
-  border-color: #334ab1;
-  color: #334ab1;
+.demo-messages {
+  --ramis-tabs-active-color: #334ab1;
+  --ramis-tabs-indicator-color: #334ab1;
+  --ramis-tabs-trigger-padding: 10px 16px;
 }
 
 .demo-carousel {
@@ -200,4 +192,27 @@ button.demo-card:active {
 
 .demo-carousel-example :is(input, button) {
   font: inherit;
+}
+
+.demo-tabs {
+  justify-content: flex-start;
+  padding-block-start: 220px;
+}
+
+.demo-tabs-example {
+  width: min(100%, 900px);
+  --ramis-tabs-font-size: 40px;
+  --ramis-tabs-indicator-color: #afceff;
+}
+
+.demo-tabs-example .ramis-tabs-content {
+  margin-block-start: 24px;
+}
+
+.demo-tabs-example .demo-flow span {
+  color: #182336;
+}
+
+.demo-tabs-example :is(.demo-flow, .ramis-tabs-content > button) {
+  font-size: 36px;
 }

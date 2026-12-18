@@ -21,6 +21,7 @@ import {
   useOverlayState,
 } from '../overlay'
 import { ToolsContext } from '../tools/context'
+import { TabsVisibilityContext } from '../tabs/visibility'
 import { CarouselItem } from './CarouselItem'
 import type { CarouselItemProps } from './CarouselItem'
 import { useCarousel } from './useCarousel'
@@ -90,6 +91,7 @@ function CarouselRoot(props: CarouselProps) {
     props
   const overlay = useOverlay()
   const surface = useContext(OverlaySurfaceContext)
+  const tabVisible = useContext(TabsVisibilityContext)
   const tools = useContext(ToolsContext)
   const [token] = useState(() => Symbol())
   const inline = useRef<HTMLDivElement | null>(null)
@@ -126,6 +128,10 @@ function CarouselRoot(props: CarouselProps) {
   useLayoutEffect(() => {
     if (expandable) return () => closeCarousel(token)
   }, [expandable, closeCarousel, token])
+
+  useLayoutEffect(() => {
+    if (expanded && !tabVisible) closeCarousel(token)
+  }, [expanded, tabVisible, closeCarousel, token])
 
   const label = props['aria-label'] ?? 'Carousel'
   const lightboxStyle: CSSProperties & ExpandedDimensions = {

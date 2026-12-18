@@ -104,11 +104,18 @@ export function handleKey(
     event.preventDefault()
     return
   }
+  const tabList =
+    target instanceof Element && target.closest('[role="tablist"]')
+  const presentationTabArrow =
+    tabList &&
+    tabList.hasAttribute('data-ramis-tabs-list') &&
+    (key === 'ArrowLeft' || key === 'ArrowRight')
   if (
     !state.isReady ||
+    (tabList && !presentationTabArrow) ||
     (target instanceof Element &&
       target.closest(
-        '[role="menu"],[role="tablist"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="listbox"],[role="grid"],[role="tree"]',
+        '[role="menu"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="listbox"],[role="grid"],[role="tree"]',
       ))
   )
     return

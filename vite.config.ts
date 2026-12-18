@@ -16,6 +16,7 @@ export default defineConfig({
         'src/react/overlay.ts',
         'src/react/OverlayDialog.tsx',
         'src/react/carousel/useCarousel.ts',
+        'src/react/tabs/visibility.ts',
         'src/react/Toolbar.tsx',
         'src/react/SlideMenu.tsx',
         'src/react/tools',

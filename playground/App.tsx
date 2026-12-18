@@ -7,6 +7,10 @@ import {
   DetailPanel,
   Presentation,
   Slide,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   usePresentation,
 } from '../src'
 import pipeline from './assets/carousel-pipeline.png'
@@ -69,45 +73,25 @@ function Counter() {
   return <button onClick={() => setCount(count + 1)}>Count · {count}</button>
 }
 
-function RequestTabs() {
-  const [step, setStep] = useState(0)
-  const tabs = ['Request', 'Response']
+function VolumeSettings() {
+  const [view, setView] = useState('volume')
   return (
-    <div className="request-demo">
-      <div role="tablist" aria-label="Message">
-        {tabs.map((name, i) => (
-          <button
-            key={name}
-            id={'step-' + i}
-            role="tab"
-            aria-selected={step === i}
-            aria-controls="message"
-            tabIndex={step === i ? 0 : -1}
-            onClick={() => setStep(i)}
-            onKeyDown={(event) => {
-              if (['ArrowRight', 'ArrowLeft'].includes(event.key)) {
-                event.preventDefault()
-                setStep(1 - i)
-                document.getElementById('step-' + (1 - i))?.focus()
-              }
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <pre
-        id="message"
-        role="tabpanel"
-        aria-labelledby={'step-' + step}
-        tabIndex={0}
-      >
-        {step === 0 ? 'GET /orders/42' : '200 OK\n{ "status": "shipped" }'}
-      </pre>
-      <label>
-        Notes <input />
-      </label>
-    </div>
+    <Tabs variant="bordered" value={view} onValueChange={setView}>
+      <TabsList aria-label="Volume settings">
+        <TabsTrigger value="volume">Volume</TabsTrigger>
+        <TabsTrigger value="notes">Notes</TabsTrigger>
+      </TabsList>
+      <TabsContent value="volume">
+        <label>
+          Volume <input type="range" defaultValue={40} />
+        </label>
+      </TabsContent>
+      <TabsContent value="notes">
+        <label>
+          Notes <input type="text" />
+        </label>
+      </TabsContent>
+    </Tabs>
   )
 }
 
@@ -191,7 +175,23 @@ export function App() {
             </p>
           </DetailPanel>
           <DetailPanel id="messages" title="Order lookup">
-            <RequestTabs />
+            <Tabs defaultValue="request" className="demo-messages">
+              <TabsList aria-label="Message">
+                <TabsTrigger value="request">
+                  <CodeXml size="1em" aria-hidden /> Request
+                </TabsTrigger>
+                <TabsTrigger value="response">Response</TabsTrigger>
+              </TabsList>
+              <TabsContent value="request">
+                <pre>GET /orders/42</pre>
+                <label>
+                  Notes <input />
+                </label>
+              </TabsContent>
+              <TabsContent value="response">
+                <pre>{'200 OK\n{ "status": "shipped" }'}</pre>
+              </TabsContent>
+            </Tabs>
           </DetailPanel>
         </Slide>
         <Slide title="React state" className="demo">
@@ -240,11 +240,7 @@ export function App() {
                   </div>
                 </CarouselItem>
                 <CarouselItem caption="Editable content">
-                  <div className="demo-carousel-example">
-                    <label>
-                      Volume <input type="range" defaultValue={40} />
-                    </label>
-                  </div>
+                  <VolumeSettings />
                 </CarouselItem>
               </Carousel>
             </div>
@@ -253,6 +249,26 @@ export function App() {
               <FlowCarousel minimal />
             </div>
           </div>
+        </Slide>
+        <Slide title="Tabs" className="demo demo-dark demo-carousel demo-tabs">
+          <h2>Request walkthrough</h2>
+          <Tabs variant="pills" className="demo-tabs-example">
+            <TabsList aria-label="Request walkthrough">
+              <TabsTrigger value="flow">Request flow</TabsTrigger>
+              <TabsTrigger value="notes">Review</TabsTrigger>
+              <TabsTrigger value="export" disabled>
+                Export
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="flow">
+              <FlowCarousel />
+            </TabsContent>
+            <TabsContent value="notes">
+              <Counter />
+            </TabsContent>
+            <TabsContent value="export" />
+          </Tabs>
+          <p>Switch tabs to pause the flow. Return to resume it.</p>
         </Slide>
         <Slide title="Presentation state" className="demo demo-dark">
           <h2>Annotate the slide</h2>

@@ -19,6 +19,10 @@ import {
   InfoTrigger,
   Presentation,
   Slide,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from '../src'
 import type { CarouselProps } from '../src'
 
@@ -459,6 +463,138 @@ test('keeps independently mounted slide carousels suspended and preserves prefer
   expect(active(2)).toBeInTheDocument()
   fireEvent.click(button('Previous item'))
   expect(button('Count 1')).toBeInTheDocument()
+})
+
+test('suspends playback across nested tabs and restores the last visible snap after a hidden reinitialization', () => {
+  vi.useFakeTimers()
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
+    function (this: HTMLElement) {
+      return this.closest('.ramis-tabs-content[hidden]') ? 0 : 300
+    },
+  )
+  vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(
+    function (this: HTMLElement) {
+      return this.matches('.ramis-carousel-slide') &&
+        !this.closest('.ramis-tabs-content[hidden]')
+        ? Array.from(this.parentElement!.children).indexOf(this) * 300
+        : 0
+    },
+  )
+
+  function TabbedGallery({ interval }: { interval: number }) {
+    return (
+      <Tabs>
+        <TabsList aria-label="Outer">
+          <TabsTrigger value="inner">Inner</TabsTrigger>
+          <TabsTrigger value="away">Away</TabsTrigger>
+        </TabsList>
+        <TabsContent value="inner">
+          <Tabs>
+            <TabsList aria-label="Inner">
+              <TabsTrigger value="gallery">Gallery tab</TabsTrigger>
+              <TabsTrigger value="notes">Notes</TabsTrigger>
+            </TabsList>
+            <TabsContent value="gallery">
+              <Example interval={interval} />
+            </TabsContent>
+            <TabsContent value="notes">Notes panel</TabsContent>
+          </Tabs>
+        </TabsContent>
+        <TabsContent value="away">Away panel</TabsContent>
+      </Tabs>
+    )
+  }
+
+  const { rerender } = render(<TabbedGallery interval={100} />)
+  const scope = gallery()
+  const counter = button('Count 0')
+  fireEvent.click(counter)
+  tick(100)
+  expect(active(2)).toBeInTheDocument()
+  const switchTab = (name: string) =>
+    fireEvent.click(screen.getByRole('tab', { name }))
+  switchTab('Away')
+  expect(scope.getByLabelText('Play autoplay')).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Gallery' })).toBeNull()
+  rerender(<TabbedGallery interval={200} />)
+  tick(500)
+  switchTab('Inner')
+  expect(active(2)).toBeInTheDocument()
+  playing(true)
+  tick(200)
+  expect(active(3)).toBeInTheDocument()
+
+  fireEvent.click(playing(true))
+  switchTab('Notes')
+  tick(500)
+  switchTab('Gallery tab')
+  playing(false)
+  tick(500)
+  expect(active(3)).toBeInTheDocument()
+  fireEvent.click(button('Next item'))
+  expect(button('Count 1')).toBe(counter)
+})
+
+test('closes a tab-owned expansion when a controlled tab changes and keeps the live carousel mounted', async () => {
+  function Scene() {
+    const [value, setValue] = useState('gallery')
+    return (
+      <>
+        <button onClick={() => setValue('other')}>Select other</button>
+        <Tabs value={value} onValueChange={setValue}>
+          <TabsList aria-label="Example">
+            <TabsTrigger value="gallery">Gallery tab</TabsTrigger>
+            <TabsTrigger value="other">Other tab</TabsTrigger>
+          </TabsList>
+          <TabsContent value="gallery">
+            <Example expandable />
+          </TabsContent>
+          <TabsContent value="other">Other panel</TabsContent>
+        </Tabs>
+      </>
+    )
+  }
+  await deck(<Scene />)
+  fireEvent.click(button('Count 0'))
+  fireEvent.click(button('Next item'))
+  fireEvent.click(button('Expand carousel'))
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+  fireEvent.click(screen.getByText('Select other'))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Gallery' })).toBeNull()
+  fireEvent.click(screen.getByRole('tab', { name: 'Gallery tab' }))
+  expect(active(2)).toBeInTheDocument()
+  fireEvent.click(button('Previous item'))
+  expect(button('Count 1')).toBeVisible()
+})
+
+test('keeps tabs inside carousel items interactive and preserves their state across carousel navigation', async () => {
+  await deck(
+    <Carousel autoplay={false} aria-label="Gallery">
+      <CarouselItem>
+        <Tabs variant="bordered">
+          <TabsList aria-label="Item tabs">
+            <TabsTrigger value="one">One</TabsTrigger>
+            <TabsTrigger value="two">Two</TabsTrigger>
+          </TabsList>
+          <TabsContent value="one">First panel</TabsContent>
+          <TabsContent value="two">
+            <Counter />
+          </TabsContent>
+        </Tabs>
+      </CarouselItem>
+      <CarouselItem>Second item</CarouselItem>
+    </Carousel>,
+  )
+  const two = screen.getByRole('tab', { name: 'Two' })
+  expect(two.tabIndex).toBe(0)
+  fireEvent.click(two)
+  fireEvent.click(button('Count 0'))
+  fireEvent.click(button('Next item'))
+  expect(two.closest('.ramis-carousel-slide')).toHaveAttribute('inert')
+  fireEvent.click(button('Previous item'))
+  expect(two).toHaveAttribute('aria-selected', 'true')
+  expect(button('Count 1')).toBeVisible()
 })
 
 test('uses each active overlay surface and suspends the panel during temporary laser usage', async () => {

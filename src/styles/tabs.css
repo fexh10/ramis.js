@@ -1,0 +1,139 @@
+.ramis-tabs {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.ramis-tabs-list {
+  display: flex;
+  gap: var(--ramis-tabs-gap, 4px);
+  overflow-x: auto;
+  background: var(--ramis-tabs-background, transparent);
+}
+
+.ramis-tabs-trigger {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: var(--ramis-tabs-trigger-padding, 0.5em 0.85em);
+  border: 0;
+  background: transparent;
+  color: var(
+    --ramis-tabs-inactive-color,
+    color-mix(in srgb, currentColor 76%, transparent)
+  );
+  font: inherit;
+  font-size: var(--ramis-tabs-font-size, 1em);
+  font-weight: var(--ramis-tabs-font-weight, 600);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.ramis-tabs-trigger[aria-selected='true'] {
+  color: var(--ramis-tabs-active-color, inherit);
+}
+
+.ramis-tabs-trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .ramis-tabs-trigger:hover:enabled {
+    color: var(--ramis-tabs-hover-color, inherit);
+  }
+}
+
+:is(.ramis-tabs-trigger, .ramis-tabs-content):focus-visible {
+  outline: 2px solid var(--ramis-tabs-indicator-color, #477fce);
+  outline-offset: -2px;
+}
+
+.ramis-tabs-content {
+  min-inline-size: 0;
+}
+
+.ramis-tabs-content[hidden] {
+  display: none !important;
+}
+
+.ramis-tabs-list[data-variant='underline'] {
+  border-block-end: 1px solid
+    var(
+      --ramis-tabs-border-color,
+      color-mix(in srgb, currentColor 24%, transparent)
+    );
+}
+
+.ramis-tabs-list[data-variant='underline'] .ramis-tabs-trigger {
+  border-block-end: var(--ramis-tabs-indicator-height, 3px) solid transparent;
+}
+
+.ramis-tabs-list[data-variant='underline']
+  .ramis-tabs-trigger[aria-selected='true'] {
+  border-block-end-color: var(--ramis-tabs-indicator-color, #477fce);
+}
+
+.ramis-tabs-list[data-variant='pills'] .ramis-tabs-trigger {
+  border-radius: 0.3em;
+}
+
+.ramis-tabs-list[data-variant='pills']
+  .ramis-tabs-trigger[aria-selected='true'] {
+  background: var(
+    --ramis-tabs-active-background,
+    color-mix(in srgb, currentColor 12%, transparent)
+  );
+}
+
+.ramis-tabs-list[data-variant='bordered'] {
+  gap: var(--ramis-tabs-gap, 0px);
+}
+
+.ramis-tabs-list[data-variant='bordered']::after {
+  content: '';
+  flex: 1 0 0px;
+}
+
+.ramis-tabs-list[data-variant='bordered'] .ramis-tabs-trigger {
+  border: 1px solid transparent;
+  border-start-start-radius: 0.25em;
+  border-start-end-radius: 0.25em;
+}
+
+.ramis-tabs-list[data-variant='bordered']
+  .ramis-tabs-trigger[aria-selected='true'] {
+  border-color: var(
+    --ramis-tabs-border-color,
+    color-mix(in srgb, currentColor 24%, transparent)
+  );
+  border-block-end-color: transparent;
+  background: var(
+    --ramis-tabs-active-background,
+    var(--ramis-tabs-background, transparent)
+  );
+}
+
+.ramis-tabs-list[data-variant='bordered']::after,
+.ramis-tabs-list[data-variant='bordered']
+  .ramis-tabs-trigger[aria-selected='false'] {
+  border-block-end: 1px solid
+    var(
+      --ramis-tabs-border-color,
+      color-mix(in srgb, currentColor 24%, transparent)
+    );
+}
+
+.ramis-tabs-content[data-variant='bordered'] {
+  padding: 0.65em;
+  border: 1px solid
+    var(
+      --ramis-tabs-border-color,
+      color-mix(in srgb, currentColor 24%, transparent)
+    );
+  border-block-start: 0;
+  background: var(--ramis-tabs-background, transparent);
+}

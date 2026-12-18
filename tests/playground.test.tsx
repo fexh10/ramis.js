@@ -23,7 +23,7 @@ test('a React counter survives navigation and the hook returns to the start', as
   fireEvent.click(screen.getByRole('button', { name: 'Count · 0' }))
   fireEvent.keyDown(root, { key: 'End' })
   expect(
-    screen.getByText(/7 \/ 7 · Presentation state · Embedded/),
+    screen.getByText(/8 \/ 8 · Presentation state · Embedded/),
   ).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Back to start' }))
   expect(screen.getByText('Ramis.js').closest('section')).toHaveClass('present')
