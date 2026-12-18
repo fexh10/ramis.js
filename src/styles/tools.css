@@ -39,8 +39,10 @@
   + .ramis-tools-panel {
   bottom: calc(var(--ramis-toolbar-height) + 2 * var(--ramis-toolbar-gap));
 }
-.ramis-root:has(> .ramis-tools-panel[data-open]) > .ramis-toolbar {
-  --ramis-toolbar-popup-offset: var(--ramis-tools-height);
+.ramis-root:has(> .ramis-tools-panel[data-open])
+  > .ramis-toolbar
+  [data-ramis-tooltip]::after {
+  margin-bottom: var(--ramis-tools-height);
 }
 .ramis-tools-panel {
   position: absolute;
@@ -205,17 +207,14 @@
 .ramis-root[data-fullscreen] > .ramis-toolbar [data-ramis-tooltip]::after {
   left: 50%;
   right: auto;
-  bottom: calc(
-    100% + var(--ramis-toolbar-gap) + var(--ramis-toolbar-popup-offset, 0px)
-  );
+  bottom: calc(100% + var(--ramis-toolbar-gap));
   transform: translateX(-50%);
 }
 .ramis-root[data-fullscreen] > .ramis-toolbar .ramis-toolbar-menu {
   width: min(320px, 100vw - 16px);
   max-height: min(
     360px,
-    100dvh - var(--ramis-toolbar-height) - 2 * var(--ramis-toolbar-gap) -
-      var(--ramis-toolbar-popup-offset, 0px) - 8px
+    100dvh - var(--ramis-toolbar-height) - 2 * var(--ramis-toolbar-gap) - 8px
   );
 }
 .ramis-root[data-fullscreen] > .ramis-toolbar [data-ramis-tooltip]::after {

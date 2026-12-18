@@ -180,6 +180,35 @@ test('navigation tools button toggles the same toolbar and fullscreen menu and e
   expect(input).toHaveFocus()
 })
 
+test('fullscreen panels replace each other without hiding the navigation toolbar', async () => {
+  const { root } = await setup()
+  fullscreen(root)
+  key(root, 't')
+  expect(main(root)).toBeNull()
+  expect(tools(root)).toBeVisible()
+  key(root, 'n')
+  const nav = main(root)!
+  const theme = within(nav).getByRole('button', { name: /^Theme:/ })
+  const slides = button(root, 'Go to slide')
+  const toggle = button(root, 'Toggle presentation tools')
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+  fireEvent.click(theme)
+  expect(tools(root)).toBeNull()
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(theme).toHaveAttribute('aria-expanded', 'true')
+  key(slides, 'ArrowDown')
+  expect(theme).toHaveAttribute('aria-expanded', 'false')
+  const item = within(nav).getByRole('menuitemradio', { checked: true })
+  expect(item).toHaveFocus()
+  key(item, 't')
+  expect(slides).toHaveAttribute('aria-expanded', 'false')
+  expect(within(nav).queryByRole('menu')).toBeNull()
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(button(root, 'Pointer')).toHaveFocus()
+  expect(main(root)).toBe(nav)
+})
+
 test('the fullscreen controls respect showToolbar and enabled independently', async () => {
   const { root, rerender } = await setup({ showToolbar: false })
   fullscreen(root)

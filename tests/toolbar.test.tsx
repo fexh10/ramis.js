@@ -107,6 +107,77 @@ test('outside presses dismiss the menu and listeners are removed on close and un
     expect(remove).toHaveBeenCalledWith('pointerdown', listener)
 })
 
+test('opening a panel closes the other panels and updates all navigation buttons', async () => {
+  const { root, trigger: slides } = await mount()
+  const theme = screen.getByRole('button', { name: /^Theme:/ })
+  const tools = button('Toggle presentation tools')
+  const panelFor = (trigger: HTMLElement) => {
+    if (trigger === slides)
+      return screen.queryByRole('menu', { name: 'Slides' })
+    if (trigger === theme) return screen.queryByRole('menu', { name: 'Theme' })
+    return screen.queryByRole('group', { name: 'Presentation tools' })
+  }
+
+  // Each panel replaces both of the others, even without an outside press.
+  for (const opened of [slides, tools, theme, slides, theme, tools, slides]) {
+    fireEvent.click(opened)
+    for (const trigger of [slides, theme, tools]) {
+      expect(trigger).toHaveAttribute(
+        'aria-expanded',
+        String(trigger === opened),
+      )
+      if (trigger === opened)
+        expect(panelFor(trigger)).toHaveAttribute(
+          'id',
+          trigger.getAttribute('aria-controls'),
+        )
+      else {
+        expect(trigger).not.toHaveAttribute('aria-controls')
+        expect(panelFor(trigger)).toBeNull()
+      }
+    }
+  }
+
+  const exiting = root.querySelector('.ramis-tools-panel')!
+  expect(exiting).toHaveAttribute('data-exiting')
+  expect(exiting).toHaveAttribute('inert')
+  fireEvent(exiting, new Event('webkitAnimationEnd', { bubbles: true }))
+  expect(exiting).not.toHaveAttribute('data-exiting')
+  expect(panelFor(slides)).toBeVisible()
+})
+
+test('menu keys and the T shortcut switch panels while preserving focus and tool settings', async () => {
+  const { root, trigger: slides } = await mount()
+  const theme = screen.getByRole('button', { name: /^Theme:/ })
+  const tools = button('Toggle presentation tools')
+
+  fireEvent.keyDown(root, { key: 't' })
+  fireEvent.click(button('Pen'))
+  fireEvent.change(screen.getByRole('slider', { name: 'Pen thickness' }), {
+    target: { value: '8' },
+  })
+  fireEvent.keyDown(slides, { key: 'ArrowDown' })
+  expect(tools).toHaveAttribute('aria-expanded', 'false')
+  const currentSlide = screen.getByRole('menuitemradio', { checked: true })
+  expect(currentSlide).toHaveFocus()
+  fireEvent.keyDown(currentSlide, { key: 'T' })
+  expect(slides).toHaveAttribute('aria-expanded', 'false')
+  expect(button('Pen')).toHaveFocus()
+  expect(button('Pen')).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('slider', { name: 'Pen thickness' })).toHaveValue('8')
+
+  fireEvent.keyDown(theme, { key: 'ArrowUp' })
+  expect(tools).toHaveAttribute('aria-expanded', 'false')
+  const currentTheme = screen.getByRole('menuitemradio', { checked: true })
+  expect(currentTheme).toHaveFocus()
+  fireEvent.keyDown(currentTheme, { key: 't' })
+  expect(theme).toHaveAttribute('aria-expanded', 'false')
+  expect(button('Pen')).toHaveFocus()
+  fireEvent.keyDown(button('Pen'), { key: 't' })
+  expect(tools).toHaveAttribute('aria-expanded', 'false')
+  expect(tools).toHaveFocus()
+})
+
 test('fullscreen removes controls, closes menus and preserves the slide tree and shortcuts', async () => {
   const { root, trigger, rerender } = await mount()
   const viewport = root.firstElementChild

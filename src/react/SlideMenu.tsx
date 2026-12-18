@@ -1,11 +1,18 @@
 import { Check, List } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import { usePresentation } from './context'
 
-export function SlideMenu() {
+export function SlideMenu({
+  open,
+  onOpen,
+  onDismiss,
+}: {
+  open: boolean
+  onOpen: () => void
+  onDismiss: () => void
+}) {
   const { isReady, slides, currentIndex, goTo } = usePresentation()
-  const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const id = useId()
@@ -20,14 +27,14 @@ export function SlideMenu() {
         !trigger.current?.contains(event.target) &&
         !menu.current?.contains(event.target)
       )
-        setOpen(false)
+        onDismiss()
     }
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
-  }, [expanded])
+  }, [expanded, onDismiss])
 
   function close() {
-    setOpen(false)
+    onDismiss()
     trigger.current?.focus({ preventScroll: true })
   }
 
@@ -68,7 +75,7 @@ export function SlideMenu() {
       className="ramis:flex"
       onMouseDown={(event) => event.preventDefault()}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+        if (!event.currentTarget.contains(event.relatedTarget)) onDismiss()
       }}
     >
       <button
@@ -80,11 +87,11 @@ export function SlideMenu() {
         aria-expanded={expanded}
         aria-controls={expanded ? id : undefined}
         disabled={!isReady || !slides.length}
-        onClick={() => (expanded ? close() : setOpen(true))}
+        onClick={() => (expanded ? close() : onOpen())}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault()
-            setOpen(true)
+            onOpen()
           }
         }}
       >

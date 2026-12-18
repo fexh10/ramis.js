@@ -345,6 +345,7 @@ export function Presentation({
                         id: toolsId,
                         expanded: toolsVisible,
                         toggle: () => toggleTools(false),
+                        close: closeTools,
                       }
                     : undefined
                 }

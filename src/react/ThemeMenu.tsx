@@ -1,5 +1,5 @@
 import { Check, Monitor, Moon, Sun } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { ThemePreference } from './useTheme'
 
@@ -11,13 +11,18 @@ const options = {
 const preferences = ['light', 'dark', 'system'] as const
 
 export function ThemeMenu({
+  open,
+  onOpen,
+  onDismiss,
   preference,
   select,
 }: {
+  open: boolean
+  onOpen: () => void
+  onDismiss: () => void
   preference: ThemePreference
   select: (preference: ThemePreference) => void
 }) {
-  const [open, setOpen] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const id = useId()
@@ -33,14 +38,14 @@ export function ThemeMenu({
         event.target instanceof Node &&
         !container.current?.contains(event.target)
       )
-        setOpen(false)
+        onDismiss()
     }
     document.addEventListener('pointerdown', dismiss)
     return () => document.removeEventListener('pointerdown', dismiss)
-  }, [open])
+  }, [open, onDismiss])
 
   function close() {
-    setOpen(false)
+    onDismiss()
     trigger.current?.focus({ preventScroll: true })
   }
 
@@ -78,7 +83,7 @@ export function ThemeMenu({
       className="ramis:flex"
       onMouseDown={(event) => event.preventDefault()}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+        if (!event.currentTarget.contains(event.relatedTarget)) onDismiss()
       }}
     >
       <button
@@ -89,11 +94,11 @@ export function ThemeMenu({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         data-ramis-tooltip={`Theme: ${label}`}
-        onClick={() => (open ? close() : setOpen(true))}
+        onClick={() => (open ? close() : onOpen())}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault()
-            setOpen(true)
+            onOpen()
           }
         }}
       >

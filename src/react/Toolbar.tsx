@@ -5,11 +5,13 @@ import {
   Minimize,
   PenTool,
 } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { usePresentation } from './context'
 import { SlideMenu } from './SlideMenu'
 import { ThemeMenu } from './ThemeMenu'
 import type { ThemePreference } from './useTheme'
+
+type ToolbarMenu = 'slides' | 'theme'
 
 function SlideCounter({
   restoreFocusRef,
@@ -96,9 +98,29 @@ export function Toolbar({
     preference: ThemePreference
     select: (preference: ThemePreference) => void
   }
-  tools?: { id: string; expanded: boolean; toggle: () => void }
+  tools?: {
+    id: string
+    expanded: boolean
+    toggle: () => void
+    close: () => void
+  }
 }) {
   const restoreFocusRef = useRef(false)
+  const [menu, setMenu] = useState<ToolbarMenu | null>(null)
+  if (menu && (!visible || blocked || tools?.expanded)) setMenu(null)
+
+  const dismissSlides = useCallback(() => {
+    setMenu((current) => (current === 'slides' ? null : current))
+  }, [])
+  const dismissTheme = useCallback(() => {
+    setMenu((current) => (current === 'theme' ? null : current))
+  }, [])
+
+  function openMenu(next: ToolbarMenu) {
+    if (tools?.expanded) tools.close()
+    setMenu(next)
+  }
+
   const {
     canPrevious,
     canNext,
@@ -146,7 +168,11 @@ export function Toolbar({
         <ChevronRight aria-hidden size={20} />
       </button>
       <span className="ramis-divider" />
-      <SlideMenu key={visible ? 'menu-visible' : 'menu-hidden'} />
+      <SlideMenu
+        open={menu === 'slides'}
+        onOpen={() => openMenu('slides')}
+        onDismiss={dismissSlides}
+      />
       {tools && (
         <button
           type="button"
@@ -154,13 +180,18 @@ export function Toolbar({
           data-ramis-tooltip="Presentation tools (T)"
           aria-expanded={tools.expanded}
           aria-controls={tools.expanded ? tools.id : undefined}
-          onClick={tools.toggle}
+          onClick={(event) => {
+            if (menu) event.currentTarget.focus({ preventScroll: true })
+            tools.toggle()
+          }}
         >
           <PenTool aria-hidden size={18} />
         </button>
       )}
       <ThemeMenu
-        key={visible && !blocked ? 'theme-visible' : 'theme-hidden'}
+        open={menu === 'theme'}
+        onOpen={() => openMenu('theme')}
+        onDismiss={dismissTheme}
         preference={theme.preference}
         select={theme.select}
       />
