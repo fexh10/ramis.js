@@ -17,6 +17,7 @@ import type {
   EngineState,
   PresentationEngine,
   SlideMetadata,
+  SlideNumber,
   Transition,
 } from '../core/presentation'
 import { PresentationContext } from './context'
@@ -36,6 +37,8 @@ export interface PresentationProps {
   initialSlide?: number
   transition?: Transition
   showToolbar?: boolean
+  slideNumber?: SlideNumber
+  progress?: boolean
   tools?: PresentationToolsOptions
   className?: string
 }
@@ -56,6 +59,8 @@ export function Presentation({
   initialSlide = 0,
   transition = 'none',
   showToolbar = true,
+  slideNumber = false,
+  progress = false,
   tools,
   className = '',
 }: PresentationProps) {
@@ -66,6 +71,7 @@ export function Presentation({
   const toolsId = useId()
   const focusTools = useRef(false)
   const engine = useRef<PresentationEngine | null>(null)
+  const display = useRef({ slideNumber, progress })
   const slides = useMemo(() => metadata(children), [children])
   const [state, setState] = useState<EngineState>({
     isReady: false,
@@ -154,6 +160,11 @@ export function Presentation({
   }, [toolsVisible])
 
   useEffect(() => {
+    display.current = { slideNumber, progress }
+    engine.current?.configureDisplay(display.current)
+  }, [slideNumber, progress])
+
+  useEffect(() => {
     const element = root.current!
     const instance = new RevealAdapter()
     engine.current = instance
@@ -197,7 +208,12 @@ export function Presentation({
     document.addEventListener('fullscreenchange', fullscreenChanged)
     fullscreenChanged()
     void instance
-      .initialize(viewport.current!, { aspectRatio, initialSlide, transition })
+      .initialize(viewport.current!, {
+        aspectRatio,
+        initialSlide,
+        transition,
+        ...display.current,
+      })
       .catch((error) => {
         if (engine.current === instance)
           console.error('Ramis.js initialization failed', error)

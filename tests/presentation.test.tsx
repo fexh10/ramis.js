@@ -6,10 +6,12 @@ import {
   render,
   renderHook,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { Presentation, Slide, usePresentation } from '../src'
+import type { PresentationProps } from '../src'
 
 afterEach(() => {
   cleanup()
@@ -192,6 +194,120 @@ test('navigation defaults to instant even when URL parameters request animations
   } finally {
     history.replaceState(null, '', url)
   }
+})
+
+function IndicatorDeck(
+  props: Pick<PresentationProps, 'slideNumber' | 'progress'>,
+) {
+  return (
+    <Presentation {...props}>
+      <Slide title="A">
+        <Probe />
+      </Slide>
+      <Slide title="B" />
+      <Slide title="C" />
+    </Presentation>
+  )
+}
+
+test('numbering and progress default to disabled even if requested by the URL', async () => {
+  const url = window.location.href
+  try {
+    history.replaceState(null, '', '?slideNumber=c/t&progress=true')
+    const { container } = render(<IndicatorDeck />)
+    await waitFor(() =>
+      expect(container.querySelector('output')).toHaveTextContent('ready 0/3'),
+    )
+    expect(container.querySelector('.slide-number')).toHaveStyle({
+      display: 'none',
+    })
+    expect(container.querySelector('.progress')).toHaveStyle({
+      display: 'none',
+    })
+  } finally {
+    history.replaceState(null, '', url)
+  }
+})
+
+test.each([
+  [true, '1', '3'],
+  ['c', '1', '3'],
+  ['c/t', '1 / 3', '3 / 3'],
+  ['h.v', '1', '3'],
+  ['h/v', '1', '3'],
+] as const)(
+  'uses the %s numbering format throughout the presentation',
+  async (slideNumber, first, last) => {
+    const { container } = render(<IndicatorDeck slideNumber={slideNumber} />)
+    await waitFor(() =>
+      expect(container.querySelector('output')).toHaveTextContent('ready 0/3'),
+    )
+    const number = container.querySelector('.slide-number')
+    expect(number).toHaveStyle({ display: 'block' })
+    expect(number).toHaveTextContent(first)
+    expect(container.querySelector('.progress')).toHaveStyle({
+      display: 'none',
+    })
+    fireEvent.keyDown(container.firstElementChild!, { key: 'End' })
+    expect(number).toHaveTextContent(last)
+    if (slideNumber !== 'c/t')
+      expect(number?.querySelector('.slide-number-delimiter')).toBeNull()
+  },
+)
+
+test('updates each deck independently without resetting the slide or toolbar counter', async () => {
+  function Pair(props: Pick<PresentationProps, 'slideNumber' | 'progress'>) {
+    return (
+      <>
+        <IndicatorDeck {...props} />
+        <IndicatorDeck progress />
+      </>
+    )
+  }
+
+  const { container, rerender } = render(<Pair slideNumber="c/t" />)
+  const [first, second] = container.querySelectorAll<HTMLDivElement>(
+    ':scope > .ramis-root',
+  )
+  await waitFor(() => {
+    for (const root of [first, second])
+      expect(root).toHaveAttribute('aria-busy', 'false')
+  })
+  const number = first.querySelector('.slide-number')
+  const progress = first.querySelector('.progress')
+  const firstControls = within(first)
+  fireEvent.click(
+    firstControls.getByRole('button', {
+      name: 'Edit slide number, current slide 1',
+    }),
+  )
+  const input = within(first).getByRole('textbox')
+  fireEvent.change(input, { target: { value: '2' } })
+  fireEvent.keyDown(input, { key: 'Enter' })
+  expect(number).toHaveTextContent('2 / 3')
+  const counter = firstControls.getByRole('button', {
+    name: 'Edit slide number, current slide 2',
+  })
+
+  rerender(<Pair slideNumber="c" progress />)
+  expect(first.querySelector('.slide-number')).toBe(number)
+  expect(first.querySelector('.progress')).toBe(progress)
+  expect(number).toHaveTextContent(/^2$/)
+  expect(progress).toHaveStyle({ display: 'block' })
+  expect(progress?.firstElementChild).toHaveStyle({ transform: 'scaleX(0.5)' })
+  expect(
+    firstControls.getByRole('button', {
+      name: 'Edit slide number, current slide 2',
+    }),
+  ).toBe(counter)
+
+  rerender(<Pair slideNumber={false} progress={false} />)
+  expect(number).toHaveStyle({ display: 'none' })
+  expect(progress).toHaveStyle({ display: 'none' })
+  expect(first.querySelector('output')).toHaveTextContent('ready 1/3')
+  expect(second.querySelector('.slide-number')).toHaveStyle({ display: 'none' })
+  expect(second.querySelector('.progress')).toHaveStyle({ display: 'block' })
+  expect(second.querySelector('output')).toHaveTextContent('ready 0/3')
 })
 
 test('reconfigures the same container without leaving old transitions or listeners', async () => {

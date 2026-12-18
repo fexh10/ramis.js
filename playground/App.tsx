@@ -78,7 +78,12 @@ export function App() {
   }, [])
   return (
     <main ref={container}>
-      <Presentation aspectRatio={ratio}>
+      <Presentation
+        aspectRatio={ratio}
+        className="demo-deck"
+        slideNumber="c/t"
+        progress
+      >
         <Slide id="start" title="Introduction" className="demo">
           <h1>Ramis.js</h1>
           <p>Use ← and → to move. Press F for fullscreen.</p>

@@ -9,6 +9,7 @@ const dimensions = {
 
 export type AspectRatio = keyof typeof dimensions
 export type Transition = 'none' | 'fade' | 'slide'
+export type SlideNumber = boolean | 'c' | 'c/t' | 'h.v' | 'h/v'
 export interface SlideMetadata {
   id?: string
   title?: string
@@ -21,7 +22,13 @@ export function resolveDimensions(ratio: AspectRatio = '16:9') {
 }
 
 /** @internal */
-export interface EngineConfig {
+export interface EngineDisplayConfig {
+  slideNumber: SlideNumber
+  progress: boolean
+}
+
+/** @internal */
+export interface EngineConfig extends EngineDisplayConfig {
   aspectRatio: AspectRatio
   transition: Transition
   initialSlide: number
@@ -36,6 +43,7 @@ export interface EngineState {
 /** @internal */
 export interface PresentationEngine {
   initialize(viewport: HTMLElement, config: EngineConfig): Promise<void>
+  configureDisplay(config: EngineDisplayConfig): void
   destroy(): void
   next(): void
   previous(): void

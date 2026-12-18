@@ -9,6 +9,12 @@ body {
 main {
   height: 100dvh;
 }
+.demo-deck {
+  --demo-dark-foreground: #f1f5f9;
+}
+.demo-deck > .ramis-viewport:has(> .ramis-canvas > .present > .demo-dark) {
+  --ramis-slide-number-color: var(--demo-dark-foreground);
+}
 .demo {
   box-sizing: border-box;
   background: white;
@@ -22,7 +28,7 @@ main {
 }
 .demo-dark {
   background: #111827;
-  color: #f1f5f9;
+  color: var(--demo-dark-foreground);
 }
 .demo :is(h1, h2, p) {
   margin: 0;

@@ -2,6 +2,7 @@
 import { expect, test, vi } from 'vitest'
 import { RevealAdapter } from '../src/adapters/RevealAdapter'
 import { resolveDimensions } from '../src/core/presentation'
+import type { EngineDisplayConfig } from '../src/core/presentation'
 
 test('the default logical canvas is 16:9', () => {
   expect(resolveDimensions()).toEqual({ width: 1920, height: 1080 })
@@ -18,10 +19,12 @@ test.each([
   expect(resolveDimensions(ratio)).toEqual({ width, height })
 })
 
-function setup() {
+function setup(
+  display: EngineDisplayConfig = { slideNumber: false, progress: false },
+  slides = '<section></section><section></section><section></section>',
+) {
   const viewport = document.createElement('div')
-  viewport.innerHTML =
-    '<div><section></section><section></section><section></section></div>'
+  viewport.innerHTML = '<div>' + slides + '</div>'
   const engine = new RevealAdapter()
   const listener = vi.fn()
   const unsubscribe = engine.subscribe(listener)
@@ -29,6 +32,7 @@ function setup() {
     aspectRatio: '4:3',
     initialSlide: 10,
     transition: 'fade',
+    ...display,
   })
   return { viewport, engine, listener, unsubscribe, ready }
 }
@@ -72,4 +76,65 @@ test('disposing before the async import resolves prevents startup', async () => 
   await ready
   expect(listener).not.toHaveBeenCalled()
   expect(viewport.querySelector('.slides')).toBeNull()
+})
+
+test.each([
+  ['h.v', '.'],
+  ['h/v', '/'],
+] as const)(
+  'Reveal applies %s to vertical indices',
+  async (slideNumber, separator) => {
+    const { viewport, engine, ready } = setup(
+      { slideNumber, progress: false },
+      '<section></section><section><section></section><section></section></section>',
+    )
+
+    try {
+      await ready
+      engine.goTo(0)
+      expect(viewport.querySelector('.slide-number-a')?.textContent).toBe('1')
+      expect(viewport.querySelector('.slide-number-delimiter')).toBeNull()
+      engine.goTo(1)
+      expect(viewport.querySelector('.slide-number-a')?.textContent).toBe('2')
+      expect(
+        viewport.querySelector('.slide-number-delimiter')?.textContent,
+      ).toBe(separator)
+      expect(viewport.querySelector('.slide-number-b')?.textContent).toBe('1')
+    } finally {
+      engine.destroy()
+    }
+  },
+)
+
+test('native progress seeks across the visible bar inside an offset viewport', async () => {
+  const { viewport, engine, ready } = setup({
+    slideNumber: false,
+    progress: true,
+  })
+  Object.defineProperty(viewport, 'offsetWidth', { value: 300 })
+  viewport.getBoundingClientRect = () => new DOMRect(50, 0, 150, 100)
+
+  try {
+    await ready
+    const progress = viewport.querySelector<HTMLElement>('.progress')!
+    const fill = progress.querySelector('span')!
+    progress.getBoundingClientRect = () => new DOMRect(80, 95, 90, 5)
+
+    for (const [clientX, currentIndex, scale] of [
+      [108, 0, 0],
+      [125, 1, 0.5],
+      [141, 2, 1],
+      [170, 2, 1],
+    ]) {
+      fill.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX }))
+      expect(engine.getState().currentIndex).toBe(currentIndex)
+      expect(fill.style.transform).toBe(`scaleX(${scale})`)
+    }
+
+    progress.getBoundingClientRect = () => new DOMRect(65, 95, 120, 5)
+    fill.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 141 }))
+    expect(engine.getState().currentIndex).toBe(1)
+  } finally {
+    engine.destroy()
+  }
 })

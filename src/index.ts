@@ -19,6 +19,7 @@ export type { PresentationState } from './react/context'
 export type {
   AspectRatio,
   SlideMetadata,
+  SlideNumber,
   Transition,
 } from './core/presentation'
 export { DetailPanel, type DetailPanelProps } from './react/DetailPanel'

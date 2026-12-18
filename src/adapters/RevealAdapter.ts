@@ -2,6 +2,7 @@ import type { RevealApi, RevealConfig } from 'reveal.js'
 import { resolveDimensions } from '../core/presentation'
 import type {
   EngineConfig,
+  EngineDisplayConfig,
   EngineState,
   PresentationEngine,
 } from '../core/presentation'
@@ -9,6 +10,8 @@ import type {
 export class RevealAdapter implements PresentationEngine {
   private deck?: RevealApi
   private disposed = false
+  private display: Pick<RevealConfig, 'slideNumber' | 'progress'> = {}
+  private progressElement?: HTMLElement
   private state: EngineState = {
     currentIndex: 0,
     totalSlides: 0,
@@ -18,6 +21,7 @@ export class RevealAdapter implements PresentationEngine {
 
   async initialize(viewport: HTMLElement, config: EngineConfig) {
     if (this.disposed || this.deck) return
+    this.configureDisplay(config)
     const canvas = viewport.firstElementChild
     const totalSlides = canvas?.childElementCount ?? 0
     this.publish({ isReady: false, currentIndex: 0, totalSlides })
@@ -38,8 +42,8 @@ export class RevealAdapter implements PresentationEngine {
       navigationMode: 'linear',
       fragments: false,
       controls: false,
-      progress: false,
-      slideNumber: false,
+      ...this.display,
+      showSlideNumber: 'all',
       keyboard: false,
       touch: false,
       overview: false,
@@ -60,6 +64,16 @@ export class RevealAdapter implements PresentationEngine {
     await ready
     if (this.disposed) return
 
+    // Reveal renders a hash link, but Ramis keeps hash navigation disabled.
+    viewport.querySelector(':scope > .slide-number')?.setAttribute('inert', '')
+    this.progressElement =
+      viewport.querySelector<HTMLElement>(':scope > .progress') ?? undefined
+    this.progressElement?.addEventListener(
+      'click',
+      this.normalizeProgressClick,
+      true,
+    )
+
     const last = deck.getTotalSlides() - 1
     const initial = Number.isInteger(config.initialSlide)
       ? config.initialSlide
@@ -67,6 +81,40 @@ export class RevealAdapter implements PresentationEngine {
     deck.slide(Math.max(0, Math.min(initial, last)))
     deck.on('slidechanged', this.sync)
     this.sync()
+  }
+
+  configureDisplay({ slideNumber, progress }: EngineDisplayConfig) {
+    const format = slideNumber === true ? 'c' : slideNumber
+    if (
+      this.display.slideNumber === format &&
+      this.display.progress === progress
+    )
+      return
+    this.display = { slideNumber: format, progress }
+    this.deck?.configure(this.display)
+  }
+
+  private normalizeProgressClick = (event: MouseEvent) => {
+    const viewport = this.deck?.getRevealElement()
+    const progress = this.progressElement
+    if (!viewport || !progress || !event.bubbles) return
+    const { left, width } = progress.getBoundingClientRect()
+    const layoutWidth = viewport.offsetWidth
+    if (!width || !layoutWidth) return
+
+    // Reveal expects the click as a fraction of the full deck width.
+    const clientX = Math.min(
+      layoutWidth - 1,
+      Math.max(0, ((event.clientX - left) * layoutWidth) / width),
+    )
+    if (clientX === event.clientX) return
+
+    // Replay only at the native controller so it still chooses the target slide.
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    progress.dispatchEvent(
+      new MouseEvent('click', { clientX, cancelable: true }),
+    )
   }
 
   private sync = () => {
@@ -118,6 +166,12 @@ export class RevealAdapter implements PresentationEngine {
   destroy() {
     this.disposed = true
     this.listeners.clear()
+    this.progressElement?.removeEventListener(
+      'click',
+      this.normalizeProgressClick,
+      true,
+    )
+    this.progressElement = undefined
     this.deck?.off('slidechanged', this.sync)
     if (this.deck) {
       const viewport = this.deck.getRevealElement()
