@@ -10,8 +10,15 @@
 @import './tabs.css';
 
 :where(.ramis-highlight) {
-  background: transparent;
   color: var(--ramis-highlight-color, #b42332);
+}
+
+:where(
+  .ramis-highlight,
+  :is(.ramis-viewport > .ramis-canvas > section, .ramis-panel-content)
+    .fragment:is(.highlight.visible, .highlight-current.current-fragment)
+) {
+  background-color: var(--ramis-highlight-background, transparent);
 }
 
 :where(.ramis-root) {

@@ -64,6 +64,10 @@ export function OverlayDialog({
     const slideStyle = slide && getComputedStyle(slide)
     const values = new Map<string, string>()
 
+    // Keep themed text on a matching surface, even over slide media.
+    if (appearance.style?.color && appearance.solidBackground)
+      values.set('background-color', appearance.solidBackground)
+
     for (const [property, value] of Object.entries(appearance.style ?? {})) {
       const cssProperty = property === 'fontFamily' ? 'font-family' : property
       if (

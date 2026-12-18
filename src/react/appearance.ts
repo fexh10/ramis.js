@@ -18,6 +18,7 @@ export interface PresentationTheme {
 interface Appearance {
   style?: PresentationStyle
   background?: SlideBackground | null
+  solidBackground?: string
   source?: RefObject<HTMLElement | null>
 }
 
@@ -39,6 +40,7 @@ export function resolveAppearance(
   return {
     ...inherited,
     background: background === undefined ? inherited.background : background,
+    solidBackground: background?.color ?? inherited.solidBackground,
     style: {
       ...inherited.style,
       ...(accentColor !== undefined && { '--ramis-accent-color': accentColor }),

@@ -56,6 +56,18 @@ export interface PresentationProps {
   presentationTheme?: PresentationTheme
 }
 
+const indicatorProperties = [
+  '--ramis-slide-number-color',
+  '--ramis-slide-number-font-family',
+  '--ramis-slide-number-font-size',
+  '--ramis-slide-number-font-weight',
+  '--ramis-slide-number-offset',
+  '--ramis-slide-number-offset-x',
+  '--ramis-slide-number-offset-y',
+  '--ramis-progress-track-color',
+  '--ramis-progress-height',
+]
+
 function metadata(children: ReactNode): SlideMetadata[] {
   return Children.toArray(children).flatMap((child) => {
     if (!isValidElement<SlideProps>(child)) return []
@@ -285,25 +297,36 @@ export function Presentation({
   }, [blockBackgroundInteraction, state.isReady])
 
   useLayoutEffect(() => {
-    if (!progress || !state.isReady) return
-    const indicator =
-      viewport.current?.querySelector<HTMLElement>(':scope > .progress')
+    const element = viewport.current
+    if (!element || !state.isReady || (!slideNumber && !progress)) return
     const content = slideCanvas.current?.querySelector(
       ':scope > section.present > div',
     )
-    if (!indicator || !content) return
+    if (!content) return
     const resolved = getComputedStyle(content)
-    indicator.style.setProperty(
+    const inherited = getComputedStyle(element)
+    const applied: string[] = []
+    // Reveal places both indicators beside the canvas. Let their own CSS
+    // declarations override the values inherited from the active slide.
+    for (const property of indicatorProperties) {
+      const value = resolved.getPropertyValue(property)
+      if (!value || value === inherited.getPropertyValue(property)) continue
+      element.style.setProperty(property, value)
+      applied.push(property)
+    }
+    const indicator = element.querySelector<HTMLElement>(':scope > .progress')
+    indicator?.style.setProperty(
       '--ramis-active-slide-accent',
       resolved.getPropertyValue('--ramis-accent-color'),
     )
-    indicator.style.setProperty(
+    indicator?.style.setProperty(
       '--ramis-active-slide-progress-color',
       resolved.getPropertyValue('--ramis-progress-color'),
     )
     return () => {
-      indicator.style.removeProperty('--ramis-active-slide-accent')
-      indicator.style.removeProperty('--ramis-active-slide-progress-color')
+      for (const property of applied) element.style.removeProperty(property)
+      indicator?.style.removeProperty('--ramis-active-slide-accent')
+      indicator?.style.removeProperty('--ramis-active-slide-progress-color')
     }
   }, [
     children,
@@ -311,6 +334,7 @@ export function Presentation({
     isFullscreen,
     presentationTheme,
     progress,
+    slideNumber,
     state.currentIndex,
     state.isReady,
     style,

@@ -36,8 +36,8 @@
   box-sizing: border-box;
   min-width: 40px;
   min-height: 40px;
-  background: #e8effb;
-  border: 1px solid #94add4;
+  background: var(--ramis-info-trigger-background, #e8effb);
+  border: 1px solid var(--ramis-info-trigger-border-color, #94add4);
   color: var(--ramis-accent-color, #203f77);
 }
 @media (hover: hover) {
@@ -45,16 +45,26 @@
     filter: brightness(0.96);
   }
   .ramis-info-trigger:hover {
-    background: #d7e5fa;
-    border-color: #5779ac;
+    background: var(--ramis-info-trigger-background, #d7e5fa);
+    border-color: var(--ramis-info-trigger-border-color, #5779ac);
+    background: color-mix(
+      in srgb,
+      var(--ramis-info-trigger-background, #d7e5fa) 92%,
+      var(--ramis-info-trigger-border-color, #d7e5fa)
+    );
   }
 }
 :where(.ramis-custom-trigger:active) {
   filter: brightness(0.9);
 }
 .ramis-info-trigger:active {
-  background: #c3d7f4;
-  border-color: #203f77;
+  background: var(--ramis-info-trigger-background, #c3d7f4);
+  border-color: var(--ramis-info-trigger-border-color, #203f77);
+  background: color-mix(
+    in srgb,
+    var(--ramis-info-trigger-background, #c3d7f4) 84%,
+    var(--ramis-info-trigger-border-color, #c3d7f4)
+  );
 }
 :where(.ramis-custom-trigger:focus-visible) {
   outline: 2px solid currentColor;

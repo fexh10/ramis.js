@@ -24,8 +24,10 @@ import {
   Tabs,
   TabsList,
   TabsTrigger,
+  presentationThemes,
   usePresentation,
 } from '../src'
+import type { PresentationTheme } from '../src'
 import { Counter } from './carousel/fixtures'
 import { setupCarousel } from './carousel/setup'
 
@@ -56,6 +58,7 @@ beforeAll(() => {
     '.slide-css { --ramis-carousel-control-size: 64px; --slide-scale: 0.5; }',
     '.carousel-css { --ramis-tabs-indicator-color: seagreen; }',
     '.explicit-progress .progress { --ramis-progress-color: purple; }',
+    '.explicit-number .slide-number { --ramis-slide-number-font-size: 24px; }',
   ].join('\n')
   document.head.append(sheet)
 })
@@ -385,4 +388,190 @@ test('styles panel and expanded carousel content while preserving mounted contro
   )
   expect(within(detail).getByRole('button', { name: 'Count 1' })).toBe(counter)
   expect(highlight).toHaveStyle({ color: 'rgb(220, 20, 60)' })
+})
+
+test('extends a preset and resolves indicator tokens from the active slide', async () => {
+  const academic = presentationThemes.academic
+  const custom: PresentationTheme = {
+    ...academic,
+    highlightColor: '#15803d',
+    style: { ...academic.style, '--ramis-slide-number-font-size': '20px' },
+  }
+
+  function Deck({
+    className,
+    indicators = true,
+  }: {
+    className?: string
+    indicators?: boolean
+  }) {
+    return (
+      <Presentation
+        className={className}
+        presentationTheme={custom}
+        slideNumber={indicators && 'c/t'}
+        progress={indicators}
+      >
+        <Slide>
+          <Highlight>Custom highlight</Highlight>
+        </Slide>
+        <SlideGroup
+          accentColor="teal"
+          style={{ '--ramis-slide-number-offset-x': '40px' }}
+        >
+          <SlideGroup style={{ '--ramis-progress-height': '8px' }}>
+            <Slide />
+            <Slide
+              accentColor="green"
+              background={{ color: '#ffffff' }}
+              style={{
+                '--ramis-progress-color': 'crimson',
+                '--ramis-slide-number-color': 'navy',
+              }}
+            />
+          </SlideGroup>
+        </SlideGroup>
+      </Presentation>
+    )
+  }
+
+  const { container, rerender } = render(<Deck />)
+  const root = await ready(container)
+  const number = root.querySelector('.slide-number')!
+  const progress = root.querySelector('.progress')!
+  const background = () => root.querySelector('.slide-background.present')
+  expect(background()).toHaveStyle({ backgroundColor: 'rgb(248, 250, 252)' })
+  expect(screen.getByText('Custom highlight')).toHaveStyle({
+    color: 'rgb(21, 128, 61)',
+  })
+  expect(academic.highlightColor).toBe('#2563eb')
+  expect(academic.style['--ramis-slide-number-font-size']).toBe('17px')
+  expect(number).toHaveTextContent('1 / 3')
+  expect(number).toHaveStyle({
+    color: 'rgb(71, 85, 105)',
+    fontFamily: academic.style['--ramis-slide-number-font-family'],
+    fontWeight: '600',
+    fontSize: '20px',
+  })
+  expect(css(number, '--ramis-slide-number-offset')).toBe('20px')
+  expect(progress).toHaveStyle({
+    color: 'rgb(49, 94, 157)',
+    backgroundColor: 'rgb(220, 231, 243)',
+    height: '4px',
+  })
+
+  fireEvent.keyDown(root, { key: 'ArrowRight' })
+  expect(number).toHaveTextContent('2 / 3')
+  expect(css(number, '--ramis-slide-number-offset-x')).toBe('40px')
+  expect(progress).toHaveStyle({ color: 'rgb(0, 128, 128)', height: '8px' })
+
+  fireEvent.keyDown(root, { key: 'ArrowRight' })
+  expect(background()).toHaveStyle({ backgroundColor: 'rgb(255, 255, 255)' })
+  expect(number).toHaveStyle({ color: 'rgb(0, 0, 128)' })
+  expect(progress).toHaveStyle({ color: 'rgb(220, 20, 60)' })
+
+  rerender(<Deck className="explicit-number explicit-progress" />)
+  expect(number).toHaveStyle({ fontSize: '24px' })
+  expect(progress).toHaveStyle({ color: 'rgb(128, 0, 128)' })
+  rerender(<Deck />)
+  fireEvent.keyDown(root, { key: 'Home' })
+  expect(css(number, '--ramis-slide-number-offset-x')).toBe('')
+  expect(number).toHaveStyle({ fontSize: '20px', color: 'rgb(71, 85, 105)' })
+  expect(progress).toHaveStyle({ color: 'rgb(49, 94, 157)', height: '4px' })
+
+  rerender(<Deck indicators={false} />)
+  expect(number).toHaveStyle({ display: 'none' })
+  expect(progress).toHaveStyle({ display: 'none' })
+})
+
+test('applies Midnight to panel and expanded carousel content across interface preferences', async () => {
+  const { container, rerender } = render(
+    <Presentation presentationTheme={presentationThemes.midnight}>
+      <Slide>
+        <InfoTrigger target="midnight" />
+        <DetailPanel id="midnight" title="Midnight details">
+          <Carousel
+            counter
+            expandable
+            style={{ '--ramis-carousel-counter-color': 'yellow' }}
+          >
+            <CarouselItem caption="Midnight caption">
+              <Tabs variant="pills">
+                <TabsList aria-label="Panel options">
+                  <TabsTrigger value="one">Selected</TabsTrigger>
+                  <TabsTrigger value="two">Unselected</TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <Highlight>Midnight highlight</Highlight>
+            </CarouselItem>
+            <CarouselItem>Second item</CarouselItem>
+          </Carousel>
+        </DetailPanel>
+      </Slide>
+    </Presentation>,
+  )
+  const root = await ready(container)
+  const trigger = screen.getByRole('button', { name: 'More information' })
+  const toolbar = root.querySelector('.ramis-toolbar')
+  expect(trigger).toHaveStyle({
+    color: 'rgb(56, 189, 248)',
+    backgroundColor: 'rgb(36, 52, 75)',
+  })
+  expect(toolbar).toHaveStyle({ color: 'rgb(24, 35, 54)' })
+  fireEvent.click(trigger)
+  const details = screen.getByRole('dialog', { name: 'Midnight details' })
+  const panelStyle = {
+    color: 'rgb(241, 245, 249)',
+    backgroundColor: 'rgb(15, 23, 42)',
+    fontFamily: presentationThemes.midnight.fontFamily,
+  }
+  expect(details.querySelector('.ramis-panel-content')).toHaveStyle(panelStyle)
+  expect(details).toHaveStyle({
+    color: 'rgb(24, 35, 54)',
+    backgroundColor: 'rgb(255, 255, 255)',
+  })
+
+  fireEvent.click(
+    within(details).getByRole('button', { name: 'Expand carousel' }),
+  )
+  const expanded = screen.getByRole('dialog', { name: 'Expanded Carousel' })
+  expect(expanded.querySelector('.ramis-panel-content')).toHaveStyle(panelStyle)
+  expect(within(expanded).getByRole('tab', { name: 'Selected' })).toHaveStyle({
+    color: 'rgb(196, 234, 255)',
+    backgroundColor: 'rgb(36, 52, 75)',
+  })
+  expect(within(expanded).getByRole('tab', { name: 'Unselected' })).toHaveStyle(
+    {
+      color: 'rgb(179, 196, 218)',
+    },
+  )
+  expect(within(expanded).getByText('Midnight caption')).toHaveStyle({
+    color: 'rgb(179, 196, 218)',
+  })
+  expect(expanded.querySelector('.ramis-carousel-counter')).toHaveStyle({
+    color: 'rgb(255, 255, 0)',
+  })
+  expect(within(expanded).getByText('Midnight highlight')).toHaveStyle({
+    color: 'rgb(251, 191, 36)',
+  })
+
+  act(() => {
+    localStorage.setItem('ramis-theme', 'dark')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ramis-theme' }))
+  })
+  expect(root).toHaveAttribute('data-ramis-theme', 'dark')
+  expect(toolbar).toHaveStyle({ color: 'rgb(226, 232, 240)' })
+  expect(expanded).toHaveStyle({
+    color: 'rgb(226, 232, 240)',
+    backgroundColor: 'rgb(32, 45, 64)',
+  })
+  expect(expanded.querySelector('.ramis-panel-content')).toHaveStyle(panelStyle)
+
+  rerender(
+    <Presentation presentationTheme={presentationThemes.minimal}>
+      <Slide />
+    </Presentation>,
+  )
+  expect(root).toHaveAttribute('data-ramis-theme', 'dark')
+  expect(toolbar).toHaveStyle({ color: 'rgb(226, 232, 240)' })
 })

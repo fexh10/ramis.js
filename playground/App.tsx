@@ -25,6 +25,7 @@ import panorama from './assets/background-panorama.jpg'
 import animatedBackground from './assets/background-wave.gif'
 import backgroundMp4 from './assets/background-wave.mp4'
 import backgroundWebm from './assets/background-wave.webm'
+import { ThemeDemo } from './ThemeDemo'
 
 const ratio =
   new URLSearchParams(window.location.search).get('ratio') === '4:3'
@@ -141,9 +142,16 @@ function Status() {
 export function App() {
   const container = useRef<HTMLElement>(null)
   const [transition, setTransition] = useState<Transition>('none')
+  const [showThemes, setShowThemes] = useState(false)
   useEffect(() => {
     container.current?.querySelector<HTMLElement>('.ramis-root')?.focus()
-  }, [])
+  }, [showThemes])
+  if (showThemes)
+    return (
+      <main ref={container}>
+        <ThemeDemo aspectRatio={ratio} close={() => setShowThemes(false)} />
+      </main>
+    )
   return (
     <main ref={container}>
       <Presentation
@@ -175,6 +183,9 @@ export function App() {
             In fullscreen, press N to toggle navigation and T to toggle
             presentation tools.
           </p>
+          <button type="button" onClick={() => setShowThemes(true)}>
+            Compare presentation themes
+          </button>
         </Slide>
         <Slide title="Layout" className="demo">
           <h2>One canvas</h2>

@@ -61,3 +61,33 @@ test('static, icon, full-card and text examples expose distinct actions', async 
     expect(trigger).toHaveFocus()
   }
 })
+
+test('the playground compares themes on the same slides and exposes the overrides', async () => {
+  const { container } = render(<App />)
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Compare presentation themes' }),
+  )
+  const root = container.querySelector('.ramis-root')!
+  await waitFor(() => expect(root).toHaveAttribute('aria-busy', 'false'))
+  const slide = root.querySelector('.ramis-canvas > .present')!
+  const picker = screen.getByRole('combobox', { name: 'Presentation theme' })
+  expect(picker).toHaveValue('default')
+  expect(picker.querySelectorAll('option')).toHaveLength(6)
+  expect(slide).toHaveAttribute('data-background-color', '#ffffff')
+  fireEvent.change(picker, { target: { value: 'midnight' } })
+  expect(slide).toHaveAttribute('data-background-color', '#0f172a')
+  expect(screen.getByRole('tab', { name: 'Stages' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Expand carousel' })).toBeVisible()
+  expect(root.querySelector('.slide-number')).toHaveTextContent('1 / 2')
+
+  fireEvent.change(picker, { target: { value: 'custom' } })
+  expect(slide.firstElementChild).toHaveStyle(
+    '--ramis-highlight-color: #15803d',
+  )
+  fireEvent.keyDown(root, { key: 'End' })
+  expect(root.querySelector('.slide-number')).toHaveTextContent('2 / 2')
+  expect(root.querySelector('.ramis-canvas > .present > div')).toHaveStyle({
+    '--ramis-accent-color': '#7540b8',
+    '--ramis-highlight-color': '#0f766e',
+  })
+})

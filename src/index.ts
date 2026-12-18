@@ -17,6 +17,7 @@ export type { SlideProps } from './react/Slide'
 export { SlideGroup, type SlideGroupProps } from './react/SlideGroup'
 export { Highlight, type HighlightProps } from './react/Highlight'
 export type { PresentationStyle, PresentationTheme } from './react/appearance'
+export { presentationThemes } from './react/presentationThemes'
 export type { ParallaxBackground, SlideBackground } from './core/background'
 export {
   Fragment,
