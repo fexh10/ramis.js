@@ -165,6 +165,8 @@
     visibility: inherit;
   }
   &:is(
+    .highlight,
+    .highlight-current,
     .highlight-red,
     .highlight-green,
     .highlight-blue,
@@ -184,6 +186,11 @@
   &:is(.highlight-blue.visible, .highlight-current-blue.current-fragment) {
     color: #1b91ff;
   }
+}
+
+:is(.ramis-viewport > .ramis-canvas > section, .ramis-panel-content)
+  .fragment:is(.highlight.visible, .highlight-current.current-fragment) {
+  color: var(--ramis-highlight-color, #b42332);
 }
 
 .ramis-viewport > .ramis-canvas > section[data-auto-animate] {

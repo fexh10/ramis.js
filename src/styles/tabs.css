@@ -48,7 +48,8 @@
 }
 
 :is(.ramis-tabs-trigger, .ramis-tabs-content):focus-visible {
-  outline: 2px solid var(--ramis-tabs-indicator-color, #477fce);
+  outline: 2px solid
+    var(--ramis-tabs-indicator-color, var(--ramis-accent-color, #477fce));
   outline-offset: -2px;
 }
 
@@ -74,7 +75,10 @@
 
 .ramis-tabs-list[data-variant='underline']
   .ramis-tabs-trigger[aria-selected='true'] {
-  border-block-end-color: var(--ramis-tabs-indicator-color, #477fce);
+  border-block-end-color: var(
+    --ramis-tabs-indicator-color,
+    var(--ramis-accent-color, #477fce)
+  );
 }
 
 .ramis-tabs-list[data-variant='pills'] .ramis-tabs-trigger {

@@ -1,5 +1,6 @@
 import { createElement } from 'react'
-import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
+import type { PresentationStyle } from './appearance'
 
 export type FragmentEffect =
   | 'fade-in'
@@ -16,6 +17,8 @@ export type FragmentEffect =
   | 'shrink'
   | 'strike'
   | 'zoom-in'
+  | 'highlight'
+  | 'highlight-current'
   | 'highlight-red'
   | 'highlight-green'
   | 'highlight-blue'
@@ -29,7 +32,7 @@ export interface FragmentProps {
   index?: number
   as?: keyof HTMLElementTagNameMap
   className?: string
-  style?: CSSProperties
+  style?: PresentationStyle
 }
 
 export function Fragment({

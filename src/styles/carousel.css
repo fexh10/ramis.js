@@ -128,13 +128,16 @@
 }
 
 .ramis-carousel-dot[aria-current='true']::after {
-  background: var(--ramis-carousel-dot-active, #2c5ca4);
+  background: var(
+    --ramis-carousel-dot-active,
+    var(--ramis-accent-color, #2c5ca4)
+  );
 }
 
 .ramis-carousel:focus-visible,
 .ramis-carousel
   :is(.ramis-carousel-control, .ramis-carousel-dot):focus-visible {
-  outline: 2px solid #477fce;
+  outline: 2px solid var(--ramis-accent-color, #477fce);
   outline-offset: 2px;
 }
 

@@ -68,7 +68,13 @@
   inset: auto var(--ramis-slide-inset-x) var(--ramis-slide-inset-y);
   height: var(--ramis-progress-height, 5px);
   background: var(--ramis-progress-track-color, rgb(128 128 128 / 35%));
-  color: var(--ramis-progress-color, #7898ce);
+  color: var(
+    --ramis-progress-color,
+    var(
+      --ramis-active-slide-progress-color,
+      var(--ramis-active-slide-accent, var(--ramis-accent-color, #7898ce))
+    )
+  );
   cursor: pointer;
 }
 .ramis-viewport:has(> .ramis-annotation-surface:not([data-tool='pointer']))

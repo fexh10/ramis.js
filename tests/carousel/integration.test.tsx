@@ -75,6 +75,27 @@ test('pauses a carousel in hidden fragments and restores the selected item when 
   expect(button('Count 1', scope)).toBe(count)
 })
 
+test.each(['highlight', 'highlight-current'] as const)(
+  'allows playback before, during and after a %s step',
+  async (effect) => {
+    const root = await deck(
+      <>
+        <Fragment effect={effect}>
+          <Example />
+        </Fragment>
+        <Fragment>Next step</Fragment>
+      </>,
+    )
+    playing(true)
+    fireEvent.keyDown(root, { key: 'ArrowRight' })
+    playing(true)
+    fireEvent.keyDown(root, { key: 'ArrowRight' })
+    playing(true)
+    fireEvent.keyDown(root, { key: 'Home' })
+    playing(true)
+  },
+)
+
 test('suspends playback across nested tabs and restores the last visible snap after a hidden reinitialization', () => {
   vi.useFakeTimers()
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(

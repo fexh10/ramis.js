@@ -4,10 +4,12 @@ import {
   Carousel,
   CarouselItem,
   Fragment,
+  Highlight,
   InfoTrigger,
   DetailPanel,
   Presentation,
   Slide,
+  SlideGroup,
   Tabs,
   TabsContent,
   TabsList,
@@ -53,7 +55,10 @@ function FlowCarousel({ minimal = false }: { minimal?: boolean }) {
     >
       <CarouselItem caption="Request received">
         <div className="demo-flow">
-          <span>Browser</span>→<span>API</span>
+          <span>Browser</span>→
+          <span>
+            <Highlight>API</Highlight>
+          </span>
         </div>
       </CarouselItem>
       <CarouselItem caption="Order retrieved">
@@ -122,6 +127,10 @@ export function App() {
       <Presentation
         aspectRatio={ratio}
         className="demo-deck"
+        presentationTheme={{
+          accentColor: '#315e9d',
+          highlightColor: '#ad243e',
+        }}
         slideNumber="c/t"
         transition={transition}
         transitionSpeed="fast"
@@ -129,7 +138,9 @@ export function App() {
       >
         <Slide id="start" title="Introduction" className="demo">
           <h1>Ramis.js</h1>
-          <p>Use ← and → to move. Press F for fullscreen.</p>
+          <p>
+            Use <Highlight>← and →</Highlight> to move. Press F for fullscreen.
+          </p>
           <p>
             In fullscreen, press N to toggle navigation and T to toggle
             presentation tools.
@@ -233,82 +244,100 @@ export function App() {
             fullscreen.
           </p>
         </Slide>
-        <Slide title="Carousel presets" className="demo demo-carousel">
-          <h2>Interactive examples</h2>
-          <div className="demo-carousel-pair">
-            <div>
-              <h3>Classic</h3>
-              <Carousel aria-label="Interactive components" interval={8000}>
-                <CarouselItem caption="Local React state">
-                  <div className="demo-carousel-example">
-                    <Counter />
-                  </div>
-                </CarouselItem>
-                <CarouselItem caption="Editable content">
-                  <VolumeSettings />
-                </CarouselItem>
-              </Carousel>
+        <SlideGroup accentColor="#0f766e" highlightColor="#0f766e">
+          <Slide title="Carousel presets" className="demo demo-carousel">
+            <h2>Interactive examples</h2>
+            <div className="demo-carousel-pair">
+              <div>
+                <h3>Classic</h3>
+                <Carousel
+                  aria-label="Interactive components"
+                  interval={8000}
+                  style={{ '--ramis-carousel-dot-active': '#7c3aed' }}
+                >
+                  <CarouselItem caption="Local React state">
+                    <div className="demo-carousel-example">
+                      <Counter />
+                    </div>
+                  </CarouselItem>
+                  <CarouselItem caption="Editable content">
+                    <VolumeSettings />
+                  </CarouselItem>
+                </Carousel>
+              </div>
+              <div>
+                <h3>Minimal · manual playback</h3>
+                <FlowCarousel minimal />
+              </div>
             </div>
-            <div>
-              <h3>Minimal · manual playback</h3>
-              <FlowCarousel minimal />
-            </div>
-          </div>
-        </Slide>
-        <Slide title="Tabs" className="demo demo-dark demo-carousel demo-tabs">
-          <h2>Request walkthrough</h2>
-          <Tabs variant="pills" className="demo-tabs-example">
-            <TabsList aria-label="Request walkthrough">
-              <TabsTrigger value="flow">Request flow</TabsTrigger>
-              <TabsTrigger value="notes">Review</TabsTrigger>
-              <TabsTrigger value="export" disabled>
-                Export
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="flow">
+          </Slide>
+          <SlideGroup accentColor="#5eead4" highlightColor="#fbbf24">
+            <Slide
+              title="Tabs"
+              className="demo demo-dark demo-carousel demo-tabs"
+              highlightColor="#9a3412"
+            >
+              <h2>Request walkthrough</h2>
+              <Tabs variant="pills" className="demo-tabs-example">
+                <TabsList aria-label="Request walkthrough">
+                  <TabsTrigger value="flow">Request flow</TabsTrigger>
+                  <TabsTrigger value="notes">Review</TabsTrigger>
+                  <TabsTrigger value="export" disabled>
+                    Export
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="flow">
+                  <FlowCarousel />
+                </TabsContent>
+                <TabsContent value="notes">
+                  <Counter />
+                </TabsContent>
+                <TabsContent value="export" />
+              </Tabs>
+              <p>Switch tabs to pause the flow. Return to resume it.</p>
+            </Slide>
+          </SlideGroup>
+        </SlideGroup>
+        <SlideGroup accentColor="#7044b7" highlightColor="#7044b7">
+          <Slide
+            id="sequential-fragments"
+            title="Sequential fragments"
+            className="demo"
+          >
+            <h2>System architecture</h2>
+            <p>Use ← and → or the toolbar arrows to step through the list.</p>
+            <ol>
+              <Fragment as="li" effect="highlight">
+                Client application
+              </Fragment>
+              <Fragment as="li" effect="highlight-current">
+                Backend services
+              </Fragment>
+              <Fragment as="li">Database layer</Fragment>
+            </ol>
+          </Slide>
+          <Slide
+            id="grouped-fragments"
+            title="Grouped fragments and carousel"
+            className="demo demo-carousel"
+          >
+            <h2>Trace a request</h2>
+            <ul>
+              <Fragment as="li" effect="fade-in" index={0}>
+                Receive the order
+              </Fragment>
+              <Fragment as="li" effect="fade-up" index={0}>
+                Read from the database
+              </Fragment>
+              <Fragment as="li" effect="highlight-blue" index={1}>
+                Return the result
+              </Fragment>
+            </ul>
+            <Fragment effect="fade-in" className="demo-fragment-carousel">
               <FlowCarousel />
-            </TabsContent>
-            <TabsContent value="notes">
-              <Counter />
-            </TabsContent>
-            <TabsContent value="export" />
-          </Tabs>
-          <p>Switch tabs to pause the flow. Return to resume it.</p>
-        </Slide>
-        <Slide
-          id="sequential-fragments"
-          title="Sequential fragments"
-          className="demo"
-        >
-          <h2>System architecture</h2>
-          <p>Use ← and → or the toolbar arrows to step through the list.</p>
-          <ol>
-            <Fragment as="li">Client application</Fragment>
-            <Fragment as="li">Backend services</Fragment>
-            <Fragment as="li">Database layer</Fragment>
-          </ol>
-        </Slide>
-        <Slide
-          id="grouped-fragments"
-          title="Grouped fragments and carousel"
-          className="demo demo-carousel"
-        >
-          <h2>Trace a request</h2>
-          <ul>
-            <Fragment as="li" effect="fade-in" index={0}>
-              Receive the order
             </Fragment>
-            <Fragment as="li" effect="fade-up" index={0}>
-              Read from the database
-            </Fragment>
-            <Fragment as="li" effect="highlight-blue" index={1}>
-              Return the result
-            </Fragment>
-          </ul>
-          <Fragment effect="fade-in" className="demo-fragment-carousel">
-            <FlowCarousel />
-          </Fragment>
-        </Slide>
+          </Slide>
+        </SlideGroup>
         <Slide
           id="animation-start"
           title="Auto-Animate · Client"

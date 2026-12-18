@@ -1,11 +1,14 @@
+import { useContext, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type {
   SlideMetadata,
   Transition,
   TransitionSpeed,
 } from '../core/presentation'
+import { AppearanceContext, resolveAppearance } from './appearance'
+import type { PresentationTheme } from './appearance'
 
-export interface SlideProps extends SlideMetadata {
+export interface SlideProps extends SlideMetadata, PresentationTheme {
   children?: ReactNode
   className?: string
   autoAnimate?: boolean
@@ -29,7 +32,11 @@ export function Slide({
   autoAnimateRestart,
   transition,
   transitionSpeed,
+  ...theme
 }: SlideProps) {
+  const inherited = useContext(AppearanceContext)
+  const source = useRef<HTMLDivElement>(null)
+  const style = resolveAppearance(inherited.style, theme)
   return (
     <section
       aria-label={title}
@@ -42,7 +49,11 @@ export function Slide({
       data-transition={transition}
       data-transition-speed={transitionSpeed}
     >
-      <div className={className}>{children}</div>
+      <div ref={source} className={className} style={style}>
+        <AppearanceContext.Provider value={{ style, source }}>
+          {children}
+        </AppearanceContext.Provider>
+      </div>
     </section>
   )
 }

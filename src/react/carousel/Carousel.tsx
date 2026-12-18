@@ -12,6 +12,7 @@ import {
 } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import type { PresentationStyle } from '../appearance'
 import { OverlayDialog } from '../OverlayDialog'
 import {
   isOverlayOpen,
@@ -44,7 +45,7 @@ export interface CarouselProps {
   expandable?: boolean
   draggable?: boolean
   className?: string
-  style?: CSSProperties & ExpandedDimensions
+  style?: PresentationStyle & ExpandedDimensions
   'aria-label'?: string
 }
 
@@ -178,6 +179,7 @@ function CarouselRoot(props: CarouselProps) {
           closeLabel="Close expanded carousel"
           className="ramis-carousel-expanded"
           style={lightboxStyle}
+          appearanceSource={inline}
           current={overlay.active.token === token}
           laser={!!tools?.enabled && overlay.panelTool === 'laser'}
           close={overlay.close}

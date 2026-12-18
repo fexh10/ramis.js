@@ -38,7 +38,7 @@
   min-height: 40px;
   background: #e8effb;
   border: 1px solid #94add4;
-  color: #203f77;
+  color: var(--ramis-accent-color, #203f77);
 }
 @media (hover: hover) {
   :where(.ramis-custom-trigger:hover) {
@@ -64,7 +64,7 @@
   background: rgb(120 145 185 / 18%);
 }
 .ramis-info-trigger:focus-visible {
-  outline: 3px solid #4276ce;
+  outline: 3px solid var(--ramis-accent-color, #4276ce);
   outline-offset: 3px;
 }
 .ramis-panel-header > button:focus-visible {

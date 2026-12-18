@@ -33,6 +33,9 @@ import { ToolsContext, usePresentationTools } from './tools/context'
 import type { PresentationToolsOptions } from '../tools/config'
 import { Slide } from './Slide'
 import type { SlideProps } from './Slide'
+import { SlideGroup } from './SlideGroup'
+import { AppearanceContext, resolveAppearance } from './appearance'
+import type { PresentationStyle, PresentationTheme } from './appearance'
 
 export interface PresentationProps {
   children: ReactNode
@@ -45,12 +48,15 @@ export interface PresentationProps {
   progress?: boolean
   tools?: PresentationToolsOptions
   className?: string
+  style?: PresentationStyle
+  presentationTheme?: PresentationTheme
 }
 
 function metadata(children: ReactNode): SlideMetadata[] {
   return Children.toArray(children).flatMap((child) => {
     if (!isValidElement<SlideProps>(child)) return []
-    if (child.type === Fragment) return metadata(child.props.children)
+    if (child.type === Fragment || child.type === SlideGroup)
+      return metadata(child.props.children)
     if (child.type !== Slide) return []
     const { id, title } = child.props
     return [{ id, title }]
@@ -68,6 +74,8 @@ export function Presentation({
   progress = false,
   tools,
   className = '',
+  style,
+  presentationTheme,
 }: PresentationProps) {
   const root = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -83,6 +91,10 @@ export function Presentation({
     transitionSpeed,
   })
   const slides = useMemo(() => metadata(children), [children])
+  const appearance = useMemo(
+    () => ({ style: resolveAppearance(undefined, presentationTheme) }),
+    [presentationTheme],
+  )
   const [state, setState] = useState<EngineSnapshot>({
     isReady: false,
     currentIndex: 0,
@@ -239,6 +251,39 @@ export function Presentation({
     layoutAnnotations.current?.()
   }, [isFullscreen, showToolbar])
 
+  useLayoutEffect(() => {
+    if (!progress || !state.isReady) return
+    const indicator =
+      viewport.current?.querySelector<HTMLElement>(':scope > .progress')
+    const content = slideCanvas.current?.querySelector(
+      ':scope > section.present > div',
+    )
+    if (!indicator || !content) return
+    const resolved = getComputedStyle(content)
+    indicator.style.setProperty(
+      '--ramis-active-slide-accent',
+      resolved.getPropertyValue('--ramis-accent-color'),
+    )
+    indicator.style.setProperty(
+      '--ramis-active-slide-progress-color',
+      resolved.getPropertyValue('--ramis-progress-color'),
+    )
+    return () => {
+      indicator.style.removeProperty('--ramis-active-slide-accent')
+      indicator.style.removeProperty('--ramis-active-slide-progress-color')
+    }
+  }, [
+    children,
+    className,
+    isFullscreen,
+    presentationTheme,
+    progress,
+    state.currentIndex,
+    state.isReady,
+    style,
+    theme.resolved,
+  ])
+
   const toggleFullscreen = useCallback(async () => {
     const element = root.current
     if (!element) return
@@ -279,7 +324,7 @@ export function Presentation({
         aria-busy={!state.isReady}
         data-fullscreen={isFullscreen || undefined}
         data-ramis-theme={theme.resolved}
-        style={{ aspectRatio: aspectRatio.replace(':', ' / ') }}
+        style={{ aspectRatio: aspectRatio.replace(':', ' / '), ...style }}
         className={`ramis-root ramis:isolate ${className}`.trim()}
         onClickCapture={(event) => {
           const button =
@@ -318,7 +363,9 @@ export function Presentation({
           <ToolsContext.Provider value={toolState}>
             <div ref={viewport} className="ramis-viewport">
               <div ref={slideCanvas} className="ramis-canvas">
-                {children}
+                <AppearanceContext.Provider value={appearance}>
+                  {children}
+                </AppearanceContext.Provider>
               </div>
               {toolState.enabled && state.isReady && (
                 <AnnotationSurface

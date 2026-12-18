@@ -214,7 +214,6 @@ button.demo-card:active {
 .demo-tabs-example {
   width: min(100%, 900px);
   --ramis-tabs-font-size: 40px;
-  --ramis-tabs-indicator-color: #afceff;
 }
 
 .demo-tabs-example .ramis-tabs-content {

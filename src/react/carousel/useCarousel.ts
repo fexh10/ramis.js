@@ -23,7 +23,7 @@ const interactiveContent =
 const hiddenFragment = [
   '.fragment.fade-out.visible',
   '.fragment:is(.current-visible, .fade-in-then-out):not(.current-fragment)',
-  '.fragment:not(.visible, .custom, .grow, .shrink, .strike, .fade-out, .semi-fade-out, .highlight-red, .highlight-green, .highlight-blue, .highlight-current-red, .highlight-current-green, .highlight-current-blue)',
+  '.fragment:not(.visible, .custom, .grow, .shrink, .strike, .fade-out, .semi-fade-out, .highlight, .highlight-current, .highlight-red, .highlight-green, .highlight-blue, .highlight-current-red, .highlight-current-green, .highlight-current-blue)',
 ].join(',')
 
 function isVisibleOnSlide(element: HTMLElement) {

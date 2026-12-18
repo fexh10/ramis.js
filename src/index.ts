@@ -14,6 +14,9 @@ export type {
 } from './tools/config'
 export { Slide } from './react/Slide'
 export type { SlideProps } from './react/Slide'
+export { SlideGroup, type SlideGroupProps } from './react/SlideGroup'
+export { Highlight, type HighlightProps } from './react/Highlight'
+export type { PresentationStyle, PresentationTheme } from './react/appearance'
 export {
   Fragment,
   type FragmentProps,

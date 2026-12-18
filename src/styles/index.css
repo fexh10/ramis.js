@@ -8,6 +8,11 @@
 @import './carousel.css';
 @import './tabs.css';
 
+:where(.ramis-highlight) {
+  background: transparent;
+  color: var(--ramis-highlight-color, #b42332);
+}
+
 :where(.ramis-root) {
   --ramis-shell-background: #111b2b;
   --ramis-toolbar-background: #202d40;

@@ -1,9 +1,27 @@
 import { X } from 'lucide-react'
-import { useCallback, useId, useLayoutEffect, useRef } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import { useCallback, useContext, useId, useLayoutEffect, useRef } from 'react'
+import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
+import { AppearanceContext } from './appearance'
 import { OverlaySurfaceContext } from './overlay'
 import { PanelLaser } from './tools/PanelLaser'
+
+function copyCustomProperties(
+  values: Map<string, string>,
+  source: CSSStyleDeclaration,
+  inherited: CSSStyleDeclaration,
+) {
+  for (const property of new Set([
+    ...Array.from(source),
+    ...Array.from(inherited),
+  ])) {
+    // Reveal's dimensions and scale apply only inside the canvas.
+    if (!property.startsWith('--') || property.startsWith('--slide-')) continue
+    const value = source.getPropertyValue(property)
+    if (value !== inherited.getPropertyValue(property))
+      values.set(property, value || 'initial')
+  }
+}
 
 export function OverlayDialog({
   root,
@@ -13,6 +31,7 @@ export function OverlayDialog({
   closeLabel,
   className,
   style,
+  appearanceSource,
   current,
   laser,
   close,
@@ -25,6 +44,7 @@ export function OverlayDialog({
   closeLabel: string
   className?: string
   style?: CSSProperties
+  appearanceSource?: RefObject<HTMLElement | null>
   current: boolean
   laser: boolean
   close(): void
@@ -34,6 +54,53 @@ export function OverlayDialog({
   const button = useRef<HTMLButtonElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDivElement>(null)
+  const appearance = useContext(AppearanceContext)
+
+  useLayoutEffect(() => {
+    const destination = content.current!
+    const slide = appearance.source?.current
+    const inline = appearanceSource?.current
+    const rootStyle = getComputedStyle(root)
+    const slideStyle = slide && getComputedStyle(slide)
+    const values = new Map<string, string>()
+
+    for (const [property, value] of Object.entries(appearance.style ?? {})) {
+      const cssProperty = property === 'fontFamily' ? 'font-family' : property
+      if (
+        cssProperty.startsWith('--') ||
+        cssProperty === 'color' ||
+        cssProperty === 'font-family'
+      ) {
+        values.set(
+          cssProperty,
+          slideStyle?.getPropertyValue(cssProperty) || String(value),
+        )
+      }
+    }
+    if (slideStyle) copyCustomProperties(values, slideStyle, rootStyle)
+    if (inline) {
+      // When expanding inside a panel, the slide supplies current appearance.
+      // The inline slot supplies overrides from within that panel.
+      const panel = inline.closest('.ramis-panel-content')
+      const inherited = panel
+        ? getComputedStyle(panel)
+        : (slideStyle ?? rootStyle)
+      const inlineStyle = getComputedStyle(inline)
+      copyCustomProperties(values, inlineStyle, inherited)
+      for (const property of ['color', 'font-family']) {
+        const value = inlineStyle.getPropertyValue(property)
+        if (
+          values.has(property) &&
+          value !== inherited.getPropertyValue(property)
+        )
+          values.set(property, value)
+      }
+    }
+
+    destination.removeAttribute('style')
+    for (const [property, value] of values)
+      destination.style.setProperty(property, value)
+  })
 
   useLayoutEffect(() => {
     if (current) button.current?.focus({ preventScroll: true })
