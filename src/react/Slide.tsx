@@ -1,4 +1,4 @@
-import { useContext, useRef } from 'react'
+import { useContext, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type {
   SlideMetadata,
@@ -18,6 +18,7 @@ export interface SlideProps extends SlideMetadata, PresentationTheme {
   autoAnimateRestart?: boolean
   transition?: Transition
   transitionSpeed?: TransitionSpeed
+  backgroundTransition?: Transition
 }
 
 export function Slide({
@@ -32,11 +33,20 @@ export function Slide({
   autoAnimateRestart,
   transition,
   transitionSpeed,
+  backgroundTransition,
   ...theme
 }: SlideProps) {
   const inherited = useContext(AppearanceContext)
   const source = useRef<HTMLDivElement>(null)
-  const style = resolveAppearance(inherited.style, theme)
+  const appearance = resolveAppearance(inherited, theme)
+  const background = appearance.background ?? undefined
+  const image = background?.image !== undefined ? background : undefined
+  const video = background?.video !== undefined ? background : undefined
+  const iframe = background?.iframe !== undefined ? background : undefined
+  const interactive = !!(iframe?.iframe && iframe.interactive)
+  useLayoutEffect(() => {
+    source.current?.toggleAttribute('inert', interactive)
+  }, [interactive])
   return (
     <section
       aria-label={title}
@@ -48,9 +58,27 @@ export function Slide({
       data-auto-animate-restart={autoAnimateRestart ? '' : undefined}
       data-transition={transition}
       data-transition-speed={transitionSpeed}
+      data-background-color={background?.color}
+      data-background-gradient={background?.gradient}
+      data-background-image={image?.image}
+      data-background-video={
+        typeof video?.video === 'string' ? video.video : video?.video.join(',')
+      }
+      data-background-video-loop={video?.loop ? '' : undefined}
+      data-background-video-muted={video?.muted ? '' : undefined}
+      data-background-iframe={iframe?.iframe}
+      data-background-interactive={interactive ? '' : undefined}
+      data-background-size={image?.size ?? video?.size}
+      data-background-position={image?.position}
+      data-background-repeat={image?.repeat}
+      data-background-opacity={
+        image?.opacity ?? video?.opacity ?? iframe?.opacity
+      }
+      data-background-transition={backgroundTransition}
+      data-preload={iframe?.preload ? '' : undefined}
     >
-      <div ref={source} className={className} style={style}>
-        <AppearanceContext.Provider value={{ style, source }}>
+      <div ref={source} className={className} style={appearance.style}>
+        <AppearanceContext.Provider value={{ ...appearance, source }}>
           {children}
         </AppearanceContext.Provider>
       </div>

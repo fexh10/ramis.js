@@ -1,5 +1,6 @@
 import { ArrowUpRight, CodeXml } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
   Carousel,
   CarouselItem,
@@ -20,11 +21,17 @@ import type { Transition } from '../src'
 import pipeline from './assets/carousel-pipeline.png'
 import runs from './assets/carousel-runs.png'
 import health from './assets/carousel-health.png'
+import panorama from './assets/background-panorama.jpg'
+import animatedBackground from './assets/background-wave.gif'
+import backgroundMp4 from './assets/background-wave.mp4'
+import backgroundWebm from './assets/background-wave.webm'
 
 const ratio =
   new URLSearchParams(window.location.search).get('ratio') === '4:3'
     ? '4:3'
     : '16:9'
+
+const iframeBackground = `${import.meta.env.BASE_URL}background-preview.html`
 
 const screenshots = [
   {
@@ -80,6 +87,21 @@ function Counter() {
   return <button onClick={() => setCount(count + 1)}>Count · {count}</button>
 }
 
+function BackgroundNote({
+  title,
+  children,
+}: {
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <div className="demo-background-note">
+      <h2>{title}</h2>
+      <p>{children}</p>
+    </div>
+  )
+}
+
 function VolumeSettings() {
   const [view, setView] = useState('volume')
   return (
@@ -130,6 +152,14 @@ export function App() {
         presentationTheme={{
           accentColor: '#315e9d',
           highlightColor: '#ad243e',
+          background: { color: '#e8eff6' },
+        }}
+        backgroundTransition="slide"
+        parallaxBackground={{
+          image: panorama,
+          size: '3000px 1375px',
+          horizontal: 36,
+          vertical: 0,
         }}
         slideNumber="c/t"
         transition={transition}
@@ -400,6 +430,123 @@ export function App() {
             presentation transition.
           </p>
         </Slide>
+        <Slide
+          id="background-color"
+          title="Solid background"
+          className="demo demo-background"
+        >
+          <BackgroundNote title="Solid color">
+            This slide inherits its background from the presentation theme.
+          </BackgroundNote>
+        </Slide>
+        <SlideGroup
+          background={{
+            gradient: 'linear-gradient(130deg, #162040, #286f94, #3cb2a6)',
+          }}
+        >
+          <Slide
+            id="background-gradient"
+            title="Gradient background"
+            className="demo demo-background"
+          >
+            <BackgroundNote title="Group gradient">
+              A group can replace the presentation background for every slide it
+              contains.
+            </BackgroundNote>
+          </Slide>
+          <SlideGroup
+            background={{
+              image: pipeline,
+              size: 'auto 88%',
+              position: 'right center',
+              repeat: 'no-repeat',
+              opacity: 0.9,
+            }}
+          >
+            <Slide
+              id="background-image"
+              title="Image background"
+              className="demo demo-background"
+            >
+              <BackgroundNote title="Positioned image">
+                This nested group sets the image size, position, repeat and
+                opacity.
+              </BackgroundNote>
+            </Slide>
+            <Slide
+              id="background-gif"
+              title="Animated GIF background"
+              className="demo demo-background"
+              background={{ image: animatedBackground }}
+              backgroundTransition="fade"
+            >
+              <BackgroundNote title="Animated GIF">
+                Leave and return to see Reveal restart the animation where the
+                browser supports it.
+              </BackgroundNote>
+            </Slide>
+          </SlideGroup>
+          <Slide
+            id="background-video"
+            title="Video background"
+            className="demo demo-background"
+            background={{
+              video: [backgroundMp4, backgroundWebm],
+              muted: true,
+              loop: true,
+              size: 'contain',
+              opacity: 0.9,
+            }}
+            backgroundTransition="zoom"
+          >
+            <BackgroundNote title="Looping video">
+              The muted video has MP4 and WebM sources. It starts when you enter
+              the slide.
+            </BackgroundNote>
+          </Slide>
+        </SlideGroup>
+        <Slide
+          id="background-iframe"
+          title="Lazy iframe background"
+          className="demo demo-background"
+          background={{ iframe: iframeBackground, opacity: 0.9 }}
+        >
+          <BackgroundNote title="Lazy iframe">
+            The page loads on entry. The slide is the interactive layer.
+          </BackgroundNote>
+        </Slide>
+        <Slide
+          id="background-iframe-interactive"
+          title="Interactive iframe background"
+          background={{
+            iframe: `${iframeBackground}?interactive`,
+            preload: true,
+            interactive: true,
+          }}
+          backgroundTransition="none"
+        />
+        <SlideGroup background={null}>
+          <Slide
+            id="background-parallax"
+            title="Parallax background"
+            className="demo demo-background"
+          >
+            <BackgroundNote title="Parallax">
+              This group clears the inherited solid color to reveal the
+              panorama.
+            </BackgroundNote>
+          </Slide>
+          <Slide
+            id="background-parallax-next"
+            title="Parallax movement"
+            className="demo demo-background"
+          >
+            <BackgroundNote title="Horizontal movement">
+              Move back and forth to see the panorama shift across the slide
+              canvas.
+            </BackgroundNote>
+          </Slide>
+        </SlideGroup>
         <Slide
           id="annotation-demo"
           title="Presentation state"

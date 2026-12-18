@@ -1,3 +1,5 @@
+import type { ParallaxBackground } from './background'
+
 const dimensions = {
   '16:9': [1920, 1080],
   '4:3': [1440, 1080],
@@ -33,6 +35,9 @@ export interface EngineDisplayConfig {
 export interface EngineSettings extends EngineDisplayConfig {
   transition: Transition
   transitionSpeed: TransitionSpeed
+  backgroundTransition?: Transition
+  parallaxBackground?: ParallaxBackground
+  preloadIframes?: boolean
 }
 
 /** @internal */
@@ -58,6 +63,7 @@ export interface EngineSnapshot extends EngineState {
 export interface PresentationEngine {
   initialize(viewport: HTMLElement, config: EngineConfig): Promise<void>
   configure(config: EngineSettings): void
+  setBackgroundInteraction(blocked: boolean): void
   destroy(): void
   next(): void
   previous(): void

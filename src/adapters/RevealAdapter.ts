@@ -18,6 +18,24 @@ const initialState: EngineSnapshot = {
 
 let deckCount = 0
 
+const backgroundAttributes = [
+  'data-background',
+  'data-background-color',
+  'data-background-gradient',
+  'data-background-image',
+  'data-background-video',
+  'data-background-video-loop',
+  'data-background-video-muted',
+  'data-background-iframe',
+  'data-background-interactive',
+  'data-background-size',
+  'data-background-position',
+  'data-background-repeat',
+  'data-background-opacity',
+  'data-background-transition',
+  'data-preload',
+]
+
 export class RevealAdapter implements PresentationEngine {
   private deck?: RevealApi
   private disposed = false
@@ -25,6 +43,9 @@ export class RevealAdapter implements PresentationEngine {
   private motion?: MediaQueryList
   private animationSheet?: HTMLStyleElement
   private progressElement?: HTMLElement
+  private backgroundObserver?: MutationObserver
+  private backgroundInteractionBlocked = false
+  private initialNavigation?: (event: Event) => void
   private state = initialState
   private listeners = new Set<(state: EngineSnapshot) => void>()
 
@@ -45,7 +66,6 @@ export class RevealAdapter implements PresentationEngine {
     const options: RevealConfig = {
       ...resolveDimensions(config.aspectRatio),
       ...this.revealSettings(this.settings),
-      backgroundTransition: 'none',
       autoAnimate: !this.motion?.matches,
       embedded: true,
       margin: 0,
@@ -73,6 +93,33 @@ export class RevealAdapter implements PresentationEngine {
     }
     const deck = new Reveal(viewport, options)
     this.deck = deck
+    deck.on('sync', this.backgroundsSynced)
+    const initial = Number.isInteger(config.initialSlide)
+      ? config.initialSlide
+      : 0
+    this.initialNavigation = (
+      event: Event & { indexh?: number; indexv?: number },
+    ) => {
+      if (event.target !== viewport) return
+      deck.off('beforeslidechange', this.initialNavigation!)
+      this.initialNavigation = undefined
+      const index = Math.max(0, Math.min(initial, deck.getTotalSlides() - 1))
+      // Start on the requested slide before Reveal can load the first slide's media.
+      if (index !== event.indexh || event.indexv) {
+        event.preventDefault()
+        deck.slide(index, 0)
+      }
+    }
+    deck.on('beforeslidechange', this.initialNavigation)
+    this.backgroundObserver = new MutationObserver(
+      this.backgroundAttributesChanged,
+    )
+    this.backgroundObserver.observe(canvas, {
+      subtree: true,
+      attributes: true,
+      attributeOldValue: true,
+      attributeFilter: backgroundAttributes,
+    })
     const ready = deck.initialize()
     // Reveal merges URL parameters during initialize, before its async startup.
     deck.configure(options)
@@ -90,28 +137,36 @@ export class RevealAdapter implements PresentationEngine {
     )
 
     deck.on('autoanimate', this.scopeAutoAnimate)
-    const last = deck.getTotalSlides() - 1
-    const initial = Number.isInteger(config.initialSlide)
-      ? config.initialSlide
-      : 0
-    deck.slide(Math.max(0, Math.min(initial, last)))
+    if (this.initialNavigation) {
+      deck.off('beforeslidechange', this.initialNavigation)
+      this.initialNavigation = undefined
+    }
     deck.on('slidechanged', this.slideChanged)
     deck.on('fragmentshown', this.fragmentChanged)
     deck.on('fragmenthidden', this.fragmentChanged)
+    this.updateBackgroundInteraction()
     this.sync()
   }
 
   configure(settings: EngineSettings) {
     const previous = this.settings
+    const parallax = settings.parallaxBackground
+    const previousParallax = previous?.parallaxBackground
     if (
       previous?.slideNumber === settings.slideNumber &&
       previous.progress === settings.progress &&
       previous.transition === settings.transition &&
-      previous.transitionSpeed === settings.transitionSpeed
+      previous.transitionSpeed === settings.transitionSpeed &&
+      previous.backgroundTransition === settings.backgroundTransition &&
+      previous.preloadIframes === settings.preloadIframes &&
+      previousParallax?.image === parallax?.image &&
+      previousParallax?.size === parallax?.size &&
+      previousParallax?.horizontal === parallax?.horizontal &&
+      previousParallax?.vertical === parallax?.vertical
     )
       return
     this.settings = settings
-    this.deck?.configure(this.revealSettings(settings))
+    this.configureDeck(this.revealSettings(settings))
   }
 
   private revealSettings({
@@ -119,17 +174,113 @@ export class RevealAdapter implements PresentationEngine {
     progress,
     transition,
     transitionSpeed,
+    backgroundTransition = 'fade',
+    parallaxBackground,
+    preloadIframes,
   }: EngineSettings): RevealConfig {
     return {
       slideNumber: slideNumber === true ? 'c' : slideNumber,
       progress,
       transition,
       transitionSpeed,
+      backgroundTransition,
+      parallaxBackgroundImage: parallaxBackground?.image ?? '',
+      parallaxBackgroundSize: parallaxBackground?.size ?? '',
+      parallaxBackgroundHorizontal: parallaxBackground?.horizontal ?? null,
+      parallaxBackgroundVertical: parallaxBackground?.vertical ?? null,
+      preloadIframes: preloadIframes ?? null,
     }
   }
 
   private configureMotion = () => {
-    this.deck?.configure({ autoAnimate: !this.motion?.matches })
+    this.configureDeck({ autoAnimate: !this.motion?.matches })
+  }
+
+  private configureDeck(options: RevealConfig) {
+    if (this.deck?.isReady()) {
+      this.stopBackgroundVideos()
+      this.backgroundObserver?.takeRecords()
+    }
+    this.deck?.configure(options)
+  }
+
+  private backgroundAttributesChanged: MutationCallback = (mutations) => {
+    const deck = this.deck
+    if (!deck?.isReady()) return
+    const canvas = deck.getSlidesElement()
+    const changed = mutations.some(
+      ({ target, attributeName, oldValue }) =>
+        target instanceof HTMLElement &&
+        target.parentElement === canvas &&
+        target.matches('section') &&
+        attributeName &&
+        target.getAttribute(attributeName) !== oldValue,
+    )
+    if (!changed) return
+    // syncSlide() reuses the active background node and does not start its new media.
+    this.stopBackgroundVideos()
+    deck.sync()
+  }
+
+  private stopBackgroundVideos() {
+    // Reveal removes all background nodes during sync and destroy. Stop any playing
+    // video before detaching its element. Reveal owns playback when navigating.
+    this.deck
+      ?.getBackgroundsElement()
+      ?.querySelectorAll('video')
+      .forEach((video) => {
+        if (!video.paused) video.pause()
+      })
+  }
+
+  private backgroundsSynced = (event: Event) => {
+    const deck = this.deck
+    if (!deck || event.target !== deck.getRevealElement()) return
+    for (const slide of deck.getSlides()) {
+      if (!slide.hasAttribute('data-background-video')) continue
+      const background = deck.getSlideBackground(slide)
+      const hash = background?.getAttribute('data-background-hash')
+      if (!background || !hash) continue
+      // Reveal reuses videos with identical hashes. Include flags omitted by 6.0.2
+      // so adjacent slides sharing a source can still choose different playback options.
+      background.setAttribute(
+        'data-background-hash',
+        `${hash}|${slide.hasAttribute('data-background-video-loop')}|${slide.hasAttribute('data-background-video-muted')}`,
+      )
+    }
+    this.updateBackgroundInteraction()
+    // Native sync calculates parallax once before applying the new image size.
+    if (deck.getConfig().parallaxBackgroundImage) deck.layout()
+  }
+
+  setBackgroundInteraction(blocked: boolean) {
+    this.backgroundInteractionBlocked = blocked
+    this.updateBackgroundInteraction()
+  }
+
+  private updateBackgroundInteraction() {
+    const deck = this.deck
+    const activeSlide = deck?.getCurrentSlide()
+    const interactive =
+      activeSlide?.hasAttribute('data-background-interactive') &&
+      !this.backgroundInteractionBlocked &&
+      deck?.getSlideBackground(activeSlide)
+    deck
+      ?.getBackgroundsElement()
+      ?.querySelectorAll('iframe')
+      .forEach((frame) => {
+        const enabled = !!(interactive && interactive.contains(frame))
+        if (!enabled && document.activeElement === frame)
+          deck
+            .getRevealElement()
+            ?.closest<HTMLElement>('.ramis-root')
+            ?.focus({ preventScroll: true })
+        frame.toggleAttribute('inert', !enabled)
+        frame.tabIndex = enabled ? 0 : -1
+        if (enabled)
+          frame.title =
+            activeSlide?.getAttribute('aria-label') || 'Slide background'
+      })
   }
 
   private scopeAutoAnimate = (event: Event & { sheet?: HTMLStyleElement }) => {
@@ -170,7 +321,10 @@ export class RevealAdapter implements PresentationEngine {
   }
 
   private slideChanged = (event: Event) => {
-    if (event.target === this.deck?.getRevealElement()) this.sync()
+    if (event.target === this.deck?.getRevealElement()) {
+      this.updateBackgroundInteraction()
+      this.sync()
+    }
   }
 
   private fragmentChanged = (event: Event) => {
@@ -239,20 +393,30 @@ export class RevealAdapter implements PresentationEngine {
     )
     this.progressElement = undefined
     this.motion?.removeEventListener('change', this.configureMotion)
+    this.backgroundObserver?.disconnect()
     if (this.deck) {
       this.deck.off('autoanimate', this.scopeAutoAnimate)
       this.deck.off('slidechanged', this.slideChanged)
       this.deck.off('fragmentshown', this.fragmentChanged)
       this.deck.off('fragmenthidden', this.fragmentChanged)
+      this.deck.off('sync', this.backgroundsSynced)
+      if (this.initialNavigation)
+        this.deck.off('beforeslidechange', this.initialNavigation)
       const viewport = this.deck.getRevealElement()
       const canvas = this.deck.getSlidesElement()
       const transition = this.deck.getConfig().transition
+      this.stopBackgroundVideos()
       // Configuring Reveal resets its active animation and removes its sheet.
       if (this.animationSheet?.isConnected)
         this.deck.configure({ autoAnimate: false })
       this.deck.destroy()
       if (transition) viewport?.classList.remove(transition)
       viewport?.removeAttribute('data-ramis-deck')
+      viewport?.classList.remove(
+        'has-parallax-background',
+        'has-dark-background',
+        'has-light-background',
+      )
       canvas?.classList.remove('slides')
     }
     this.animationSheet = undefined

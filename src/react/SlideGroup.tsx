@@ -10,12 +10,7 @@ export interface SlideGroupProps extends PresentationTheme {
 export function SlideGroup({ children, ...theme }: SlideGroupProps) {
   const appearance = useContext(AppearanceContext)
   return (
-    <AppearanceContext.Provider
-      value={{
-        ...appearance,
-        style: resolveAppearance(appearance.style, theme),
-      }}
-    >
+    <AppearanceContext.Provider value={resolveAppearance(appearance, theme)}>
       {children}
     </AppearanceContext.Provider>
   )

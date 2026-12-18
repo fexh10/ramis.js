@@ -12,6 +12,7 @@ import {
 } from 'react'
 import type { ReactNode } from 'react'
 import { RevealAdapter } from '../adapters/RevealAdapter'
+import type { ParallaxBackground } from '../core/background'
 import type {
   AspectRatio,
   EngineSettings,
@@ -43,6 +44,9 @@ export interface PresentationProps {
   initialSlide?: number
   transition?: Transition
   transitionSpeed?: TransitionSpeed
+  backgroundTransition?: Transition
+  parallaxBackground?: ParallaxBackground
+  preloadIframes?: boolean
   showToolbar?: boolean
   slideNumber?: SlideNumber
   progress?: boolean
@@ -69,6 +73,9 @@ export function Presentation({
   initialSlide = 0,
   transition = 'none',
   transitionSpeed = 'default',
+  backgroundTransition,
+  parallaxBackground,
+  preloadIframes,
   showToolbar = true,
   slideNumber = false,
   progress = false,
@@ -89,10 +96,13 @@ export function Presentation({
     progress,
     transition,
     transitionSpeed,
+    backgroundTransition,
+    parallaxBackground,
+    preloadIframes,
   })
   const slides = useMemo(() => metadata(children), [children])
   const appearance = useMemo(
-    () => ({ style: resolveAppearance(undefined, presentationTheme) }),
+    () => resolveAppearance({}, presentationTheme),
     [presentationTheme],
   )
   const [state, setState] = useState<EngineSnapshot>({
@@ -124,6 +134,9 @@ export function Presentation({
   const toolsVisible = isFullscreen
     ? toolState.enabled && fullscreen.tools
     : normalToolsVisible
+  const blockBackgroundInteraction =
+    !!overlay.active ||
+    (toolState.enabled && toolState.activeTool !== 'pointer')
   const slideId = slides[state.currentIndex]?.id
   const annotationSlide =
     slideId && slides.filter(({ id }) => id === slideId).length === 1
@@ -186,9 +199,25 @@ export function Presentation({
   }, [toolsVisible])
 
   useEffect(() => {
-    settings.current = { slideNumber, progress, transition, transitionSpeed }
+    settings.current = {
+      slideNumber,
+      progress,
+      transition,
+      transitionSpeed,
+      backgroundTransition,
+      parallaxBackground,
+      preloadIframes,
+    }
     engine.current?.configure(settings.current)
-  }, [slideNumber, progress, transition, transitionSpeed])
+  }, [
+    slideNumber,
+    progress,
+    transition,
+    transitionSpeed,
+    backgroundTransition,
+    parallaxBackground,
+    preloadIframes,
+  ])
 
   useEffect(() => {
     const element = root.current!
@@ -250,6 +279,10 @@ export function Presentation({
     engine.current?.layout()
     layoutAnnotations.current?.()
   }, [isFullscreen, showToolbar])
+
+  useLayoutEffect(() => {
+    engine.current?.setBackgroundInteraction(blockBackgroundInteraction)
+  }, [blockBackgroundInteraction, state.isReady])
 
   useLayoutEffect(() => {
     if (!progress || !state.isReady) return

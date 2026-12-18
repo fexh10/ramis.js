@@ -1,0 +1,146 @@
+/* Native horizontal background layout and transitions adapted from Reveal.js
+   (see LICENSE.reveal). */
+.ramis-viewport > .backgrounds {
+  position: absolute;
+  z-index: -1;
+  inset: var(--ramis-slide-inset-y) var(--ramis-slide-inset-x);
+  overflow: hidden;
+  perspective: 600px;
+  pointer-events: none;
+}
+.ramis-viewport:not(.ready) > .backgrounds {
+  opacity: 0;
+}
+.ramis-viewport > .backgrounds > .slide-background {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  --ramis-background-direction: 1;
+  transition: transform, opacity, visibility;
+  transition-duration: var(--ramis-deck-transition-speed, 800ms);
+  transition-timing-function: cubic-bezier(0.26, 0.86, 0.44, 0.985);
+
+  &.present {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+  }
+  &.past {
+    --ramis-background-direction: -1;
+  }
+}
+.ramis-viewport > .backgrounds .slide-background-content {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+.ramis-viewport > .backgrounds :is(video, iframe) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.ramis-viewport > .backgrounds video {
+  object-fit: cover;
+}
+.ramis-viewport > .backgrounds [data-background-size='contain'] video {
+  object-fit: contain;
+}
+.ramis-viewport.ready
+  > .backgrounds
+  > .slide-background.present
+  iframe:not([inert]) {
+  pointer-events: auto;
+}
+
+.ramis-viewport[data-background-transition='slide']
+  > .backgrounds
+  > .slide-background:not([data-background-transition]),
+.ramis-viewport
+  > .backgrounds
+  > .slide-background[data-background-transition='slide'] {
+  opacity: 1;
+  &:not(.present) {
+    transform: translateX(calc(100% * var(--ramis-background-direction)));
+  }
+}
+.ramis-viewport[data-background-transition='convex']
+  > .backgrounds
+  > .slide-background:not([data-background-transition]),
+.ramis-viewport
+  > .backgrounds
+  > .slide-background[data-background-transition='convex'] {
+  &:not(.present) {
+    transform: translate3d(calc(100% * var(--ramis-background-direction)), 0, 0)
+      rotateY(calc(90deg * var(--ramis-background-direction)))
+      translate3d(calc(100% * var(--ramis-background-direction)), 0, 0);
+  }
+}
+.ramis-viewport[data-background-transition='concave']
+  > .backgrounds
+  > .slide-background:not([data-background-transition]),
+.ramis-viewport
+  > .backgrounds
+  > .slide-background[data-background-transition='concave'] {
+  &:not(.present) {
+    transform: translate3d(calc(100% * var(--ramis-background-direction)), 0, 0)
+      rotateY(calc(-90deg * var(--ramis-background-direction)))
+      translate3d(calc(100% * var(--ramis-background-direction)), 0, 0);
+  }
+}
+.ramis-viewport[data-background-transition='zoom']
+  > .backgrounds
+  > .slide-background:not([data-background-transition]),
+.ramis-viewport
+  > .backgrounds
+  > .slide-background[data-background-transition='zoom'] {
+  transition-timing-function: ease;
+  &.past {
+    transform: scale(16);
+  }
+  &.future {
+    transform: scale(0.2);
+  }
+}
+.ramis-viewport[data-background-transition='none']
+  > .backgrounds
+  > .slide-background:not([data-background-transition]),
+.ramis-viewport
+  > .backgrounds
+  > .slide-background[data-background-transition='none'],
+.ramis-viewport > .backgrounds.no-transition > .slide-background {
+  transition: none;
+}
+.ramis-viewport.has-parallax-background > .backgrounds {
+  transition: background-position var(--ramis-deck-transition-speed, 800ms) ease;
+}
+
+.ramis-viewport:has(> .ramis-canvas > section.present[data-background-video])
+  > .r-media-play-button {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--ramis-slide-inset-x) + 12px);
+  bottom: calc(var(--ramis-slide-inset-y) + 12px);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #182336;
+  color: #fff;
+  font:
+    500 14px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ramis-viewport > .backgrounds,
+  .ramis-viewport > .backgrounds > .slide-background {
+    transition: none !important;
+  }
+}

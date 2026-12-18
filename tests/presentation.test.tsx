@@ -188,7 +188,7 @@ test('navigation defaults to instant even when URL parameters request animations
     expect(viewport).toHaveClass('none')
     expect(viewport).not.toHaveClass('slide')
     expect(viewport).not.toHaveClass('fade')
-    expect(viewport).toHaveAttribute('data-background-transition', 'none')
+    expect(viewport).toHaveAttribute('data-background-transition', 'fade')
     fireEvent.keyDown(root, { key: 'ArrowRight' })
     expect(output).toHaveTextContent('1/3 b B')
   } finally {

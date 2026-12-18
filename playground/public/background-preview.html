@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Background iframe example</title>
+    <style>
+      body {
+        box-sizing: border-box;
+        display: grid;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 6vw;
+        place-items: start end;
+        background: linear-gradient(140deg, #16314f, #245c78, #245b65);
+        color: #eef7ff;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(100%, 28rem);
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(1.75rem, 5vw, 3.75rem);
+        line-height: 1.1;
+      }
+      details {
+        padding: 0.75rem 1rem;
+        border: 1px solid #9ed5e4;
+        border-radius: 0.5rem;
+        background: #19364a;
+      }
+      summary {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Background iframe</h1>
+      <p>
+        In interactive mode, click the control below. Click outside the frame or
+        use the presentation toolbar to resume slide navigation.
+      </p>
+      <details>
+        <summary>Open a control inside the iframe</summary>
+        <p>This panel belongs to the embedded page.</p>
+      </details>
+    </main>
+  </body>
+</html>

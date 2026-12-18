@@ -1,5 +1,6 @@
 import { createContext } from 'react'
 import type { CSSProperties, RefObject } from 'react'
+import type { SlideBackground } from '../core/background'
 
 export type PresentationStyle = CSSProperties & {
   [property: `--${string}`]: string | number | undefined
@@ -11,33 +12,42 @@ export interface PresentationTheme {
   color?: CSSProperties['color']
   fontFamily?: CSSProperties['fontFamily']
   style?: PresentationStyle
+  background?: SlideBackground | null
+}
+
+interface Appearance {
+  style?: PresentationStyle
+  background?: SlideBackground | null
+  source?: RefObject<HTMLElement | null>
 }
 
 /** @internal */
-export const AppearanceContext = createContext<{
-  style?: PresentationStyle
-  source?: RefObject<HTMLElement | null>
-}>({})
+export const AppearanceContext = createContext<Appearance>({})
 
 /** @internal */
 export function resolveAppearance(
-  inherited: PresentationStyle | undefined,
+  inherited: Appearance,
   theme?: PresentationTheme,
-): PresentationStyle | undefined {
+): Appearance {
   if (!theme) return inherited
-  const { accentColor, highlightColor, color, fontFamily, style } = theme
+  const { accentColor, highlightColor, color, fontFamily, style, background } =
+    theme
   const overrides = Object.fromEntries(
     Object.entries(style ?? {}).filter(([, value]) => value !== undefined),
   )
   // Explicit CSS wins within this scope. A nearer scope wins for the same property.
   return {
     ...inherited,
-    ...(accentColor !== undefined && { '--ramis-accent-color': accentColor }),
-    ...(highlightColor !== undefined && {
-      '--ramis-highlight-color': highlightColor,
-    }),
-    ...(color !== undefined && { color }),
-    ...(fontFamily !== undefined && { fontFamily }),
-    ...overrides,
+    background: background === undefined ? inherited.background : background,
+    style: {
+      ...inherited.style,
+      ...(accentColor !== undefined && { '--ramis-accent-color': accentColor }),
+      ...(highlightColor !== undefined && {
+        '--ramis-highlight-color': highlightColor,
+      }),
+      ...(color !== undefined && { color }),
+      ...(fontFamily !== undefined && { fontFamily }),
+      ...overrides,
+    },
   }
 }
