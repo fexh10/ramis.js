@@ -14,6 +14,11 @@ export type {
 } from './tools/config'
 export { Slide } from './react/Slide'
 export type { SlideProps } from './react/Slide'
+export {
+  Fragment,
+  type FragmentProps,
+  type FragmentEffect,
+} from './react/Fragment'
 export { usePresentation } from './react/context'
 export type { PresentationState } from './react/context'
 export type {
@@ -21,6 +26,7 @@ export type {
   SlideMetadata,
   SlideNumber,
   Transition,
+  TransitionSpeed,
 } from './core/presentation'
 export { DetailPanel, type DetailPanelProps } from './react/DetailPanel'
 export { InfoTrigger, type InfoTriggerProps } from './react/InfoTrigger'

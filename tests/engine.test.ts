@@ -32,6 +32,7 @@ function setup(
     aspectRatio: '4:3',
     initialSlide: 10,
     transition: 'fade',
+    transitionSpeed: 'default',
     ...display,
   })
   return { viewport, engine, listener, unsubscribe, ready }
@@ -49,6 +50,9 @@ test('the adapter clamps initialization, emits actual changes and releases the d
     currentIndex: 2,
     totalSlides: 3,
     isReady: true,
+    canPrevious: true,
+    canNext: false,
+    fragmentRevision: 0,
   })
   engine.next()
   engine.goTo(-1)

@@ -8,7 +8,9 @@ const dimensions = {
 } as const
 
 export type AspectRatio = keyof typeof dimensions
-export type Transition = 'none' | 'fade' | 'slide'
+export type Transition =
+  'none' | 'fade' | 'slide' | 'convex' | 'concave' | 'zoom'
+export type TransitionSpeed = 'default' | 'fast' | 'slow'
 export type SlideNumber = boolean | 'c' | 'c/t' | 'h.v' | 'h/v'
 export interface SlideMetadata {
   id?: string
@@ -28,9 +30,14 @@ export interface EngineDisplayConfig {
 }
 
 /** @internal */
-export interface EngineConfig extends EngineDisplayConfig {
-  aspectRatio: AspectRatio
+export interface EngineSettings extends EngineDisplayConfig {
   transition: Transition
+  transitionSpeed: TransitionSpeed
+}
+
+/** @internal */
+export interface EngineConfig extends EngineSettings {
+  aspectRatio: AspectRatio
   initialSlide: number
 }
 
@@ -41,14 +48,21 @@ export interface EngineState {
 }
 
 /** @internal */
+export interface EngineSnapshot extends EngineState {
+  canPrevious: boolean
+  canNext: boolean
+  fragmentRevision: number
+}
+
+/** @internal */
 export interface PresentationEngine {
   initialize(viewport: HTMLElement, config: EngineConfig): Promise<void>
-  configureDisplay(config: EngineDisplayConfig): void
+  configure(config: EngineSettings): void
   destroy(): void
   next(): void
   previous(): void
   goTo(index: number): void
-  getState(): EngineState
-  subscribe(listener: (state: EngineState) => void): () => void
+  getState(): EngineSnapshot
+  subscribe(listener: (state: EngineSnapshot) => void): () => void
   layout(): void
 }

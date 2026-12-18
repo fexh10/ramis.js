@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   Carousel,
   CarouselItem,
+  Fragment,
   InfoTrigger,
   DetailPanel,
   Presentation,
@@ -13,6 +14,7 @@ import {
   TabsTrigger,
   usePresentation,
 } from '../src'
+import type { Transition } from '../src'
 import pipeline from './assets/carousel-pipeline.png'
 import runs from './assets/carousel-runs.png'
 import health from './assets/carousel-health.png'
@@ -111,6 +113,7 @@ function Status() {
 
 export function App() {
   const container = useRef<HTMLElement>(null)
+  const [transition, setTransition] = useState<Transition>('none')
   useEffect(() => {
     container.current?.querySelector<HTMLElement>('.ramis-root')?.focus()
   }, [])
@@ -120,6 +123,8 @@ export function App() {
         aspectRatio={ratio}
         className="demo-deck"
         slideNumber="c/t"
+        transition={transition}
+        transitionSpeed="fast"
         progress
       >
         <Slide id="start" title="Introduction" className="demo">
@@ -270,7 +275,107 @@ export function App() {
           </Tabs>
           <p>Switch tabs to pause the flow. Return to resume it.</p>
         </Slide>
-        <Slide title="Presentation state" className="demo demo-dark">
+        <Slide
+          id="sequential-fragments"
+          title="Sequential fragments"
+          className="demo"
+        >
+          <h2>System architecture</h2>
+          <p>Use ← and → or the toolbar arrows to step through the list.</p>
+          <ol>
+            <Fragment as="li">Client application</Fragment>
+            <Fragment as="li">Backend services</Fragment>
+            <Fragment as="li">Database layer</Fragment>
+          </ol>
+        </Slide>
+        <Slide
+          id="grouped-fragments"
+          title="Grouped fragments and carousel"
+          className="demo demo-carousel"
+        >
+          <h2>Trace a request</h2>
+          <ul>
+            <Fragment as="li" effect="fade-in" index={0}>
+              Receive the order
+            </Fragment>
+            <Fragment as="li" effect="fade-up" index={0}>
+              Read from the database
+            </Fragment>
+            <Fragment as="li" effect="highlight-blue" index={1}>
+              Return the result
+            </Fragment>
+          </ul>
+          <Fragment effect="fade-in" className="demo-fragment-carousel">
+            <FlowCarousel />
+          </Fragment>
+        </Slide>
+        <Slide
+          id="animation-start"
+          title="Auto-Animate · Client"
+          className="demo"
+          autoAnimate
+          autoAnimateId="request"
+        >
+          <h2>Request flow</h2>
+          <div className="demo-cards demo-animation-start">
+            <div className="demo-card" data-id="client">
+              Client
+            </div>
+          </div>
+        </Slide>
+        <Slide
+          id="animation-end"
+          title="Auto-Animate · Client and API"
+          className="demo"
+          autoAnimate
+          autoAnimateId="request"
+          autoAnimateDuration={0.9}
+          autoAnimateEasing="ease-in-out"
+        >
+          <h2>Request flow</h2>
+          <div className="demo-cards">
+            <div className="demo-card" data-id="server">
+              API
+            </div>
+            <div className="demo-card" data-id="client">
+              Client
+            </div>
+          </div>
+        </Slide>
+        <Slide
+          id="slide-transitions"
+          title="Slide transitions"
+          className="demo"
+          transition="fade"
+          transitionSpeed="slow"
+        >
+          <h2>Slide transitions</h2>
+          <label>
+            Presentation transition{' '}
+            <select
+              value={transition}
+              onChange={(event) =>
+                setTransition(event.target.value as Transition)
+              }
+            >
+              <option value="none">None</option>
+              <option value="fade">Fade</option>
+              <option value="slide">Slide</option>
+              <option value="convex">Convex</option>
+              <option value="concave">Concave</option>
+              <option value="zoom">Zoom</option>
+            </select>
+          </label>
+          <p>
+            This slide uses a slow fade. Move to another slide to see the
+            presentation transition.
+          </p>
+        </Slide>
+        <Slide
+          id="annotation-demo"
+          title="Presentation state"
+          className="demo demo-dark"
+        >
           <h2>Annotate the slide</h2>
           <p>
             Press L and drag for a temporary underline. Use H to highlight the

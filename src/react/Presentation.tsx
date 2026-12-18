@@ -14,11 +14,13 @@ import type { ReactNode } from 'react'
 import { RevealAdapter } from '../adapters/RevealAdapter'
 import type {
   AspectRatio,
-  EngineState,
+  EngineSettings,
+  EngineSnapshot,
   PresentationEngine,
   SlideMetadata,
   SlideNumber,
   Transition,
+  TransitionSpeed,
 } from '../core/presentation'
 import { PresentationContext } from './context'
 import { OverlayContext, useOverlayState } from './overlay'
@@ -36,6 +38,7 @@ export interface PresentationProps {
   aspectRatio?: AspectRatio
   initialSlide?: number
   transition?: Transition
+  transitionSpeed?: TransitionSpeed
   showToolbar?: boolean
   slideNumber?: SlideNumber
   progress?: boolean
@@ -58,6 +61,7 @@ export function Presentation({
   aspectRatio = '16:9',
   initialSlide = 0,
   transition = 'none',
+  transitionSpeed = 'default',
   showToolbar = true,
   slideNumber = false,
   progress = false,
@@ -71,12 +75,20 @@ export function Presentation({
   const toolsId = useId()
   const focusTools = useRef(false)
   const engine = useRef<PresentationEngine | null>(null)
-  const display = useRef({ slideNumber, progress })
+  const settings = useRef<EngineSettings>({
+    slideNumber,
+    progress,
+    transition,
+    transitionSpeed,
+  })
   const slides = useMemo(() => metadata(children), [children])
-  const [state, setState] = useState<EngineState>({
+  const [state, setState] = useState<EngineSnapshot>({
     isReady: false,
     currentIndex: 0,
     totalSlides: slides.length,
+    canPrevious: false,
+    canNext: false,
+    fragmentRevision: 0,
   })
   const [fullscreen, setFullscreen] = useState({
     active: false,
@@ -160,9 +172,9 @@ export function Presentation({
   }, [toolsVisible])
 
   useEffect(() => {
-    display.current = { slideNumber, progress }
-    engine.current?.configureDisplay(display.current)
-  }, [slideNumber, progress])
+    settings.current = { slideNumber, progress, transition, transitionSpeed }
+    engine.current?.configure(settings.current)
+  }, [slideNumber, progress, transition, transitionSpeed])
 
   useEffect(() => {
     const element = root.current!
@@ -171,13 +183,7 @@ export function Presentation({
     const unsubscribe = instance.subscribe((nextState) => {
       if (element.querySelector('[inert] :focus'))
         element.focus({ preventScroll: true })
-      setState((previous) =>
-        previous.isReady === nextState.isReady &&
-        previous.currentIndex === nextState.currentIndex &&
-        previous.totalSlides === nextState.totalSlides
-          ? previous
-          : nextState,
-      )
+      setState(nextState)
     })
     const resize = () => {
       instance.layout()
@@ -211,8 +217,7 @@ export function Presentation({
       .initialize(viewport.current!, {
         aspectRatio,
         initialSlide,
-        transition,
-        ...display.current,
+        ...settings.current,
       })
       .catch((error) => {
         if (engine.current === instance)
@@ -225,7 +230,7 @@ export function Presentation({
       unsubscribe()
       instance.destroy()
     }
-  }, [aspectRatio, initialSlide, transition, slides.length])
+  }, [aspectRatio, initialSlide, slides.length])
 
   useLayoutEffect(() => {
     engine.current?.layout()
@@ -260,8 +265,6 @@ export function Presentation({
       slides,
       currentSlide: slides[state.currentIndex],
       isFullscreen,
-      canPrevious: state.isReady && state.currentIndex > 0,
-      canNext: state.isReady && state.currentIndex < state.totalSlides - 1,
     }),
     [state, slides, isFullscreen, actions],
   )

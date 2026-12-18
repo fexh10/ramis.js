@@ -14,7 +14,9 @@ export interface PresentationState extends EngineState {
 }
 
 /** @internal */
-export const PresentationContext = createContext<PresentationState | null>(null)
+export const PresentationContext = createContext<
+  (PresentationState & { fragmentRevision: number }) | null
+>(null)
 
 export function usePresentation(): PresentationState {
   const value = useContext(PresentationContext)

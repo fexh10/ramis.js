@@ -1,0 +1,206 @@
+/* Native horizontal transitions and fragment effects adapted from Reveal.js
+   (see LICENSE.reveal). */
+.ramis-viewport {
+  --ramis-deck-transition-speed: initial;
+
+  &[data-transition-speed='fast'] {
+    --ramis-deck-transition-speed: 400ms;
+  }
+  &[data-transition-speed='slow'] {
+    --ramis-deck-transition-speed: 1200ms;
+  }
+
+  > .ramis-canvas > section {
+    --ramis-slide-transition-speed: initial;
+    --ramis-effect-duration: 800ms;
+    transition-property: transform-origin, transform, visibility, opacity;
+    transition-duration: var(
+      --ramis-slide-transition-speed,
+      var(--ramis-deck-transition-speed, var(--ramis-effect-duration))
+    );
+    transition-timing-function: cubic-bezier(0.26, 0.86, 0.44, 0.985);
+
+    &[data-transition-speed='default'] {
+      --ramis-slide-transition-speed: var(--ramis-effect-duration);
+    }
+    &[data-transition-speed='fast'] {
+      --ramis-slide-transition-speed: 400ms;
+    }
+    &[data-transition-speed='slow'] {
+      --ramis-slide-transition-speed: 1200ms;
+    }
+  }
+}
+
+.ramis-viewport.fade > .ramis-canvas > section:not([data-transition]),
+.ramis-viewport > .ramis-canvas > section[data-transition='fade'] {
+  --ramis-effect-duration: 500ms;
+  transition-property: opacity;
+  transition-timing-function: ease;
+}
+.ramis-viewport.none > .ramis-canvas > section:not([data-transition]),
+.ramis-viewport > .ramis-canvas > section[data-transition='none'] {
+  transition: none;
+}
+
+.ramis-viewport.slide > .ramis-canvas > section.past:not([data-transition]),
+.ramis-viewport > .ramis-canvas > section.past[data-transition='slide'] {
+  transform: translate(-150%, 0);
+}
+.ramis-viewport.slide > .ramis-canvas > section.future:not([data-transition]),
+.ramis-viewport > .ramis-canvas > section.future[data-transition='slide'] {
+  transform: translate(150%, 0);
+}
+.ramis-viewport.convex > .ramis-canvas > section.past:not([data-transition]),
+.ramis-viewport > .ramis-canvas > section.past[data-transition='convex'] {
+  transform: translate3d(-100%, 0, 0) rotateY(-90deg) translate3d(-100%, 0, 0);
+}
+.ramis-viewport.convex > .ramis-canvas > section.future:not([data-transition]),
+.ramis-viewport > .ramis-canvas > section.future[data-transition='convex'] {
+  transform: translate3d(100%, 0, 0) rotateY(90deg) translate3d(100%, 0, 0);
+}
+.ramis-viewport.concave > .ramis-canvas > section.past:not([data-transition]),
+.ramis-viewport > .ramis-canvas > section.past[data-transition='concave'] {
+  transform: translate3d(-100%, 0, 0) rotateY(90deg) translate3d(-100%, 0, 0);
+}
+.ramis-viewport.concave > .ramis-canvas > section.future:not([data-transition]),
+.ramis-viewport > .ramis-canvas > section.future[data-transition='concave'] {
+  transform: translate3d(100%, 0, 0) rotateY(-90deg) translate3d(100%, 0, 0);
+}
+.ramis-viewport.zoom > .ramis-canvas > section:not([data-transition]),
+.ramis-viewport > .ramis-canvas > section[data-transition='zoom'] {
+  transition-timing-function: ease;
+
+  &.past {
+    visibility: hidden;
+    transform: scale(16);
+  }
+  &.future {
+    visibility: hidden;
+    transform: scale(0.2);
+  }
+}
+
+.ramis-viewport > .ramis-canvas.no-transition > section,
+.ramis-viewport > .ramis-canvas.disable-slide-transitions > section {
+  transition: none !important;
+}
+.ramis-viewport > .ramis-canvas.disable-slide-transitions > section {
+  transform: none !important;
+}
+
+.ramis-viewport > .ramis-canvas > section .fragment {
+  transition: all 0.2s ease;
+
+  &:not(.custom) {
+    opacity: 0;
+    visibility: hidden;
+    will-change: opacity;
+  }
+  &.visible {
+    opacity: 1;
+    visibility: inherit;
+  }
+  &.disabled {
+    transition: none;
+  }
+
+  &:is(.grow, .shrink, .fade-out, .semi-fade-out, .strike) {
+    opacity: 1;
+    visibility: inherit;
+  }
+  &.grow.visible {
+    transform: scale(1.3);
+  }
+  &.shrink.visible {
+    transform: scale(0.7);
+  }
+  &.zoom-in {
+    transform: scale(0.1);
+
+    &.visible {
+      transform: none;
+    }
+  }
+  &.fade-out.visible {
+    opacity: 0;
+    visibility: hidden;
+  }
+  &.semi-fade-out.visible {
+    opacity: 0.5;
+  }
+  &.strike.visible {
+    text-decoration: line-through;
+  }
+  &.fade-up {
+    transform: translate(0, 40px);
+  }
+  &.fade-down {
+    transform: translate(0, -40px);
+  }
+  &.fade-right {
+    transform: translate(-40px, 0);
+  }
+  &.fade-left {
+    transform: translate(40px, 0);
+  }
+  &:is(.fade-up, .fade-down, .fade-right, .fade-left).visible {
+    transform: translate(0, 0);
+  }
+
+  &:is(.fade-in-then-out, .current-visible, .fade-in-then-semi-out) {
+    opacity: 0;
+    visibility: hidden;
+  }
+  &.fade-in-then-semi-out.visible {
+    opacity: 0.5;
+    visibility: inherit;
+  }
+  &:is(
+      .fade-in-then-out,
+      .current-visible,
+      .fade-in-then-semi-out
+    ).current-fragment {
+    opacity: 1;
+    visibility: inherit;
+  }
+  &:is(
+    .highlight-red,
+    .highlight-green,
+    .highlight-blue,
+    .highlight-current-red,
+    .highlight-current-green,
+    .highlight-current-blue
+  ) {
+    opacity: 1;
+    visibility: inherit;
+  }
+  &:is(.highlight-red.visible, .highlight-current-red.current-fragment) {
+    color: #ff2c2d;
+  }
+  &:is(.highlight-green.visible, .highlight-current-green.current-fragment) {
+    color: #17ff2e;
+  }
+  &:is(.highlight-blue.visible, .highlight-current-blue.current-fragment) {
+    color: #1b91ff;
+  }
+}
+
+.ramis-viewport > .ramis-canvas > section[data-auto-animate] {
+  & [data-auto-animate-target^='unmatched'] {
+    will-change: opacity;
+  }
+  &:not([data-auto-animate='running']) [data-auto-animate-target^='unmatched'] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ramis-viewport > .ramis-canvas > section,
+  .ramis-viewport
+    > .ramis-canvas
+    > section
+    :is(.fragment, [data-auto-animate-target]) {
+    transition: none !important;
+  }
+}

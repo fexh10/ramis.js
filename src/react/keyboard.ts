@@ -131,11 +131,11 @@ export function handleKey(
       state.next()
       break
     case 'Home':
-      if (!state.canPrevious) return
+      if (state.currentIndex === 0) return
       state.goTo(0)
       break
     case 'End':
-      if (!state.canNext) return
+      if (state.currentIndex >= state.totalSlides - 1) return
       state.goTo(state.totalSlides - 1)
       break
     default:

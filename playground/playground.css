@@ -150,6 +150,18 @@ button.demo-card:active {
   font-size: 30px;
 }
 
+.demo-fragment-carousel {
+  width: 75%;
+}
+
+.demo-animation-start {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.demo select {
+  font: inherit;
+}
+
 .demo-carousel .ramis-carousel-footer {
   font-size: 28px;
 }

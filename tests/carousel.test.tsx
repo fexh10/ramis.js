@@ -16,6 +16,7 @@ import {
   Carousel,
   CarouselItem,
   DetailPanel,
+  Fragment,
   InfoTrigger,
   Presentation,
   Slide,
@@ -463,6 +464,44 @@ test('keeps independently mounted slide carousels suspended and preserves prefer
   expect(active(2)).toBeInTheDocument()
   fireEvent.click(button('Previous item'))
   expect(button('Count 1')).toBeInTheDocument()
+})
+
+test('pauses a carousel in hidden fragments and restores the selected item when revealed again', async () => {
+  const root = await deck(
+    <>
+      <Fragment effect="current-visible">
+        <Example interval={100} />
+      </Fragment>
+      <div className="fragment">Next step</div>
+    </>,
+  )
+  vi.useFakeTimers()
+  const region = root.querySelector<HTMLElement>('[aria-label="Gallery"]')!
+  const scope = within(region)
+  const count = scope.getByText('Count 0')
+  const forward = () => fireEvent.keyDown(root, { key: 'ArrowRight' })
+  const back = () => fireEvent.keyDown(root, { key: 'ArrowLeft' })
+
+  playing(false, scope, true)
+  tick(500)
+  forward()
+  expect(active(1, scope)).toBeInTheDocument()
+  playing(true, scope)
+  fireEvent.click(count)
+  tick(100)
+  expect(active(2, scope)).toBeInTheDocument()
+
+  forward()
+  playing(false, scope, true)
+  tick(500)
+  back()
+  expect(active(2, scope)).toBeInTheDocument()
+  playing(true, scope)
+  back()
+  playing(false, scope, true)
+  forward()
+  fireEvent.click(button('Previous item', scope))
+  expect(button('Count 1', scope)).toBe(count)
 })
 
 test('suspends playback across nested tabs and restores the last visible snap after a hidden reinitialization', () => {

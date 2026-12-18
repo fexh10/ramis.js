@@ -150,12 +150,16 @@ export function createAnnotationSurface(
     const parent = viewport.getBoundingClientRect()
     const left = bounds.left - parent.left
     const top = bounds.top - parent.top
-    if (left !== previousOffset.left || top !== previousOffset.top) {
+    const offsetChanged =
+      left !== previousOffset.left || top !== previousOffset.top
+    const { width, height } = bounds
+    if (offsetChanged || width !== size.width || height !== size.height)
+      resetInput()
+    if (offsetChanged) {
       surface.style.left = left + 'px'
       surface.style.top = top + 'px'
       previousOffset = { left, top }
     }
-    const { width, height } = bounds
     const pixelRatio = window.devicePixelRatio || 1
     if (
       width === size.width &&
@@ -188,23 +192,36 @@ export function createAnnotationSurface(
     stopWatchingTransition?.()
     stopWatchingTransition = undefined
     const section = slideCanvas.children.item(index)
-    const animations = section
-      ?.getAnimations?.()
-      .filter(
-        (animation) =>
-          (animation.pending || animation.playState === 'running') &&
-          'transitionProperty' in animation &&
-          (animation.transitionProperty === 'transform' ||
-            animation.transitionProperty === 'opacity'),
-      )
-    if (!animations?.length) return
+    if (!section) return
+    const phase = section.getAttribute('data-auto-animate')
+    const targets =
+      phase === 'running'
+        ? [section, ...section.querySelectorAll('[data-auto-animate-target]')]
+        : [section]
+    const animations = new Set(
+      targets.flatMap((target) =>
+        (target.getAnimations?.() ?? []).filter(
+          (animation) =>
+            (animation.pending || animation.playState === 'running') &&
+            'transitionProperty' in animation &&
+            (target !== section ||
+              animation.transitionProperty === 'transform' ||
+              animation.transitionProperty === 'opacity'),
+        ),
+      ),
+    )
+    if (phase !== 'pending' && !animations.size) return
 
+    resetInput()
     surface.setAttribute('data-slide-transition', '')
-    let remaining = animations.length
-    function settle() {
-      if (--remaining === 0) {
+    function settle(this: Animation) {
+      this.removeEventListener('finish', settle)
+      this.removeEventListener('cancel', settle)
+      animations.delete(this)
+      if (!animations.size && phase !== 'pending') {
         stopWatchingTransition?.()
         stopWatchingTransition = undefined
+        layout()
       }
     }
     for (const animation of animations) {
@@ -358,6 +375,10 @@ export function createAnnotationSurface(
     attributes: true,
     attributeFilter: ['style'],
   })
+  // Reveal starts Auto-Animate on the next frame after the slide changes.
+  const motionObserver = new MutationObserver(() => {
+    if (options) watchSlideTransition(options.slideIndex)
+  })
 
   let resolution: MediaQueryList | undefined
   function watchResolution() {
@@ -385,7 +406,16 @@ export function createAnnotationSurface(
         next.fullscreen !== options?.fullscreen
       ) {
         resetInput()
-        if (slideChanged) watchSlideTransition(next.slideIndex)
+        if (slideChanged) {
+          motionObserver.disconnect()
+          watchSlideTransition(next.slideIndex)
+          const section = slideCanvas.children.item(next.slideIndex)
+          if (section)
+            motionObserver.observe(section, {
+              attributes: true,
+              attributeFilter: ['data-auto-animate'],
+            })
+        }
         options = next
         paintAnnotations()
       } else {
@@ -397,6 +427,7 @@ export function createAnnotationSurface(
       stopWatchingTransition?.()
       unsubscribe()
       mutationObserver.disconnect()
+      motionObserver.disconnect()
       resolution?.removeEventListener('change', watchResolution)
       window.removeEventListener('resize', layout)
       input.destroy()

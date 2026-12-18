@@ -19,6 +19,19 @@ const motionQuery = '(prefers-reduced-motion: reduce)'
 const interactiveContent =
   'a[href],button,input,textarea,select,summary,video,audio,[tabindex],[contenteditable]:not([contenteditable="false"]),[role="button"],[role="link"],[role="slider"],[role="menu"],[role="tablist"],[role="listbox"],[role="combobox"],[role="grid"],[role="tree"]'
 
+// Some native effects start visible or hide their content after a step.
+const hiddenFragment = [
+  '.fragment.fade-out.visible',
+  '.fragment:is(.current-visible, .fade-in-then-out):not(.current-fragment)',
+  '.fragment:not(.visible, .custom, .grow, .shrink, .strike, .fade-out, .semi-fade-out, .highlight-red, .highlight-green, .highlight-blue, .highlight-current-red, .highlight-current-green, .highlight-current-blue)',
+].join(',')
+
+function isVisibleOnSlide(element: HTMLElement) {
+  const slide = element.closest('.ramis-canvas > section.present')
+  const hidden = element.closest(hiddenFragment)
+  return !!slide && !slide.contains(hidden)
+}
+
 interface CarouselOptions {
   region: RefObject<HTMLDivElement | null>
   playbackButton: RefObject<HTMLButtonElement | null>
@@ -238,8 +251,7 @@ export function useCarousel({
       activeSurface === surface &&
       (!presentation ||
         (presentation.isReady &&
-          (surface !== null ||
-            !!api.rootNode().closest('.ramis-canvas > section.present'))))
+          (surface !== null || isVisibleOnSlide(api.rootNode()))))
     const moved = current.surface !== surface
     const resume = visible && (!current.visible || moved)
     const cancelDrag = current.dragging && (!visible || toolActive || moved)

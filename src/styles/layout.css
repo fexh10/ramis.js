@@ -84,6 +84,8 @@
   inset: 0;
   margin: auto;
   overflow: hidden;
+  perspective: 600px;
+  perspective-origin: 50% 40%;
 }
 .ramis-canvas > section {
   position: absolute;
@@ -96,25 +98,11 @@
   height: 100%;
 }
 .ramis-viewport.ready > .ramis-canvas > section.present {
+  z-index: 1;
   opacity: 1;
   pointer-events: auto;
 }
-.ramis-viewport:is(.fade, .slide)
-  > .ramis-canvas:not(.no-transition, .disable-slide-transitions)
-  > section {
-  transition-property: opacity, transform;
-  transition-duration: var(--ramis-transition-duration, 350ms);
-}
-.ramis-viewport.slide > .ramis-canvas > section.past {
-  transform: translateX(-100%);
-}
-.ramis-viewport.slide > .ramis-canvas > section.future {
-  transform: translateX(100%);
-}
 @media (prefers-reduced-motion: reduce) {
-  .ramis-viewport {
-    --ramis-transition-duration: 0s;
-  }
   .ramis-viewport > .progress > span {
     transition: none;
   }

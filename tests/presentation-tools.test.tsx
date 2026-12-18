@@ -10,7 +10,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { StrictMode } from 'react'
-import { DetailPanel, InfoTrigger, Presentation, Slide } from '../src'
+import { DetailPanel, Fragment, InfoTrigger, Presentation, Slide } from '../src'
 import type { PresentationToolsOptions } from '../src'
 import { RevealAdapter } from '../src/adapters/RevealAdapter'
 
@@ -639,6 +639,31 @@ test('annotation layers wait for an incoming slide transition to settle', async 
   expect(surface).not.toHaveAttribute('data-slide-transition')
   draw(surface)
   expect(button(root, 'Undo annotation')).toBeEnabled()
+})
+
+test('keeps the active gesture and annotation history while stepping through fragments', async () => {
+  const { container } = render(
+    <Presentation>
+      <Slide>
+        <Fragment>Step one</Fragment>
+        <Fragment>Step two</Fragment>
+      </Slide>
+    </Presentation>,
+  )
+  const root = await ready(container)
+  const surface = surfaceOf(root)
+  key(root, 't')
+  key(root, 'p')
+  pointer(surface, 'pointerDown', 300, 200)
+  key(root, 'ArrowRight')
+  pointer(surface, 'pointerUp', 700, 200)
+  expect(button(root, 'Undo annotation')).toBeEnabled()
+  key(root, 'ArrowRight')
+  key(root, 'ArrowLeft')
+  expect(surfaceOf(root)).toBe(surface)
+  expect(button(root, 'Pen')).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(button(root, 'Undo annotation'))
+  expect(button(root, 'Redo annotation')).toBeEnabled()
 })
 
 test('Strict Mode surface cleanup releases input listeners, DPR subscriptions and animation frames', async () => {
