@@ -27,9 +27,13 @@ function handleToolKey(
     target.closest(
       'button,a[href],summary,[tabindex],[role="button"],[role="tab"],[role="slider"],[role="menuitem"]',
     )
+  const carouselControl =
+    interactive &&
+    interactive.matches('.ramis-carousel,[data-ramis-carousel-control]')
   if (
     altKey ||
     (interactive &&
+      !carouselControl &&
       interactive.closest('.ramis-viewport')?.closest('.ramis-root') ===
         event.currentTarget)
   )

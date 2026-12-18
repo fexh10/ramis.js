@@ -14,6 +14,8 @@ export default defineConfig({
         'src/adapters',
         'src/react/keyboard.ts',
         'src/react/overlay.ts',
+        'src/react/OverlayDialog.tsx',
+        'src/react/carousel/useCarousel.ts',
         'src/react/Toolbar.tsx',
         'src/react/SlideMenu.tsx',
         'src/react/tools',
@@ -30,7 +32,9 @@ export default defineConfig({
       cssFileName: 'styles',
     },
     rolldownOptions: {
-      external: [/^(react|react-dom|reveal\.js|lucide-react)(\/|$)/],
+      external: [
+        /^(react|react-dom|reveal\.js|lucide-react|embla-carousel-react|embla-carousel-autoplay)(\/|$)/,
+      ],
     },
   },
   test: { coverage: { include: ['src/**/*.{ts,tsx}'] } },

@@ -13,7 +13,17 @@ interface ActivePanel {
   root: HTMLElement
   trigger: HTMLElement
   index: number
+  parent?: ActivePanel
+  parentTool?: 'pointer' | 'laser'
 }
+
+export function isOverlayOpen(active: ActivePanel | null, token: symbol) {
+  for (let panel = active; panel; panel = panel.parent ?? null)
+    if (panel.token === token) return true
+  return false
+}
+
+export const OverlaySurfaceContext = createContext<symbol | null>(null)
 
 export function useOverlayState(
   root: RefObject<HTMLElement | null>,
@@ -23,6 +33,7 @@ export function useOverlayState(
   const registry = useRef(new Map<string, Set<symbol>>())
   const [active, setActive] = useState<ActivePanel | null>(null)
   const [panelTool, setPanelTool] = useState<'pointer' | 'laser'>('pointer')
+  const previous = useRef<ActivePanel | null>(null)
   const actions = useMemo(
     () => ({
       register(id: string, token: symbol) {
@@ -36,36 +47,47 @@ export function useOverlayState(
         return () => {
           entries.delete(token)
           if (!entries.size) registry.current.delete(id)
-          setActive((current) => (current?.token === token ? null : current))
+          setActive((current) =>
+            isOverlayOpen(current, token) ? null : current,
+          )
         }
       },
-      close: () => setActive(null),
+      closeCarousel(token: symbol) {
+        setActive((current) => {
+          if (!isOverlayOpen(current, token)) return current
+          let panel = current!
+          while (panel.token !== token) panel = panel.parent!
+          return panel.parent ?? null
+        })
+      },
+      closeAll: () => setActive(null),
     }),
     [],
   )
 
   useLayoutEffect(() => {
-    if (!active) return
-    if (active.index !== index) actions.close()
+    if (active && active.index !== index) actions.closeAll()
   }, [active, index, actions])
 
+  const blocked = !!active
   useLayoutEffect(() => {
-    if (!active) return
-    const viewport = active.root.querySelector(':scope > .ramis-viewport')
+    if (!blocked) return
+    const viewport = root.current?.querySelector(':scope > .ramis-viewport')
     viewport?.setAttribute('inert', '')
     return () => viewport?.removeAttribute('inert')
-  }, [active])
+  }, [blocked, root])
 
   useLayoutEffect(() => {
-    if (!active) return
-    const { root, trigger } = active
-    return () => {
+    const last = previous.current
+    previous.current = active
+    if (last && !isOverlayOpen(active, last.token)) {
+      const { root, trigger } = last
       if (
         trigger.isConnected &&
         !trigger.closest('[inert],[hidden],[aria-hidden="true"]')
       )
         trigger.focus({ preventScroll: true })
-      if (document.activeElement !== trigger)
+      if (document.activeElement !== trigger && !active)
         root.focus({ preventScroll: true })
     }
   }, [active])
@@ -76,6 +98,26 @@ export function useOverlayState(
       active,
       panelTool,
       setPanelTool,
+      close() {
+        setActive(active?.parent ?? null)
+        if (active?.parentTool) setPanelTool(active.parentTool)
+      },
+      openCarousel(
+        token: symbol,
+        trigger: HTMLElement,
+        surface: symbol | null,
+      ) {
+        if (!root.current || (active?.token ?? null) !== surface) return
+        setActive({
+          token,
+          root: root.current,
+          trigger,
+          index,
+          parent: active ?? undefined,
+          parentTool: active ? panelTool : undefined,
+        })
+        if (!active) setPanelTool(laserActive ? 'laser' : 'pointer')
+      },
       open(id: string, trigger: HTMLElement) {
         const token = registry.current.get(id)?.values().next().value
         if (!token) {

@@ -24,3 +24,8 @@ export type {
 } from './core/presentation'
 export { DetailPanel, type DetailPanelProps } from './react/DetailPanel'
 export { InfoTrigger, type InfoTriggerProps } from './react/InfoTrigger'
+export { Carousel, type CarouselProps } from './react/carousel/Carousel'
+export {
+  CarouselItem,
+  type CarouselItemProps,
+} from './react/carousel/CarouselItem'

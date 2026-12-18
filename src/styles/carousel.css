@@ -1,0 +1,267 @@
+.ramis-carousel-host,
+.ramis-carousel-slot,
+.ramis-carousel-standalone {
+  display: contents;
+}
+
+.ramis-carousel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ramis-carousel-control-gap, 8px);
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+}
+
+.ramis-carousel-frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ramis-carousel-viewport {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  /* Embla measures offsets in layout pixels and reads gestures in client pixels.
+     Match those coordinate spaces, then restore the authored scale on the content. */
+  zoom: calc(1 / var(--slide-scale, 1));
+}
+
+.ramis-carousel-track {
+  display: flex;
+  height: 100%;
+}
+
+.ramis-carousel-viewport[data-draggable] > .ramis-carousel-track {
+  touch-action: pan-y pinch-zoom;
+}
+
+.ramis-carousel-slide {
+  flex: 0 0 100%;
+  display: flex;
+  min-width: 0;
+}
+
+.ramis-carousel-item {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  zoom: var(--slide-scale, 1);
+}
+
+.ramis-carousel-item > :is(img, video) {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.ramis-carousel-controls,
+.ramis-carousel-actions,
+.ramis-carousel-dots,
+.ramis-carousel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--ramis-carousel-control-gap, 8px);
+}
+
+.ramis-carousel :is(.ramis-carousel-control, .ramis-carousel-dot) {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--ramis-carousel-control-size, 36px);
+  block-size: var(--ramis-carousel-control-size, 36px);
+  flex: none;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ramis-carousel .ramis-carousel-control[hidden] {
+  display: none;
+}
+
+.ramis-carousel .ramis-carousel-control {
+  color: var(--ramis-carousel-control-foreground, #233754);
+  background: var(--ramis-carousel-control-background, #edf2f8);
+  border-color: rgb(113 135 166 / 32%);
+  border-radius: 6px;
+}
+
+.ramis-carousel-control > svg {
+  width: 55%;
+  height: 55%;
+  pointer-events: none;
+}
+
+.ramis-carousel-control:is(:disabled, [aria-disabled='true']) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .ramis-carousel
+    :is(.ramis-carousel-dot, .ramis-carousel-control):hover:not(
+      :disabled,
+      [aria-disabled='true']
+    ) {
+    filter: brightness(0.9);
+  }
+}
+
+.ramis-carousel-dot::after {
+  content: '';
+  inline-size: var(--ramis-carousel-dot-size, 9px);
+  block-size: var(--ramis-carousel-dot-size, 9px);
+  border-radius: 50%;
+  background: var(--ramis-carousel-dot-inactive, #75869c);
+}
+
+.ramis-carousel-dot[aria-current='true']::after {
+  background: var(--ramis-carousel-dot-active, #2c5ca4);
+}
+
+.ramis-carousel:focus-visible,
+.ramis-carousel
+  :is(.ramis-carousel-control, .ramis-carousel-dot):focus-visible {
+  outline: 2px solid #477fce;
+  outline-offset: 2px;
+}
+
+.ramis-carousel[data-variant='overlay']
+  .ramis-carousel-frame
+  > :is(
+    .ramis-carousel-previous,
+    .ramis-carousel-next,
+    .ramis-carousel-actions
+  ) {
+  position: absolute;
+  z-index: 1;
+}
+
+.ramis-carousel[data-variant='overlay']
+  .ramis-carousel-frame
+  .ramis-carousel-control {
+  color: var(--ramis-carousel-control-foreground, #fff);
+  background: var(--ramis-carousel-control-background, rgb(17 27 43 / 88%));
+}
+
+.ramis-carousel[data-variant='overlay']
+  :is(.ramis-carousel-previous, .ramis-carousel-next) {
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.ramis-carousel[data-variant='overlay'] .ramis-carousel-previous {
+  inset-inline-start: var(--ramis-carousel-control-gap, 8px);
+}
+
+.ramis-carousel[data-variant='overlay']
+  :is(.ramis-carousel-next, .ramis-carousel-actions) {
+  inset-inline-end: var(--ramis-carousel-control-gap, 8px);
+}
+
+.ramis-carousel[data-variant='overlay'] .ramis-carousel-actions {
+  inset-block-start: var(--ramis-carousel-control-gap, 8px);
+}
+
+.ramis-carousel-footer {
+  min-block-size: 1.4em;
+  font:
+    400 0.875rem/1.4 system-ui,
+    sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ramis-carousel-caption {
+  color: var(--ramis-carousel-caption-color, inherit);
+}
+
+.ramis-carousel-counter {
+  color: var(--ramis-carousel-counter-color, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.ramis-root, .ramis-carousel-standalone)
+  > .ramis-overlay:has(> .ramis-carousel-expanded) {
+  padding: 0;
+}
+
+.ramis-carousel-expanded {
+  width: 100%;
+  max-width: min(100%, var(--ramis-carousel-expanded-max-width, 95%));
+  max-height: min(100%, var(--ramis-carousel-expanded-max-height, 90%));
+}
+
+.ramis-carousel-expanded > .ramis-panel-header {
+  flex: none;
+  padding: 2px 6px;
+  border-bottom: 0;
+}
+
+.ramis-carousel-expanded > .ramis-panel-body > .ramis-panel-content,
+.ramis-carousel-expanded [data-ramis-carousel-expanded] {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ramis-carousel-expanded > .ramis-panel-body > .ramis-panel-content {
+  padding: 0 6px 6px;
+}
+
+.ramis-carousel-expanded
+  [data-ramis-carousel-expanded]
+  > .ramis-carousel-host
+  > .ramis-carousel {
+  min-width: 100%;
+}
+
+.ramis-carousel-expanded :is(.ramis-carousel-frame, .ramis-carousel-viewport) {
+  flex: 0 1 auto;
+}
+
+.ramis-carousel-expanded .ramis-carousel-viewport {
+  /* Let the track shrink with the viewport when the lightbox hits its height limit. */
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.ramis-carousel-expanded .ramis-carousel-track {
+  height: auto;
+  min-height: 0;
+}
+
+.ramis-carousel-expanded :is(.ramis-carousel-controls, .ramis-carousel-footer) {
+  flex: none;
+}
+
+.ramis-carousel-expanded .ramis-carousel-item {
+  min-height: 0;
+  overflow: auto;
+}
+
+.ramis-carousel-expanded
+  .ramis-carousel-item:has(> :is(img, video):only-child) {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.ramis-carousel-expanded .ramis-carousel-item > :is(img, video):only-child {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+}

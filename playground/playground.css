@@ -142,3 +142,62 @@ button.demo-card:active {
   border-color: #334ab1;
   color: #334ab1;
 }
+
+.demo-carousel {
+  gap: 30px;
+  --ramis-carousel-control-size: 64px;
+  --ramis-carousel-dot-size: 16px;
+  --ramis-carousel-control-gap: 14px;
+}
+
+.demo-carousel h2 {
+  font-size: 72px;
+}
+
+.demo-carousel p {
+  font-size: 30px;
+}
+
+.demo-carousel .ramis-carousel-footer {
+  font-size: 28px;
+}
+
+.demo-screenshots {
+  width: min(100%, 1240px);
+}
+
+.demo-screenshots img {
+  width: 100%;
+  height: auto;
+  background: #eff3f8;
+}
+
+.demo-carousel-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 40px;
+  font-size: 30px;
+}
+
+.demo-carousel-pair h3 {
+  font-size: 36px;
+  margin: 0 0 18px;
+}
+
+.demo-carousel-example,
+.demo-carousel-pair .demo-flow {
+  display: grid;
+  place-content: center;
+  min-height: 220px;
+  background: #edf1fa;
+}
+
+.demo-carousel-pair .demo-flow {
+  display: flex;
+  justify-content: center;
+}
+
+.demo-carousel-example :is(input, button) {
+  font: inherit;
+}

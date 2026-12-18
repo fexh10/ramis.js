@@ -1,14 +1,68 @@
 import { ArrowUpRight, CodeXml } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import {
+  Carousel,
+  CarouselItem,
   InfoTrigger,
   DetailPanel,
   Presentation,
   Slide,
   usePresentation,
 } from '../src'
+import pipeline from './assets/carousel-pipeline.png'
+import runs from './assets/carousel-runs.png'
+import health from './assets/carousel-health.png'
 
-const ratio = '16:9'
+const ratio =
+  new URLSearchParams(window.location.search).get('ratio') === '4:3'
+    ? '4:3'
+    : '16:9'
+
+const screenshots = [
+  {
+    src: pipeline,
+    caption: 'Pipeline configuration',
+    alt: 'Console showing the three enabled order processing stages',
+  },
+  {
+    src: runs,
+    caption: 'Execution history',
+    alt: 'Console showing three successful pipeline runs',
+  },
+  {
+    src: health,
+    caption: 'Delivery health',
+    alt: 'Console showing healthy request, order and delivery checks',
+  },
+]
+
+function FlowCarousel({ minimal = false }: { minimal?: boolean }) {
+  return (
+    <Carousel
+      variant={minimal ? 'minimal' : 'classic'}
+      aria-label={minimal ? 'Request stages' : 'Request flow details'}
+      autoplay={!minimal}
+      counter={!minimal}
+      expandable={!minimal}
+    >
+      <CarouselItem caption="Request received">
+        <div className="demo-flow">
+          <span>Browser</span>→<span>API</span>
+        </div>
+      </CarouselItem>
+      <CarouselItem caption="Order retrieved">
+        <div className="demo-flow">
+          <span>API</span>→<span>Database</span>
+        </div>
+      </CarouselItem>
+      <CarouselItem caption="Response returned">
+        <div className="demo-flow">
+          <span>API</span>→<span>Browser</span>
+        </div>
+      </CarouselItem>
+    </Carousel>
+  )
+}
 
 function Counter() {
   const [count, setCount] = useState(0)
@@ -126,9 +180,7 @@ export function App() {
             </InfoTrigger>
           </div>
           <DetailPanel id="flow" title="Request flow">
-            <div className="demo-flow">
-              <span>Browser</span>→<span>API</span>→<span>Database</span>
-            </div>
+            <FlowCarousel />
             <p>
               The API looks up the order and returns its current status to the
               browser.
@@ -157,6 +209,50 @@ export function App() {
             defaultValue="Try arrows, Home, End and F"
           />
           <p>Click outside the field to resume navigation.</p>
+        </Slide>
+        <Slide title="Carousel screenshots" className="demo demo-carousel">
+          <h2>Operations console</h2>
+          <Carousel
+            variant="overlay"
+            className="demo-screenshots"
+            aria-label="Operations console screenshots"
+          >
+            {screenshots.map(({ src, caption, alt }) => (
+              <CarouselItem key={src} caption={caption}>
+                <img src={src} alt={alt} width={1120} height={480} />
+              </CarouselItem>
+            ))}
+          </Carousel>
+          <p>
+            Drag in pointer mode. Press P to annotate, V to return, or F for
+            fullscreen.
+          </p>
+        </Slide>
+        <Slide title="Carousel presets" className="demo demo-carousel">
+          <h2>Interactive examples</h2>
+          <div className="demo-carousel-pair">
+            <div>
+              <h3>Classic</h3>
+              <Carousel aria-label="Interactive components" interval={8000}>
+                <CarouselItem caption="Local React state">
+                  <div className="demo-carousel-example">
+                    <Counter />
+                  </div>
+                </CarouselItem>
+                <CarouselItem caption="Editable content">
+                  <div className="demo-carousel-example">
+                    <label>
+                      Volume <input type="range" defaultValue={40} />
+                    </label>
+                  </div>
+                </CarouselItem>
+              </Carousel>
+            </div>
+            <div>
+              <h3>Minimal · manual playback</h3>
+              <FlowCarousel minimal />
+            </div>
+          </div>
         </Slide>
         <Slide title="Presentation state" className="demo demo-dark">
           <h2>Annotate the slide</h2>
