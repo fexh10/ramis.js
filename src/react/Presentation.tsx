@@ -12,7 +12,7 @@ import {
 } from 'react'
 import type { ReactNode } from 'react'
 import { RevealAdapter } from '../adapters/RevealAdapter'
-import type { ParallaxBackground } from '../core/background'
+import type { ParallaxBackground } from '../core/background.js'
 import type {
   AspectRatio,
   EngineSettings,
@@ -22,7 +22,7 @@ import type {
   SlideNumber,
   Transition,
   TransitionSpeed,
-} from '../core/presentation'
+} from '../core/presentation.js'
 import { PresentationContext } from './context'
 import { OverlayContext, useOverlayState } from './overlay'
 import { handleKey } from './keyboard'
@@ -31,12 +31,12 @@ import { useTheme } from './useTheme'
 import { AnnotationSurface } from './tools/AnnotationSurface'
 import { ToolsToolbar } from './tools/ToolsToolbar'
 import { ToolsContext, usePresentationTools } from './tools/context'
-import type { PresentationToolsOptions } from '../tools/config'
+import type { PresentationToolsOptions } from '../tools/config.js'
 import { Slide } from './Slide'
 import type { SlideProps } from './Slide'
 import { SlideGroup } from './SlideGroup'
-import { AppearanceContext, resolveAppearance } from './appearance'
-import type { PresentationStyle, PresentationTheme } from './appearance'
+import { AppearanceContext, resolveAppearance } from './appearance.js'
+import type { PresentationStyle, PresentationTheme } from './appearance.js'
 
 export interface PresentationProps {
   children: ReactNode

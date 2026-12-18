@@ -1,0 +1,99 @@
+import {
+  Carousel,
+  CarouselItem,
+  Presentation,
+  Slide,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  presentationThemes,
+  usePresentation,
+} from 'ramisjs'
+import type * as Ramis from 'ramisjs'
+import type {
+  PresentationStyle,
+  PresentationTheme,
+  PresentationToolsOptions,
+  SlideBackground,
+} from 'ramisjs'
+import 'ramisjs/styles.css'
+
+// @ts-expect-error The package declares only its own stylesheet subpath.
+import 'ramisjs/missing.css'
+
+type AnyExports<Exports> = {
+  [Name in keyof Exports]: 0 extends 1 & Exports[Name] ? Name : never
+}[keyof Exports]
+type ExpectNever<T extends never> = T
+export type PublicValuesAreTyped = ExpectNever<AnyExports<typeof Ramis>>
+export type ConfigurationIsTyped = ExpectNever<
+  AnyExports<{
+    background: SlideBackground
+    style: PresentationStyle
+    theme: PresentationTheme
+    tools: PresentationToolsOptions
+  }>
+>
+type Expect<T extends true> = T
+type NavigationIndex = Parameters<ReturnType<typeof usePresentation>['goTo']>[0]
+export type NavigationIndexIsNumeric = Expect<
+  NavigationIndex extends number ? true : false
+>
+
+const background = {
+  video: ['/demo.webm'],
+  muted: true,
+} satisfies SlideBackground
+const style: PresentationStyle = { '--ramis-accent-color': '#345678' }
+const theme = {
+  ...presentationThemes.midnight,
+  background,
+  style,
+} satisfies PresentationTheme
+const tools = {
+  enabled: true,
+  laser: { lingerDuration: 250 },
+  pen: { color: '#123456', thickness: 4 },
+} satisfies PresentationToolsOptions
+
+function SlideControls() {
+  const state = usePresentation()
+  return (
+    <button onClick={() => state.goTo(state.currentIndex + 1)}>
+      {state.currentSlide?.title ?? 'Next'}
+    </button>
+  )
+}
+
+export const deck = (
+  <Presentation aspectRatio="16:9" presentationTheme={theme} tools={tools}>
+    <Slide id="demo" title="Demo">
+      <SlideControls />
+      <Tabs defaultValue="images">
+        <TabsList aria-label="Media">
+          <TabsTrigger value="images">Images</TabsTrigger>
+        </TabsList>
+        <TabsContent value="images">
+          <Carousel variant="classic" autoplay={false}>
+            <CarouselItem caption="Example">Image</CarouselItem>
+          </Carousel>
+        </TabsContent>
+      </Tabs>
+    </Slide>
+  </Presentation>
+)
+
+export const invalidDeck = (
+  // @ts-expect-error Aspect ratios are restricted to the supported values.
+  <Presentation aspectRatio="square">Demo</Presentation>
+)
+// @ts-expect-error Carousel intervals are numbers.
+export const invalidCarousel = <Carousel interval="fast" />
+// @ts-expect-error A background can specify only one source.
+export const invalidBackground: SlideBackground = {
+  color: 'red',
+  image: '/demo.png',
+}
+// @ts-expect-error Theme presets have named keys.
+export const invalidTheme = presentationThemes.unknown

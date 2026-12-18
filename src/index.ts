@@ -3,43 +3,46 @@ import './styles/index.css'
 
 export const version: string = packageVersion
 
-export { Presentation } from './react/Presentation'
-export type { PresentationProps } from './react/Presentation'
+export { Presentation } from './react/Presentation.js'
+export type { PresentationProps } from './react/Presentation.js'
 export type {
   EraserOptions,
   HighlighterOptions,
   LaserPointerOptions,
   PenOptions,
   PresentationToolsOptions,
-} from './tools/config'
-export { Slide } from './react/Slide'
-export type { SlideProps } from './react/Slide'
-export { SlideGroup, type SlideGroupProps } from './react/SlideGroup'
-export { Highlight, type HighlightProps } from './react/Highlight'
-export type { PresentationStyle, PresentationTheme } from './react/appearance'
-export { presentationThemes } from './react/presentationThemes'
-export type { ParallaxBackground, SlideBackground } from './core/background'
+} from './tools/config.js'
+export { Slide } from './react/Slide.js'
+export type { SlideProps } from './react/Slide.js'
+export { SlideGroup, type SlideGroupProps } from './react/SlideGroup.js'
+export { Highlight, type HighlightProps } from './react/Highlight.js'
+export type {
+  PresentationStyle,
+  PresentationTheme,
+} from './react/appearance.js'
+export { presentationThemes } from './react/presentationThemes.js'
+export type { ParallaxBackground, SlideBackground } from './core/background.js'
 export {
   Fragment,
   type FragmentProps,
   type FragmentEffect,
-} from './react/Fragment'
-export { usePresentation } from './react/context'
-export type { PresentationState } from './react/context'
+} from './react/Fragment.js'
+export { usePresentation } from './react/context.js'
+export type { PresentationState } from './react/context.js'
 export type {
   AspectRatio,
   SlideMetadata,
   SlideNumber,
   Transition,
   TransitionSpeed,
-} from './core/presentation'
-export { DetailPanel, type DetailPanelProps } from './react/DetailPanel'
-export { InfoTrigger, type InfoTriggerProps } from './react/InfoTrigger'
-export { Carousel, type CarouselProps } from './react/carousel/Carousel'
+} from './core/presentation.js'
+export { DetailPanel, type DetailPanelProps } from './react/DetailPanel.js'
+export { InfoTrigger, type InfoTriggerProps } from './react/InfoTrigger.js'
+export { Carousel, type CarouselProps } from './react/carousel/Carousel.js'
 export {
   CarouselItem,
   type CarouselItemProps,
-} from './react/carousel/CarouselItem'
+} from './react/carousel/CarouselItem.js'
 export {
   Tabs,
   TabsList,
@@ -49,4 +52,4 @@ export {
   type TabsListProps,
   type TabsTriggerProps,
   type TabsContentProps,
-} from './react/tabs/Tabs'
+} from './react/tabs/Tabs.js'

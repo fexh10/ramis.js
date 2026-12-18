@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
-import type { PresentationStyle } from './appearance'
+import type { PresentationStyle } from './appearance.js'
 
 export type FragmentEffect =
   | 'fade-in'

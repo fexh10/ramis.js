@@ -1,4 +1,4 @@
-import type { PresentationStyle, PresentationTheme } from './appearance'
+import type { PresentationStyle, PresentationTheme } from './appearance.js'
 
 type PresentationThemePreset = Readonly<
   Required<

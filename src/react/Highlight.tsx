@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { PresentationStyle } from './appearance'
+import type { PresentationStyle } from './appearance.js'
 
 export interface HighlightProps {
   children?: ReactNode

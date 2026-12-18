@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 import type { CSSProperties, RefObject } from 'react'
-import type { SlideBackground } from '../core/background'
+import type { SlideBackground } from '../core/background.js'
 
 export type PresentationStyle = CSSProperties & {
   [property: `--${string}`]: string | number | undefined

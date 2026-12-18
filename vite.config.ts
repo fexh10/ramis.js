@@ -9,6 +9,7 @@ export default defineConfig({
     tailwindcss(),
     dts({
       compilerOptions: { stripInternal: true },
+      copyDtsFiles: true,
       include: ['src'],
       exclude: [
         'src/adapters',

@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import type { ReactNode } from 'react'
-import { AppearanceContext, resolveAppearance } from './appearance'
-import type { PresentationTheme } from './appearance'
+import { AppearanceContext, resolveAppearance } from './appearance.js'
+import type { PresentationTheme } from './appearance.js'
 
 export interface SlideGroupProps extends PresentationTheme {
   children?: ReactNode

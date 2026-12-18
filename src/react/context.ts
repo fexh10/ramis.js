@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { EngineState, SlideMetadata } from '../core/presentation'
+import type { EngineState, SlideMetadata } from '../core/presentation.js'
 
 export interface PresentationState extends EngineState {
   slides: readonly SlideMetadata[]

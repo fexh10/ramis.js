@@ -4,9 +4,9 @@ import type {
   SlideMetadata,
   Transition,
   TransitionSpeed,
-} from '../core/presentation'
-import { AppearanceContext, resolveAppearance } from './appearance'
-import type { PresentationTheme } from './appearance'
+} from '../core/presentation.js'
+import { AppearanceContext, resolveAppearance } from './appearance.js'
+import type { PresentationTheme } from './appearance.js'
 
 export interface SlideProps extends SlideMetadata, PresentationTheme {
   children?: ReactNode

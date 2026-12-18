@@ -12,7 +12,7 @@ import {
 } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import type { PresentationStyle } from '../appearance'
+import type { PresentationStyle } from '../appearance.js'
 import { OverlayDialog } from '../OverlayDialog'
 import {
   isOverlayOpen,
