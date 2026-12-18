@@ -26,6 +26,7 @@ import { PresentationContext } from './context'
 import { OverlayContext, useOverlayState } from './overlay'
 import { handleKey } from './keyboard'
 import { Toolbar } from './Toolbar'
+import { useTheme } from './useTheme'
 import { AnnotationSurface } from './tools/AnnotationSurface'
 import { ToolsToolbar } from './tools/ToolsToolbar'
 import { ToolsContext, usePresentationTools } from './tools/context'
@@ -97,6 +98,7 @@ export function Presentation({
   })
   const [normalToolsOpened, setNormalToolsOpened] = useState(false)
   const isFullscreen = fullscreen.active
+  const theme = useTheme()
 
   const toolState = usePresentationTools(slideCanvas, tools)
   const normalToolsVisible =
@@ -276,6 +278,7 @@ export function Presentation({
         tabIndex={0}
         aria-busy={!state.isReady}
         data-fullscreen={isFullscreen || undefined}
+        data-ramis-theme={theme.resolved}
         style={{ aspectRatio: aspectRatio.replace(':', ' / ') }}
         className={`ramis-root ramis:isolate ${className}`.trim()}
         onClickCapture={(event) => {
@@ -335,6 +338,7 @@ export function Presentation({
                 key={isFullscreen ? 'fullscreen' : 'embedded'}
                 visible={mainVisible}
                 blocked={!!overlay.active}
+                theme={theme}
                 tools={
                   toolState.enabled
                     ? {

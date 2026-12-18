@@ -19,6 +19,8 @@ export default defineConfig({
         'src/react/tabs/visibility.ts',
         'src/react/Toolbar.tsx',
         'src/react/SlideMenu.tsx',
+        'src/react/ThemeMenu.tsx',
+        'src/react/useTheme.ts',
         'src/react/tools',
         'src/tools/{canvas,geometry,history,laser,pointerGesture,surface}.ts',
       ],

@@ -12,7 +12,7 @@
   --ramis-shell-background: #111b2b;
   --ramis-toolbar-background: #202d40;
   --ramis-toolbar-border: #344258;
-  --ramis-toolbar-foreground: #e2e8f0;
+  --ramis-toolbar-default-foreground: #e2e8f0;
   --ramis-toolbar-muted: #b6c4d7;
   --ramis-toolbar-hover: #304158;
   --ramis-toolbar-active: #40536d;
@@ -22,6 +22,18 @@
   --ramis-toolbar-height: 48px;
   --ramis-toolbar-gap: 10px;
   --ramis-tools-height: 82px;
+}
+
+:where(.ramis-root[data-ramis-theme='light']) {
+  --ramis-shell-background: #e9eef5;
+  --ramis-toolbar-background: #f7f9fc;
+  --ramis-toolbar-border: #cbd6e4;
+  --ramis-toolbar-default-foreground: #182336;
+  --ramis-toolbar-muted: #52647a;
+  --ramis-toolbar-hover: #e7eef7;
+  --ramis-toolbar-active: #d6e3f3;
+  --ramis-toolbar-focus: #315e9d;
+  --ramis-toolbar-disabled: #69798e;
 }
 
 .ramis-root {
@@ -43,5 +55,8 @@
   padding: 0;
   border: 0;
   border-radius: 0;
+}
+
+.ramis-root[data-fullscreen]:not([data-ramis-theme='light']) {
   background: black;
 }

@@ -1,9 +1,14 @@
 :where(.ramis-root, .ramis-carousel-standalone) {
   --ramis-overlay-backdrop: rgb(10 20 36 / 58%);
   --ramis-panel-background: #fff;
-  --ramis-panel-foreground: #182336;
+  --ramis-panel-default-foreground: #182336;
   --ramis-panel-border: #ced6e2;
   --ramis-panel-radius: var(--ramis-toolbar-radius, 10px);
+}
+:where(.ramis-root[data-ramis-theme='dark']) {
+  --ramis-panel-background: #202d40;
+  --ramis-panel-default-foreground: #e2e8f0;
+  --ramis-panel-border: #344258;
 }
 .ramis-info-trigger,
 .ramis-panel-header > button {
@@ -94,7 +99,7 @@
   max-height: 100%;
   overflow: hidden;
   background: var(--ramis-panel-background);
-  color: var(--ramis-panel-foreground);
+  color: var(--ramis-panel-foreground, var(--ramis-panel-default-foreground));
   border: 1px solid var(--ramis-panel-border);
   border-radius: var(--ramis-panel-radius);
 }

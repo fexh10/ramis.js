@@ -47,10 +47,16 @@
   pointer-events: none;
 }
 .ramis-viewport.has-dark-background > .slide-number {
-  color: var(--ramis-slide-number-color, var(--ramis-toolbar-foreground));
+  color: var(
+    --ramis-slide-number-color,
+    var(--ramis-toolbar-foreground, #e2e8f0)
+  );
 }
 .ramis-viewport.has-light-background > .slide-number {
-  color: var(--ramis-slide-number-color, var(--ramis-panel-foreground));
+  color: var(
+    --ramis-slide-number-color,
+    var(--ramis-panel-foreground, #182336)
+  );
 }
 .ramis-viewport > .slide-number a {
   color: inherit;

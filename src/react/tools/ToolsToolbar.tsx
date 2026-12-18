@@ -53,7 +53,7 @@ function ColorSettings({
           type="button"
           className="ramis-color-swatch"
           aria-label={tool + ' color preset: ' + label}
-          title={label}
+          data-ramis-tooltip={label}
           aria-pressed={value === color}
           style={{ backgroundColor: color }}
           onClick={() => change(color)}
@@ -62,7 +62,7 @@ function ColorSettings({
       <label
         className="ramis-color-swatch ramis-custom-color"
         data-selected={customSelected || undefined}
-        title="Custom color"
+        data-ramis-tooltip="Custom color"
       >
         <input
           type="color"
@@ -184,7 +184,7 @@ export function ToolsToolbar({
             type="button"
             aria-label={name}
             aria-pressed={activeTool === tool}
-            title={name + ' (' + key + ')'}
+            data-ramis-tooltip={name + ' (' + key + ')'}
             onClick={() => setActiveTool(tool)}
           >
             <Icon aria-hidden size={18} />
@@ -194,7 +194,7 @@ export function ToolsToolbar({
         <button
           type="button"
           aria-label="Undo annotation"
-          title="Undo annotation"
+          data-ramis-tooltip="Undo annotation"
           disabled={!canUndo}
           onClick={(event) =>
             changeHistory(
@@ -209,7 +209,7 @@ export function ToolsToolbar({
         <button
           type="button"
           aria-label="Redo annotation"
-          title="Redo annotation"
+          data-ramis-tooltip="Redo annotation"
           disabled={!canRedo}
           onClick={(event) =>
             changeHistory(
@@ -224,7 +224,7 @@ export function ToolsToolbar({
         <button
           type="button"
           aria-label="Clear slide annotations"
-          title="Clear slide annotations"
+          data-ramis-tooltip="Clear slide annotations"
           disabled={!strokes.length}
           onClick={(event) =>
             changeHistory(
@@ -239,7 +239,7 @@ export function ToolsToolbar({
         <button
           type="button"
           aria-label="Close presentation tools"
-          title="Close presentation tools (T)"
+          data-ramis-tooltip="Close presentation tools (T)"
           onClick={close}
         >
           <X aria-hidden size={18} />

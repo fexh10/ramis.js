@@ -550,7 +550,7 @@ test('the labeled native color wheel tracks custom colors separately for each to
     const selectedPreset = button(palette, name + ' color preset: ' + preset)
     const wheel = native.labels![0]
     expect(native).toHaveAttribute('type', 'color')
-    expect(wheel).toHaveAttribute('title', 'Custom color')
+    expect(wheel).toHaveAttribute('data-ramis-tooltip', 'Custom color')
     expect(wheel).toHaveClass('ramis-custom-color')
     expect(wheel).not.toHaveAttribute('data-selected')
     expect(selectedPreset).toHaveAttribute('aria-pressed', 'true')

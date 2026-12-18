@@ -8,6 +8,8 @@ import {
 import { useId, useRef, useState } from 'react'
 import { usePresentation } from './context'
 import { SlideMenu } from './SlideMenu'
+import { ThemeMenu } from './ThemeMenu'
+import type { ThemePreference } from './useTheme'
 
 function SlideCounter({
   restoreFocusRef,
@@ -58,7 +60,7 @@ function SlideCounter({
           type="button"
           disabled={!isReady || !totalSlides}
           aria-label={`Edit slide number, current slide ${number}`}
-          title="Edit slide number"
+          data-ramis-tooltip="Edit slide number"
           ref={(button) => {
             if (button && restoreFocusRef.current) {
               restoreFocusRef.current = false
@@ -85,10 +87,15 @@ function SlideCounter({
 export function Toolbar({
   visible,
   blocked,
+  theme,
   tools,
 }: {
   visible: boolean
   blocked: boolean
+  theme: {
+    preference: ThemePreference
+    select: (preference: ThemePreference) => void
+  }
   tools?: { id: string; expanded: boolean; toggle: () => void }
 }) {
   const restoreFocusRef = useRef(false)
@@ -119,7 +126,7 @@ export function Toolbar({
       <button
         type="button"
         aria-label="Previous slide"
-        title="Previous slide (←)"
+        data-ramis-tooltip="Previous slide (←)"
         disabled={!canPrevious}
         onClick={previous}
       >
@@ -132,7 +139,7 @@ export function Toolbar({
       <button
         type="button"
         aria-label="Next slide"
-        title="Next slide (→)"
+        data-ramis-tooltip="Next slide (→)"
         disabled={!canNext}
         onClick={next}
       >
@@ -144,7 +151,7 @@ export function Toolbar({
         <button
           type="button"
           aria-label="Toggle presentation tools"
-          title="Presentation tools (T)"
+          data-ramis-tooltip="Presentation tools (T)"
           aria-expanded={tools.expanded}
           aria-controls={tools.expanded ? tools.id : undefined}
           onClick={tools.toggle}
@@ -152,11 +159,16 @@ export function Toolbar({
           <PenTool aria-hidden size={18} />
         </button>
       )}
+      <ThemeMenu
+        key={visible && !blocked ? 'theme-visible' : 'theme-hidden'}
+        preference={theme.preference}
+        select={theme.select}
+      />
       <span className="ramis-divider" />
       <button
         type="button"
         aria-label={fullscreenLabel}
-        title={fullscreenLabel + ' (F)'}
+        data-ramis-tooltip={fullscreenLabel + ' (F)'}
         onClick={toggleFullscreen}
         disabled={
           typeof document !== 'undefined' &&

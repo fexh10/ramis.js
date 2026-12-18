@@ -1,9 +1,13 @@
 .ramis-toolbar,
-.ramis-slide-menu,
-.ramis-tool-settings {
+.ramis-toolbar-menu,
+.ramis-tool-settings,
+:is(.ramis-toolbar, .ramis-tool-settings) [data-ramis-tooltip]::after {
   box-sizing: border-box;
   background: var(--ramis-toolbar-background);
-  color: var(--ramis-toolbar-foreground);
+  color: var(
+    --ramis-toolbar-foreground,
+    var(--ramis-toolbar-default-foreground)
+  );
   border: 1px solid var(--ramis-toolbar-border);
   border-radius: var(--ramis-toolbar-radius);
   font:
@@ -15,6 +19,14 @@
   margin-block: var(--ramis-toolbar-gap);
   height: var(--ramis-toolbar-height);
   max-width: 100%;
+}
+:where(.ramis-root[data-ramis-theme='dark'])
+  > :is(.ramis-toolbar, .ramis-tools-panel) {
+  color-scheme: dark;
+}
+:where(.ramis-root[data-ramis-theme='light'])
+  > :is(.ramis-toolbar, .ramis-tools-panel) {
+  color-scheme: light;
 }
 .ramis-toolbar button {
   box-sizing: border-box;
@@ -68,22 +80,33 @@
   padding-inline: 5px;
   text-align: center;
 }
-.ramis-slide-menu {
+.ramis-toolbar-menu,
+.ramis-root > .ramis-toolbar [data-ramis-tooltip]::after {
   position: absolute;
-  z-index: 1;
   inset-inline: 0;
   margin-inline: auto;
-  bottom: calc(var(--ramis-toolbar-height) + 2 * var(--ramis-toolbar-gap));
+  bottom: calc(
+    var(--ramis-toolbar-height) + 2 * var(--ramis-toolbar-gap) +
+      var(--ramis-toolbar-popup-offset, 0px)
+  );
+}
+.ramis-toolbar-menu {
+  z-index: 1;
   width: min(320px, 100% - 16px);
   max-height: min(
     360px,
-    100% - var(--ramis-toolbar-height) - 2 * var(--ramis-toolbar-gap) - 8px
+    100% - var(--ramis-toolbar-height) - 2 * var(--ramis-toolbar-gap) -
+      var(--ramis-toolbar-popup-offset, 0px) - 8px
   );
   overflow: auto;
   overscroll-behavior: contain;
 }
-.ramis-slide-menu button {
+.ramis-theme-menu {
+  max-width: 160px;
+}
+.ramis-toolbar-menu button {
   display: grid;
+  align-items: center;
   grid-template-columns: 3ch 1fr 16px;
   gap: 12px;
   width: 100%;
@@ -92,6 +115,9 @@
   padding: 8px 12px;
   text-align: start;
   overflow-wrap: anywhere;
+}
+.ramis-theme-menu button {
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
 }
 .ramis-slide-menu button > :first-child {
   text-align: end;
@@ -123,4 +149,35 @@
 }
 .ramis-counter input[aria-invalid='true'] {
   outline-color: var(--ramis-toolbar-invalid, #ff6464);
+}
+:where(.ramis-root[data-ramis-theme='light'] > .ramis-toolbar)
+  .ramis-counter
+  input[aria-invalid='true'] {
+  outline-color: var(--ramis-toolbar-invalid, #b42332);
+}
+
+:is(.ramis-toolbar, .ramis-tool-settings) [data-ramis-tooltip]::after {
+  content: attr(data-ramis-tooltip);
+  display: none;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 4px 8px;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+:is(.ramis-toolbar, .ramis-tool-settings):not(:has(.ramis-toolbar-menu))
+  [data-ramis-tooltip]:is(:focus-visible, :has(:focus-visible))::after {
+  display: block;
+}
+@media (hover: hover) {
+  :is(.ramis-toolbar, .ramis-tool-settings):has([data-ramis-tooltip]:hover)
+    [data-ramis-tooltip]:not(:hover)::after {
+    display: none;
+  }
+  :is(.ramis-toolbar, .ramis-tool-settings):not(:has(.ramis-toolbar-menu))
+    [data-ramis-tooltip]:hover::after {
+    display: block;
+  }
 }

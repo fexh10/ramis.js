@@ -75,7 +75,7 @@ export function SlideMenu() {
         type="button"
         ref={trigger}
         aria-label="Go to slide"
-        title="Go to slide"
+        data-ramis-tooltip="Go to slide"
         aria-haspopup="menu"
         aria-expanded={expanded}
         aria-controls={expanded ? id : undefined}
@@ -96,7 +96,7 @@ export function SlideMenu() {
           role="menu"
           aria-label="Slides"
           id={id}
-          className="ramis-slide-menu"
+          className="ramis-toolbar-menu ramis-slide-menu"
           onKeyDown={navigate}
         >
           {slides.map(({ title }, index) => (
