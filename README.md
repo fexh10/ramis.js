@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/logo.png" alt="Ramis.js" width="360" />
+  <img src="https://raw.githubusercontent.com/fexh10/ramis.js/main/assets/logo.png" alt="Ramis.js" width="360" />
 </p>
 
 <h1 align="center">Ramis.js</h1>
