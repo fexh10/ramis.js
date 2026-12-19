@@ -23,6 +23,20 @@ npm run build
 npm run typecheck
 ```
 
-GitHub Actions runs the documentation build separately from library CI. Set Vercel's Root Directory to `docs` when deploying this app; the local library dependency requires the repository root during installation, so a deployment build must be configured accordingly.
+GitHub Actions runs the documentation build separately from library CI.
 
 The site currently uses server rendering and Fumadocs' default search. Static export with client-side search is a follow-up improvement, not enabled by this foundation.
+
+## Deploy to Vercel
+
+Import the GitHub repository and configure the project:
+
+- Framework preset: Next.js.
+- Root Directory: `docs`.
+- Include source files outside the Root Directory: enabled.
+- Node.js version: 24.x.
+- Production branch: `main`.
+- Install and build commands: use the defaults from `docs/vercel.json` (do not override them in the dashboard).
+- Environment variable `SITE_URL`: the canonical production origin, for example `https://ramisjs.vercel.app`. Set it for Production and Preview.
+
+The install command installs and builds the library from the repository root before installing documentation dependencies. The site uses the local library rather than the npm registry. Preview deployments are excluded from indexing. Deploy the `docs/fumadocs` branch as a preview before merging into `main`.

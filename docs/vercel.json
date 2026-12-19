@@ -1,0 +1,5 @@
+{
+  "framework": "nextjs",
+  "installCommand": "cd .. && HUSKY=0 npm ci --no-audit --no-fund && npm run build && cd docs && npm ci --no-audit --no-fund",
+  "buildCommand": "npm run build"
+}
