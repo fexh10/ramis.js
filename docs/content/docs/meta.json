@@ -34,6 +34,8 @@
     "api-components",
     "api-hooks",
     "api-types",
-    "api-css-variables"
+    "api-css-variables",
+    "---Examples---",
+    "examples"
   ]
 }

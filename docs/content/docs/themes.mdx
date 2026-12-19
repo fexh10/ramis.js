@@ -46,3 +46,28 @@ import { Presentation, Slide, presentationThemes } from 'ramisjs';
 PresentationTheme accepts accentColor, highlightColor, color, fontFamily, style and background. SlideGroup and Slide can override inherited appearance. Explicit style properties take precedence within the same scope; nearer scopes override inherited values.
 
 The interface theme follows the system by default. The toolbar theme preference can be saved locally in the browser under ramis-theme. It does not replace the authored slide theme.
+
+## Interactive example
+
+<ComponentPreview name="themes">
+
+```tsx
+import { Presentation, Slide, Highlight, presentationThemes } from 'ramisjs';
+
+export default function Example() {
+  return (
+    <div style={{ aspectRatio: '16 / 9' }}>
+      <Presentation presentationTheme={presentationThemes.editorial}>
+        <Slide>
+          <div style={{ padding: 100, fontSize: 90 }}>
+            <h2>Editorial theme</h2>
+            <p>Emphasize a <Highlight>key idea</Highlight>.</p>
+          </div>
+        </Slide>
+      </Presentation>
+    </div>
+  );
+}
+```
+
+</ComponentPreview>
