@@ -7,6 +7,7 @@ import { site, indexable } from '@/lib/site';
 export const metadata: Metadata = {
   title: { default: 'Ramis.js', template: '%s | Ramis.js' },
   metadataBase: site.url,
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' }] },
   description: site.description,
   alternates: { canonical: '/' },
   applicationName: site.name,
