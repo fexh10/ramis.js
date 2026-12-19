@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.2.0-16a34a" alt="Version 0.2.0" />
+  <img src="https://img.shields.io/badge/version-0.1.0-16a34a" alt="Version 0.1.0" />
   <img src="https://img.shields.io/badge/React-18%20%7C%2019-61dafb" alt="React 18 and 19" />
   <img src="https://img.shields.io/badge/TypeScript-ready-3178c6" alt="TypeScript" />
   <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT License" />
@@ -34,20 +34,10 @@ Built on top of [Reveal.js](https://revealjs.com/), Ramis.js provides a declarat
 
 ## Getting started
 
-Ramis.js is in pre-release development. Once the first npm release is available, install it with `npm install ramisjs`.
-
-To try the library locally, clone this repository and run:
+Install Ramis.js in your React project:
 
 ```bash
-npm ci
-npm run build
-npm pack
-```
-
-Install the generated `.tgz` package in an existing React project. Replace `VERSION` with the version printed by `npm pack`.
-
-```bash
-npm install /path/to/ramisjs-VERSION.tgz
+npm install ramisjs
 ```
 
 Ramis.js supports React and React DOM 18 and 19.
@@ -168,12 +158,13 @@ export default function App() {
 
 ## Documentation
 
-The documentation site source and local development instructions are in [docs](./docs). The [playground](./playground) contains additional examples.
+Read the [official documentation](https://ramisjs.vercel.app/docs) for installation, guides, examples, and API reference. The documentation site source and local development instructions are in [docs](./docs). The [playground](./playground) contains additional examples.
 
 ## Development
 
 ```bash
 npm ci
+npm run setup:hooks
 npm run build
 npm test
 ```
@@ -185,10 +176,6 @@ npm test
 - [Embla Carousel](https://www.embla-carousel.com/) for swipeable carousels and autoplay.
 - [Tailwind CSS](https://tailwindcss.com/) for scoped utility styles.
 - [Lucide](https://lucide.dev/) for interface icons.
-
-## Project status
-
-Ramis.js is under active development. The public API may change before v1.0.0.
 
 ## License
 

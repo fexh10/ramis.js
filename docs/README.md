@@ -10,7 +10,7 @@ From the repository root:
 npm ci
 npm run build
 cd docs
-npm install --no-audit --no-fund
+npm ci --no-audit --no-fund
 npm run dev
 ```
 
@@ -39,4 +39,4 @@ Import the GitHub repository and configure the project:
 - Install and build commands: use the defaults from `docs/vercel.json` (do not override them in the dashboard).
 - Environment variable `SITE_URL`: the canonical production origin, for example `https://ramisjs.vercel.app`. Set it for Production and Preview.
 
-The install command installs and builds the library from the repository root before installing documentation dependencies. The site uses the local library rather than the npm registry. Preview deployments are excluded from indexing. Deploy the `docs/fumadocs` branch as a preview before merging into `main`.
+The install command installs and builds the library from the repository root before installing documentation dependencies. The site uses the local library rather than the npm registry. Preview deployments are excluded from indexing. Changes to `main` deploy to production; other branches can be deployed as previews.
