@@ -1,0 +1,44 @@
+---
+title: Keyboard shortcuts
+description: Default bindings and custom keyboard configuration.
+---
+
+Focus the presentation before using shortcuts.
+
+| Action | Default |
+| --- | --- |
+| Previous | Left arrow, Page Up |
+| Next | Right arrow, Page Down |
+| First slide | Home |
+| Last slide | End |
+| Fullscreen | F |
+| Navigation bar in fullscreen | N |
+| Tools bar | T |
+| Pointer | V |
+| Laser | L |
+| Pen | P |
+| Highlighter | H |
+| Eraser | E |
+| Undo | Ctrl+Z, Cmd+Z |
+| Redo | Ctrl+Shift+Z, Cmd+Shift+Z |
+
+Escape exits browser fullscreen.
+
+## Remapping
+
+```tsx
+<Presentation
+  keyboardShortcuts={{
+    next: ['D', 'ArrowRight'],
+    previous: 'A',
+    laser: 'Alt+L',
+    pen: false,
+  }}
+>
+  <Slide>Custom shortcuts</Slide>
+</Presentation>
+```
+
+Bindings accept a string, an array of alternatives or false. Omitted actions retain defaults. Custom modifier chords match exactly, and keys are case-insensitive. Invalid or reserved bindings are ignored. Default bindings of omitted actions take priority over conflicting custom bindings; remaining conflicts follow the action order in PresentationKeyboardShortcuts.
+
+Use keyboardShortcuts={false} in JSX to disable all presentation shortcuts. Browser-native shortcuts remain outside this configuration.

@@ -1,0 +1,39 @@
+---
+title: Eraser and history
+description: Remove annotations and undo or redo changes.
+---
+
+Press E to select the eraser. Configure its initial diameter through tools.eraser.size.
+
+```tsx
+<Presentation tools={{ eraser: { size: 38 } }}>
+  <Slide>Draw and erase annotations.</Slide>
+</Presentation>
+```
+
+The default diameter is 38 logical units relative to a 1000-unit slide height, with a supported range of 10–100.
+
+## Annotation history
+
+Use Ctrl+Z or Cmd+Z to undo and Ctrl+Shift+Z or Cmd+Shift+Z to redo. History applies to the current slide.
+
+```tsx
+import { usePresentation } from 'ramisjs';
+
+function HistoryControls() {
+  const {
+    canUndo, canRedo, canClear,
+    undoAnnotation, redoAnnotation, clearAnnotations,
+  } = usePresentation();
+
+  return (
+    <div>
+      <button disabled={!canUndo} onClick={undoAnnotation}>Undo</button>
+      <button disabled={!canRedo} onClick={redoAnnotation}>Redo</button>
+      <button disabled={!canClear} onClick={clearAnnotations}>Clear</button>
+    </div>
+  );
+}
+```
+
+Each action returns a boolean indicating whether it changed history. Temporary laser strokes are not part of this history.

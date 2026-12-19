@@ -1,0 +1,15 @@
+---
+title: Pointer
+description: Return to normal slide interaction.
+---
+
+Pointer is the initial tool. Press V or select Pointer in the tools bar to return to normal interaction with links, buttons, tabs and carousels.
+
+Pointer does not create persistent annotations. Unlike drawing tools, it allows interaction with the underlying slide content.
+
+```tsx
+const { selectTool } = usePresentation();
+selectTool('pointer');
+```
+
+Call the action from an event handler inside a component rendered within Presentation.

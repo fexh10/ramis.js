@@ -1,0 +1,32 @@
+---
+title: Laser
+description: Draw temporary strokes to emphasize content.
+---
+
+Select Laser with L, then press and drag with the primary mouse button. Released strokes remain visible briefly and fade away rather than becoming persistent annotations.
+
+## Configuration
+
+```tsx
+<Presentation
+  tools={{
+    laser: {
+      color: '#ef4444',
+      thickness: 10,
+      lingerDuration: 1000,
+      fadeDuration: 350,
+    },
+  }}
+>
+  <Slide>Try the laser.</Slide>
+</Presentation>
+```
+
+| Option | Default | Range |
+| --- | --- | --- |
+| color | #ef4444 | Three- or six-digit hexadecimal |
+| thickness | 10 | 1–20 |
+| lingerDuration | 1000 ms | Nonnegative |
+| fadeDuration | 350 ms | Nonnegative |
+
+Thickness is expressed in logical units relative to a slide height of 1000 units. Durations are milliseconds. Laser strokes are temporary and do not enter annotation history.

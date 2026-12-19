@@ -17,6 +17,18 @@
     "tabs",
     "info-trigger",
     "detail-panel",
-    "highlight"
+    "highlight",
+    "---Presenter tools---",
+    "presenter-tools",
+    "pointer",
+    "laser",
+    "pen-and-highlighter",
+    "eraser-and-history",
+    "keyboard-shortcuts",
+    "---Customization---",
+    "themes",
+    "slide-backgrounds",
+    "toolbar",
+    "fullscreen"
   ]
 }

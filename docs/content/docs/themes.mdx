@@ -1,0 +1,48 @@
+---
+title: Themes
+description: Customize slide appearance independently of the interface theme.
+---
+
+Ramis.js distinguishes the presentation appearance from the light or dark interface used by its controls.
+
+## Presets
+
+```tsx
+import { Presentation, Slide, presentationThemes } from 'ramisjs';
+
+<Presentation presentationTheme={presentationThemes.midnight}>
+  <Slide>Midnight theme</Slide>
+</Presentation>
+```
+
+| Preset | Background | Accent |
+| --- | --- | --- |
+| default | #ffffff | #477fce |
+| academic | #f8fafc | #315e9d |
+| midnight | #0f172a | #38bdf8 |
+| editorial | #f5f0e7 | #78716c |
+| minimal | #ffffff | #737373 |
+
+## Custom appearance
+
+```tsx
+<Presentation
+  presentationTheme={{
+    background: { color: '#101827' },
+    color: '#f4f4f5',
+    accentColor: '#22c55e',
+    highlightColor: '#fbbf24',
+    fontFamily: 'system-ui, sans-serif',
+    style: {
+      '--ramis-slide-number-font-size': '20px',
+      '--ramis-progress-height': '6px',
+    },
+  }}
+>
+  <Slide>Custom theme</Slide>
+</Presentation>
+```
+
+PresentationTheme accepts accentColor, highlightColor, color, fontFamily, style and background. SlideGroup and Slide can override inherited appearance. Explicit style properties take precedence within the same scope; nearer scopes override inherited values.
+
+The interface theme follows the system by default. The toolbar theme preference can be saved locally in the browser under ramis-theme. It does not replace the authored slide theme.
