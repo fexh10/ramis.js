@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useIsomorphicLayoutEffect } from '../useIsomorphicLayoutEffect.js'
+import { useRef } from 'react'
 import type { RefObject } from 'react'
 import { createAnnotationSurface } from '../../tools/surface'
 import type { AnnotationSlide } from '../../tools/history'
@@ -33,7 +34,7 @@ export function AnnotationSurface({
     null,
   )
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const instance = createAnnotationSurface(
       surface.current!,
       slideCanvas.current!,
@@ -55,7 +56,7 @@ export function AnnotationSurface({
     }
   }, [root, viewport, slideCanvas, layoutRef, history])
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     renderer.current?.update({
       slide,
       slideElement,

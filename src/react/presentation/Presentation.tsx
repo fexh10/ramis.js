@@ -6,7 +6,7 @@ import { usePresentationControls } from './usePresentationControls'
 import { useFullscreen } from './useFullscreen'
 import { useSlideIndicators } from './useSlideIndicators'
 import { useId, useMemo, useRef } from 'react'
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { ParallaxBackground } from '../../core/background.js'
 import type {
   AspectRatio,
@@ -60,7 +60,7 @@ export function Presentation({
   className = '',
   style,
   presentationTheme,
-}: PresentationProps) {
+}: PresentationProps): ReactElement {
   const root = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const slideCanvas = useRef<HTMLDivElement>(null)

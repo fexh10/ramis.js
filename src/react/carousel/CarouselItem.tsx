@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { PresentationStyle } from '../appearance.js'
 
 export interface CarouselItemProps {
@@ -12,7 +12,7 @@ export function CarouselItem({
   children,
   className,
   style,
-}: CarouselItemProps) {
+}: CarouselItemProps): ReactElement {
   return (
     <div
       className={['ramis-carousel-item', className].filter(Boolean).join(' ')}

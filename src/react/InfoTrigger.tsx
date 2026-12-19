@@ -17,7 +17,7 @@ export function InfoTrigger({
   children,
   className,
   'aria-label': label,
-}: InfoTriggerProps) {
+}: InfoTriggerProps): ReactElement {
   const { open } = useOverlay()
   const activate = (event: MouseEvent<HTMLElement>) => {
     if (event.defaultPrevented) return

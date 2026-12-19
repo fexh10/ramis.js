@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react'
+import * as React from 'react'
 import {
   Carousel,
   CarouselItem,
@@ -22,6 +24,9 @@ import 'ramisjs/styles.css'
 // @ts-expect-error The package declares only its own stylesheet subpath.
 import 'ramisjs/missing.css'
 
+// @ts-expect-error The engine adapter contract is private.
+export type { PresentationEngine } from 'ramisjs'
+
 type AnyExports<Exports> = {
   [Name in keyof Exports]: 0 extends 1 & Exports[Name] ? Name : never
 }[keyof Exports]
@@ -36,6 +41,30 @@ export type ConfigurationIsTyped = ExpectNever<
   }>
 >
 type Expect<T extends true> = T
+type ComponentReturns = ReturnType<
+  | typeof Ramis.Carousel
+  | typeof Ramis.CarouselItem
+  | typeof Ramis.Fragment
+  | typeof Ramis.Highlight
+  | typeof Ramis.InfoTrigger
+  | typeof Ramis.Presentation
+  | typeof Ramis.Slide
+  | typeof Ramis.SlideGroup
+  | typeof Ramis.Tabs
+  | typeof Ramis.TabsList
+  | typeof Ramis.TabsTrigger
+  | typeof Ramis.TabsContent
+>
+export type ComponentsReturnElements = Expect<
+  ComponentReturns extends ReactElement ? true : false
+>
+export type DetailPanelReturnsAnOptionalElement = Expect<
+  ReturnType<typeof Ramis.DetailPanel> extends ReactElement | null
+    ? null extends ReturnType<typeof Ramis.DetailPanel>
+      ? true
+      : false
+    : false
+>
 type NavigationIndex = Parameters<ReturnType<typeof usePresentation>['goTo']>[0]
 export type NavigationIndexIsNumeric = Expect<
   NavigationIndex extends number ? true : false

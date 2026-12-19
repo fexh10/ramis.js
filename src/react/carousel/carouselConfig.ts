@@ -30,6 +30,7 @@ const defaults = {
 }
 const defaultInterval = 5000
 
+/** @internal */
 export function getCarouselConfig({
   variant = 'classic',
   arrows = defaults[variant].arrows,
@@ -67,4 +68,5 @@ export function getCarouselConfig({
   }
 }
 
+/** @internal */
 export type CarouselConfig = ReturnType<typeof getCarouselConfig>

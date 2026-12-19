@@ -1,11 +1,5 @@
-import {
-  createContext,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js'
+import { createContext, useContext, useMemo, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { keepModalFocus } from './modalFocus'
 import { isAvailable } from './visibility'
@@ -79,7 +73,7 @@ export function useOverlayState(
   )
 
   const blocked = !!active
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!blocked) return
     const viewport = root.current?.querySelector(':scope > .ramis-viewport')
     if (!viewport || viewport.hasAttribute('inert')) return
@@ -91,7 +85,7 @@ export function useOverlayState(
     }
   }, [blocked, root])
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!active) return
     const { root } = active
     function validate() {
@@ -138,7 +132,7 @@ export function useOverlayState(
     return () => observer.disconnect()
   }, [active, slide, fragmentRevision])
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const last = previous.current
     previous.current = active
     if (!last || isOverlayOpen(active, last.token)) return

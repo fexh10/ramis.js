@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { useContext, useRef } from 'react'
 import { OverlayContext, useOverlayState } from '../overlay.js'
 import { CarouselRoot } from './CarouselRoot.js'
@@ -5,7 +6,7 @@ import type { CarouselProps } from './carouselConfig.js'
 
 export type { CarouselProps } from './carouselConfig.js'
 
-export function Carousel(props: CarouselProps) {
+export function Carousel(props: CarouselProps): ReactElement {
   const overlay = useContext(OverlayContext)
   return overlay ? (
     <CarouselRoot {...props} />

@@ -46,6 +46,7 @@ export interface EngineConfig extends EngineSettings {
   initialSlide: number
 }
 
+/** @internal */
 export interface EngineState {
   currentIndex: number
   totalSlides: number

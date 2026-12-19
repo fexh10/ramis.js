@@ -1,12 +1,12 @@
-import {
-  createContext,
-  useContext,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
+import { useIsomorphicLayoutEffect } from '../useIsomorphicLayoutEffect.js'
+import { createContext, useContext, useId, useRef, useState } from 'react'
+import type {
+  ReactElement,
+  Dispatch,
+  KeyboardEvent,
+  ReactNode,
+  SetStateAction,
 } from 'react'
-import type { Dispatch, KeyboardEvent, ReactNode, SetStateAction } from 'react'
 import type { PresentationStyle } from '../appearance.js'
 import { PresentationContext } from '../context'
 import { TabsVisibilityContext } from './visibility'
@@ -78,7 +78,7 @@ export function Tabs({
   value,
   onValueChange,
   variant = 'underline',
-}: TabsProps) {
+}: TabsProps): ReactElement {
   const id = useId()
   const inPresentation = useContext(PresentationContext) !== null
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
@@ -116,11 +116,11 @@ export function TabsList({
   style,
   'aria-label': label,
   'aria-labelledby': labelledBy,
-}: TabsListProps) {
+}: TabsListProps): ReactElement {
   const { inPresentation, setAvailable, variant } = useTabs()
   const ref = useRef<HTMLDivElement>(null)
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const list = ref.current!
     function updateAvailable() {
       const values = enabledTriggers(list).map((button) => button.value)
@@ -200,7 +200,7 @@ export function TabsTrigger({
   value,
   disabled,
   'aria-label': label,
-}: TabsTriggerProps) {
+}: TabsTriggerProps): ReactElement {
   const tabs = useTabs()
   const selected = !disabled && tabs.selected === value
   return (
@@ -232,7 +232,7 @@ export function TabsContent({
   className,
   style,
   value,
-}: TabsContentProps) {
+}: TabsContentProps): ReactElement {
   const { id, selected, variant } = useTabs()
   const parentVisible = useContext(TabsVisibilityContext)
   const active = selected === value

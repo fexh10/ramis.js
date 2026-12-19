@@ -1,5 +1,6 @@
-import { useContext, useId, useLayoutEffect, useRef } from 'react'
-import type { ReactNode } from 'react'
+import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js'
+import { useContext, useId, useRef } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type {
   SlideMetadata,
   Transition,
@@ -35,7 +36,7 @@ export function Slide({
   transitionSpeed,
   backgroundTransition,
   ...theme
-}: SlideProps) {
+}: SlideProps): ReactElement {
   const inherited = useContext(AppearanceContext)
   const slideKey = useId()
   const source = useRef<HTMLDivElement>(null)
@@ -45,7 +46,7 @@ export function Slide({
   const video = background?.video !== undefined ? background : undefined
   const iframe = background?.iframe !== undefined ? background : undefined
   const interactive = !!(iframe?.iframe && iframe.interactive)
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     source.current?.toggleAttribute('inert', interactive)
   }, [interactive])
   return (

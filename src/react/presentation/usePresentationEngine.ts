@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useIsomorphicLayoutEffect } from '../useIsomorphicLayoutEffect.js'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, RefObject, SetStateAction } from 'react'
 import { RevealAdapter } from '../../adapters/RevealAdapter'
 import type {
@@ -158,12 +159,12 @@ export function usePresentationEngineEffects({
     setState,
   ])
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     engineRef.current?.layout()
     layoutAnnotations.current?.()
   }, [isFullscreen, showToolbar, engineRef, layoutAnnotations])
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     engineRef.current?.setBackgroundInteraction(blockBackgroundInteraction)
   }, [blockBackgroundInteraction, isReady, engineRef])
 }

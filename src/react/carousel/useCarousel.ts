@@ -1,5 +1,6 @@
+import { useIsomorphicLayoutEffect } from '../useIsomorphicLayoutEffect.js'
 import useEmblaCarousel from 'embla-carousel-react'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import {
   useCarouselAutoplay,
@@ -102,7 +103,7 @@ export function useCarousel({
     setReducedMotion,
   )
   // Register Embla listeners before a visibility change can reinitialize it.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!api) return
     return subscribeCarouselEvents({
       api,
@@ -114,7 +115,7 @@ export function useCarousel({
     })
   }, [api, reconcile, region, setPlaying])
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!api) return
     syncCarouselVisibility({
       api,

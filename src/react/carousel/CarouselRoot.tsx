@@ -1,10 +1,5 @@
-import {
-  useCallback,
-  useContext,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { useIsomorphicLayoutEffect } from '../useIsomorphicLayoutEffect.js'
+import { useCallback, useContext, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { OverlayDialog } from '../OverlayDialog.js'
 import { isOverlayOpen, OverlaySurfaceContext, useOverlay } from '../overlay.js'
@@ -39,11 +34,11 @@ export function CarouselRoot(props: CarouselProps) {
       destination.append(node)
   }, [])
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (expandable) return () => closeCarousel(token)
   }, [expandable, closeCarousel, token])
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (expanded && !tabVisible) closeCarousel(token)
   }, [expanded, tabVisible, closeCarousel, token])
 

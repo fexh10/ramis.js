@@ -1,7 +1,10 @@
 import { createContext, useContext } from 'react'
-import type { EngineState, SlideMetadata } from '../core/presentation.js'
+import type { SlideMetadata } from '../core/presentation.js'
 
-export interface PresentationState extends EngineState {
+export interface PresentationState {
+  currentIndex: number
+  totalSlides: number
+  isReady: boolean
   slides: readonly SlideMetadata[]
   currentSlide: SlideMetadata | undefined
   canPrevious: boolean

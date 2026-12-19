@@ -1,23 +1,146 @@
-import { execFileSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { log } from 'node:console'
 import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { env, execPath } from 'node:process'
+import { argv, env, execPath } from 'node:process'
 import { fileURLToPath, URL } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const npm = env.npm_execpath
 if (!npm) throw new Error('Run this check with npm run test:package.')
 
-const consumer = mkdtempSync(join(tmpdir(), 'ramisjs-consumer-'))
+const workspace = mkdtempSync(join(tmpdir(), 'ramisjs-consumers-'))
+const installed = join(root, 'node_modules')
+const tsc = join(installed, 'typescript', 'bin', 'tsc')
+const checkMatrix = argv.includes('--matrix')
+const resolutions = [
+  ['Bundler', 'ESNext'],
+  ['NodeNext', 'NodeNext'],
+]
+
+function versionOf(modules, name) {
+  return JSON.parse(readFileSync(join(modules, name, 'package.json'), 'utf8'))
+    .version
+}
+
+function checkLegacyAutomaticJsx(consumer, compilerOptions, declarations) {
+  writeFileSync(
+    join(consumer, 'jsx-control.tsx'),
+    "import type { ReactElement } from 'react'\nexport const element: ReactElement = <div />\n",
+  )
+  for (const [fixture, files] of [
+    ['jsx-control.tsx', []],
+    ['consumer.tsx', declarations],
+  ]) {
+    writeFileSync(
+      join(consumer, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          ...compilerOptions,
+          module: 'NodeNext',
+          moduleResolution: 'NodeNext',
+        },
+        files: [fixture, ...files],
+      }),
+    )
+    const result = spawnSync(execPath, [tsc, '--pretty', 'false'], {
+      cwd: consumer,
+      encoding: 'utf8',
+    })
+    if (result.error) throw result.error
+    assert.equal(result.status, 2, result.stdout + result.stderr)
+    assert.equal(result.stderr, '')
+    const diagnostics = result.stdout
+      .split('\n')
+      .filter((line) => /error TS\d+/.test(line))
+    assert.equal(diagnostics.length, 1, result.stdout)
+    assert.match(
+      diagnostics[0],
+      /^\S+\.tsx\(\d+,\d+\): error TS7016: Could not find a declaration file for module 'react\/jsx-runtime'/,
+    )
+  }
+  log(
+    '  NodeNext automatic JSX reproduced the upstream react/jsx-runtime error in the React-only control and the packed consumer',
+  )
+}
+
+function checkConsumer(consumer, legacyReactTypes = false) {
+  const modules = join(consumer, 'node_modules')
+  const dist = 'node_modules/ramisjs/dist'
+  const declarations = readdirSync(join(consumer, dist), {
+    recursive: true,
+  })
+    .filter((file) => file.endsWith('.d.ts'))
+    .map((file) => join(dist, file))
+  for (const fixture of ['consumer.tsx', 'packed-hydration.mjs'])
+    copyFileSync(
+      join(root, 'scripts', 'fixtures', fixture),
+      join(consumer, fixture),
+    )
+  const compilerOptions = {
+    strict: true,
+    target: 'ES2023',
+    jsx: 'react-jsx',
+    noEmit: true,
+    noUncheckedSideEffectImports: true,
+    types: ['react', 'react-dom'],
+  }
+
+  const versions = ['react', 'react-dom', '@types/react', '@types/react-dom']
+    .map((name) => `${name}@${versionOf(modules, name)}`)
+    .join(', ')
+  log(versions)
+  for (const [resolution, module] of resolutions) {
+    const jsx =
+      legacyReactTypes && resolution === 'NodeNext' ? 'react' : 'react-jsx'
+    writeFileSync(
+      join(consumer, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          ...compilerOptions,
+          jsx,
+          module,
+          moduleResolution: resolution,
+        },
+        files: ['consumer.tsx', ...declarations],
+      }),
+    )
+    execFileSync(execPath, [tsc], {
+      cwd: consumer,
+      stdio: 'inherit',
+    })
+    log(`  ${resolution} passed (all packed declarations, jsx=${jsx})`)
+  }
+  if (legacyReactTypes)
+    checkLegacyAutomaticJsx(consumer, compilerOptions, declarations)
+
+  const hydration = spawnSync(execPath, ['packed-hydration.mjs'], {
+    cwd: consumer,
+    encoding: 'utf8',
+    env: { ...env, NODE_ENV: 'development' },
+    timeout: 15000,
+  })
+  if (hydration.error) throw hydration.error
+  assert.equal(
+    hydration.stderr,
+    '',
+    'Packed SSR or hydration emitted diagnostics',
+  )
+  assert.equal(hydration.status, 0)
+  log('  Development SSR and hydration passed')
+}
+
 try {
   const [{ filename }] = JSON.parse(
     execFileSync(
@@ -28,98 +151,87 @@ try {
         '--json',
         '--ignore-scripts',
         '--cache',
-        join(consumer, 'npm-cache'),
+        join(workspace, 'npm-cache'),
         '--pack-destination',
-        consumer,
+        workspace,
       ],
       { cwd: root, encoding: 'utf8' },
     ),
   )
-  const packageDir = join(consumer, 'node_modules', 'ramisjs')
-  mkdirSync(packageDir, { recursive: true })
-  execFileSync(
-    'tar',
-    ['-xzf', join(consumer, filename), '--strip-components', '1'],
-    { cwd: packageDir },
-  )
+  const archive = join(workspace, filename)
 
-  // Use the installed React types without exposing the workspace to the consumer.
-  const types = join(consumer, 'node_modules', '@types')
-  mkdirSync(types)
-  symlinkSync(
-    join(root, 'node_modules', '@types', 'react'),
-    join(types, 'react'),
-    'junction',
-  )
-  copyFileSync(
-    join(root, 'scripts', 'fixtures', 'consumer.tsx'),
-    join(consumer, 'consumer.tsx'),
-  )
-  writeFileSync(
-    join(consumer, 'package.json'),
-    JSON.stringify({ type: 'module' }),
-  )
-  writeFileSync(
-    join(consumer, 'tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: {
-        strict: true,
-        target: 'ES2023',
-        jsx: 'react-jsx',
-        noEmit: true,
-        noUncheckedSideEffectImports: true,
-        types: [],
-      },
-      files: ['consumer.tsx'],
-    }),
-  )
-
-  const tsc = join(root, 'node_modules', 'typescript', 'bin', 'tsc')
-  for (const [resolution, module] of [
-    ['Bundler', 'ESNext'],
-    ['NodeNext', 'NodeNext'],
-  ]) {
-    for (const skipLibCheck of ['false', 'true']) {
+  if (checkMatrix) {
+    const versions = [
+      ['18.0.0', '18.0.0', '18.0.0', '0.16.8'],
+      ['18.0.0', '18.3.33', '18.3.7'],
+      ['18.3.1', '18.3.33', '18.3.7'],
+      ['19.0.0', '19.0.0', '19.0.0'],
+      ['19', '19', '19'],
+    ]
+    for (const [
+      index,
+      [react, types, domTypes, schedulerTypes],
+    ] of versions.entries()) {
+      const consumer = join(workspace, `consumer-${index}`)
+      mkdirSync(consumer)
+      writeFileSync(
+        join(consumer, 'package.json'),
+        JSON.stringify({
+          private: true,
+          type: 'module',
+          dependencies: {
+            ramisjs: `file:${archive}`,
+            react,
+            'react-dom': react,
+            '@types/react': types,
+            '@types/react-dom': domTypes,
+            // Legacy React typings refer to the tracing declarations removed in newer releases.
+            ...(schedulerTypes && { '@types/scheduler': schedulerTypes }),
+            jsdom: versionOf(installed, 'jsdom'),
+          },
+        }),
+      )
       execFileSync(
         execPath,
-        [
-          tsc,
-          '--moduleResolution',
-          resolution,
-          '--module',
-          module,
-          '--skipLibCheck',
-          skipLibCheck,
-        ],
-        { cwd: consumer, stdio: 'inherit' },
+        [npm, 'install', '--ignore-scripts', '--no-audit', '--no-fund'],
+        {
+          cwd: consumer,
+          stdio: 'inherit',
+        },
       )
-      log(`${resolution} passed (skipLibCheck=${skipLibCheck})`)
+      checkConsumer(consumer, types === '18.0.0')
     }
-  }
-
-  for (const dependency of [
-    'embla-carousel-autoplay',
-    'embla-carousel-react',
-    'jsdom',
-    'lucide-react',
-    'react',
-    'react-dom',
-  ]) {
-    symlinkSync(
-      join(root, 'node_modules', dependency),
-      join(consumer, 'node_modules', dependency),
-      'junction',
+  } else {
+    // Keep the default CI check offline using the workspace's locked dependencies.
+    const modules = join(workspace, 'node_modules')
+    const packageDir = join(modules, 'ramisjs')
+    mkdirSync(packageDir, { recursive: true })
+    execFileSync('tar', ['-xzf', archive, '--strip-components', '1'], {
+      cwd: packageDir,
+    })
+    writeFileSync(
+      join(workspace, 'package.json'),
+      JSON.stringify({ type: 'module' }),
     )
+    mkdirSync(join(modules, '@types'))
+    for (const dependency of [
+      '@types/react',
+      '@types/react-dom',
+      'embla-carousel-autoplay',
+      'embla-carousel-react',
+      'jsdom',
+      'lucide-react',
+      'react',
+      'react-dom',
+      'reveal.js',
+    ])
+      symlinkSync(
+        join(installed, dependency),
+        join(modules, dependency),
+        'junction',
+      )
+    checkConsumer(workspace)
   }
-  copyFileSync(
-    join(root, 'scripts', 'fixtures', 'carousel-hydration.mjs'),
-    join(consumer, 'carousel-hydration.mjs'),
-  )
-  execFileSync(execPath, ['carousel-hydration.mjs'], {
-    cwd: consumer,
-    stdio: 'inherit',
-  })
-  log('Packed Carousel SSR and hydration passed')
 } finally {
-  rmSync(consumer, { recursive: true, force: true })
+  rmSync(workspace, { recursive: true, force: true })
 }

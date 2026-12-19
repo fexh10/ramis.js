@@ -1,5 +1,6 @@
+import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js'
 import { X } from 'lucide-react'
-import { useCallback, useContext, useId, useLayoutEffect, useRef } from 'react'
+import { useCallback, useContext, useId, useRef } from 'react'
 import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { AppearanceContext } from './appearance'
@@ -61,7 +62,7 @@ export function OverlayDialog({
   const dialog = useRef<HTMLDivElement>(null)
   const appearance = useContext(AppearanceContext)
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const destination = content.current!
     const slide = appearance.source?.current
     const inline = appearanceSource?.current
@@ -111,7 +112,7 @@ export function OverlayDialog({
       destination.style.setProperty(property, value)
   })
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     return registerModal(dialog.current!)
   }, [])
 
@@ -146,7 +147,7 @@ export function OverlayDialog({
     [close],
   )
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const element = dialog.current!
     function handleMovedCarouselKey(event: KeyboardEvent) {
       if (

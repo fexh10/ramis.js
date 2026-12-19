@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useIsomorphicLayoutEffect } from '../useIsomorphicLayoutEffect.js'
+import { useRef } from 'react'
 import type { RefObject } from 'react'
 import { bindPointerGesture } from '../../tools/pointerGesture'
 import { isOnSlide, toSlidePoint } from '../../tools/geometry'
@@ -17,11 +18,11 @@ export function PanelLaser({
   const settingsRef = useRef<Required<LaserPointerOptions>>(settings)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     settingsRef.current = settings
   }, [settings])
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const canvas = canvasRef.current!
     const content = contentRef.current!
     const slide = slideCanvas.current

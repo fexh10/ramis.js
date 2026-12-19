@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useIsomorphicLayoutEffect } from '../useIsomorphicLayoutEffect.js'
+import { useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import type { usePresentationTools } from '../tools/context'
 import type { useFullscreen } from './useFullscreen'
@@ -75,7 +76,7 @@ export function usePresentationControls({
     }))
   }
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!toolsVisible || !focusTools.current) return
     focusTools.current = false
     root.current

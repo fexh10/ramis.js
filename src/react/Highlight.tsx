@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { PresentationStyle } from './appearance.js'
 
 export interface HighlightProps {
@@ -7,7 +7,11 @@ export interface HighlightProps {
   style?: PresentationStyle
 }
 
-export function Highlight({ children, className, style }: HighlightProps) {
+export function Highlight({
+  children,
+  className,
+  style,
+}: HighlightProps): ReactElement {
   return (
     <mark className={`ramis-highlight ${className ?? ''}`.trim()} style={style}>
       {children}

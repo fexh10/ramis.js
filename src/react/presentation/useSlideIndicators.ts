@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useIsomorphicLayoutEffect } from '../useIsomorphicLayoutEffect.js'
 import type { RefObject, ReactNode } from 'react'
 import type { SlideNumber } from '../../core/presentation.js'
 import type { PresentationStyle, PresentationTheme } from '../appearance.js'
@@ -42,7 +42,7 @@ export function useSlideIndicators({
   style: PresentationStyle | undefined
   resolvedTheme: string
 }) {
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const element = viewport.current
     if (!element || !isReady || (!slideNumber && !progress)) return
     const content = activeElement?.firstElementChild

@@ -1,5 +1,6 @@
-import { useLayoutEffect, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js'
+import { useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { isOverlayOpen, useOverlay } from './overlay'
 import { OverlayDialog } from './OverlayDialog'
 import { useTools } from './tools/context'
@@ -16,11 +17,11 @@ export function DetailPanel({
   title,
   children,
   className,
-}: DetailPanelProps) {
+}: DetailPanelProps): ReactElement | null {
   const { active, register, close, panelTool } = useOverlay()
   const { enabled } = useTools()
   const [token] = useState(() => Symbol())
-  useLayoutEffect(() => register(id, token), [register, id, token])
+  useIsomorphicLayoutEffect(() => register(id, token), [register, id, token])
   if (!active || !isOverlayOpen(active, token)) return null
 
   return (
