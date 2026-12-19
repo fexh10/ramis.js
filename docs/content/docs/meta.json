@@ -1,5 +1,11 @@
 {
   "pages": [
-    "index"
+    "---Getting started---",
+    "index",
+    "installation",
+    "quick-start",
+    "project-structure",
+    "---Core concepts---",
+    "core-concepts"
   ]
 }

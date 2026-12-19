@@ -1,0 +1,62 @@
+---
+title: Core concepts
+description: Understand slides, fragments, navigation and the presentation canvas.
+---
+
+## Presentation and slides
+
+Presentation is the root component of a deck. Each Slide contains React content and can have an optional title and identifier.
+
+```tsx
+<Presentation aspectRatio="16:9">
+  <Slide id="intro" title="Introduction">
+    <h1>Introduction</h1>
+  </Slide>
+  <Slide id="summary" title="Summary">
+    <h2>Summary</h2>
+  </Slide>
+</Presentation>
+```
+
+## Fragments
+
+Fragments introduce steps within a slide. They support effects such as fade-in, fade-up and highlight. Use the optional index to control fragment ordering.
+
+```tsx
+<Slide>
+  <Fragment effect="fade-up" index={0}>First idea</Fragment>
+  <Fragment effect="fade-up" index={1}>Second idea</Fragment>
+</Slide>
+```
+
+## Navigation
+
+Navigation moves through fragment steps and slides. Components inside a Presentation can use the public usePresentation hook to read state and invoke navigation actions.
+
+```tsx
+import { usePresentation } from 'ramisjs';
+
+function NextButton() {
+  const { next, canNext, isReady } = usePresentation();
+  return (
+    <button disabled={!isReady || !canNext} onClick={next}>
+      Next
+    </button>
+  );
+}
+```
+
+## Layout and sizing
+
+Slides use a logical canvas that scales to fit the presentation viewport. Supported aspect ratios and their canvas dimensions are:
+
+| Aspect ratio | Width | Height |
+| --- | ---: | ---: |
+| 16:9 | 1920 | 1080 |
+| 4:3 | 1440 | 1080 |
+| 16:10 | 1728 | 1080 |
+| 21:9 | 2520 | 1080 |
+| 1:1 | 1080 | 1080 |
+| 9:16 | 1080 | 1920 |
+
+The default is 16:9. Choose text sizes and spacing relative to the logical canvas, and allow the surrounding application to determine the available display width.

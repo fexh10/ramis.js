@@ -1,0 +1,48 @@
+---
+title: Project structure
+description: Organize presentations as reusable React components.
+---
+
+Ramis.js does not require a particular application directory structure. A small presentation can live in one component; larger decks can split slides and shared content into separate modules.
+
+## Suggested layout
+
+```text
+src/
+  App.tsx
+  slides/
+    Welcome.tsx
+    Conclusion.tsx
+  components/
+    SlideHeading.tsx
+```
+
+For example, define reusable content and compose it inside explicit Slide components.
+
+```tsx
+import { Presentation, Slide } from 'ramisjs';
+import 'ramisjs/styles.css';
+
+function WelcomeContent() {
+  return <h1 style={{ fontSize: 96 }}>Welcome</h1>;
+}
+
+export default function App() {
+  return (
+    <Presentation>
+      <Slide id="welcome" title="Welcome">
+        <WelcomeContent />
+      </Slide>
+      <Slide id="conclusion" title="Conclusion">
+        <h2 style={{ fontSize: 72 }}>Thank you!</h2>
+      </Slide>
+    </Presentation>
+  );
+}
+```
+
+## Styling
+
+Import the Ramis.js stylesheet once in your application. Style slide content using ordinary React styles, CSS classes or your application's styling system.
+
+Design content for the presentation's logical canvas rather than the physical size of the embedded preview. See [Core concepts](/docs/core-concepts).

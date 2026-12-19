@@ -1,0 +1,40 @@
+---
+title: Quick start
+description: Create your first interactive presentation.
+---
+
+After [installing Ramis.js](/docs/installation), replace your application's main component with the following example.
+
+```tsx
+import { Presentation, Slide, Fragment } from 'ramisjs';
+import 'ramisjs/styles.css';
+
+export default function App() {
+  return (
+    <Presentation slideNumber="c/t" progress>
+      <Slide title="Welcome">
+        <h1 style={{ fontSize: 96 }}>Hello, Ramis.js!</h1>
+      </Slide>
+      <Slide title="Ideas">
+        <h2 style={{ fontSize: 72 }}>One step at a time</h2>
+        <Fragment><p style={{ fontSize: 48 }}>Compose with React.</p></Fragment>
+        <Fragment><p style={{ fontSize: 48 }}>Present interactively.</p></Fragment>
+      </Slide>
+    </Presentation>
+  );
+}
+```
+
+## Navigate your presentation
+
+Focus the presentation and use the arrow keys or the built-in navigation controls. Forward navigation reveals fragments before advancing to the next slide.
+
+Press F to toggle fullscreen. In fullscreen, N toggles the navigation bar and T toggles the tools bar. Escape exits fullscreen.
+
+## Configure the deck
+
+The default aspect ratio is 16:9. Enable slide numbers with `slideNumber="c/t"` and the progress indicator with `progress`. Slide transitions are disabled by default.
+
+## Next steps
+
+Learn how to organize larger decks in [Project structure](/docs/project-structure).
