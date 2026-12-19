@@ -222,6 +222,93 @@ test('fullscreen changes keep the portal, input and focus intact', async () => {
   }
 })
 
+test.each(['embedded', 'fullscreen'])(
+  'custom controls stay mounted and inert behind an open detail panel in %s mode',
+  async (mode) => {
+    function Controls() {
+      const [count, setCount] = useState(0)
+      return (
+        <div>
+          <InfoTrigger target="a">Open from controls</InfoTrigger>
+          <button onClick={() => setCount(count + 1)}>Count {count}</button>
+        </div>
+      )
+    }
+
+    const { container } = render(
+      <>
+        <Presentation controls={<Controls />}>
+          <Slide title="First">
+            <DetailPanel id="a" title="Architecture">
+              <Next />
+            </DetailPanel>
+          </Slide>
+          <Slide title="Second" />
+        </Presentation>
+        <Presentation controls={<button>Other deck control</button>}>
+          <Slide>Other deck</Slide>
+        </Presentation>
+      </>,
+    )
+    const root = container.firstElementChild as HTMLElement
+    await waitFor(() => expect(root).toHaveAttribute('aria-busy', 'false'))
+    if (mode === 'fullscreen') {
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        value: root,
+      })
+      fireEvent(document, new Event('fullscreenchange'))
+      expect(root).toHaveAttribute('data-fullscreen')
+    }
+
+    const trigger = screen.getByRole('button', { name: 'Open from controls' })
+    const counter = screen.getByRole('button', { name: 'Count 0' })
+    const other = screen.getByRole('button', { name: 'Other deck control' })
+    fireEvent.click(counter)
+    fireEvent.click(trigger)
+    expect(dialog()).toBeInTheDocument()
+    expect(counter.closest('[inert]')).toBeInTheDocument()
+    expect(trigger.closest('[inert]')).toBeInTheDocument()
+    expect(other.closest('[inert]')).toBeNull()
+    counter.focus()
+    expect(close()).toHaveFocus()
+    fireEvent.keyDown(close(), { key: 'Tab' })
+    expect(dialog().contains(document.activeElement)).toBe(true)
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(trigger).toHaveFocus()
+    expect(counter.closest('[inert]')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Count 1' })).toBe(counter)
+    fireEvent.click(counter)
+    expect(counter).toHaveTextContent('Count 2')
+  },
+)
+
+test('custom controls added during an open panel are immediately inert', async () => {
+  function Scene({ showControls }: { showControls: boolean }) {
+    return (
+      <Presentation controls={showControls && <button>Added control</button>}>
+        <Slide>
+          <InfoTrigger target="a">Open details</InfoTrigger>
+          <DetailPanel id="a" title="Architecture">
+            Details
+          </DetailPanel>
+        </Slide>
+      </Presentation>
+    )
+  }
+  const { container, rerender } = render(<Scene showControls={false} />)
+  await waitFor(() =>
+    expect(container.firstElementChild).toHaveAttribute('aria-busy', 'false'),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Open details' }))
+  rerender(<Scene showControls />)
+  const control = screen.getByText('Added control')
+  expect(control.closest('[inert]')).toBeInTheDocument()
+  fireEvent.click(close())
+  expect(control.closest('[inert]')).toBeNull()
+})
+
 test('presentations can open identical ids independently', async () => {
   const { container } = render(
     <>

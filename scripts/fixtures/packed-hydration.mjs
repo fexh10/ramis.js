@@ -156,6 +156,7 @@ if (argv.includes('--server')) {
   )
   const inactiveNext = inactive.querySelector('button[aria-label="Next item"]')
   const navigation = container.querySelector('[data-navigation]')
+  const controls = navigation.parentElement
   const recoverableErrors = []
   let root
   try {
@@ -179,7 +180,8 @@ if (argv.includes('--server')) {
     )
     assert.equal(region.querySelector('[data-counter]'), counter)
     assert.equal(container.querySelector('[data-navigation]'), navigation)
-    assert.equal(navigation.parentElement, viewport.parentElement)
+    assert.equal(navigation.parentElement, controls)
+    assert.equal(controls.previousElementSibling, viewport)
     assert.equal(navigation.textContent, '0')
     assert.equal(inactiveNext.disabled, true)
     assert.equal(counter.textContent, '0')

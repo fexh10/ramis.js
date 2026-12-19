@@ -50,16 +50,20 @@ test('closes a tab-owned expansion when a controlled tab changes and keeps the l
 })
 
 test('moves the same interactive content through expansion, fullscreen and focus restoration', async () => {
-  const root = await deck(<Example variant="overlay" dots />)
+  const root = await deck(<Example variant="overlay" dots />, {
+    controls: <button>Custom control</button>,
+  })
   const requestFullscreen = vi.fn()
   root.requestFullscreen = requestFullscreen
   const expand = button('Expand carousel')
   const counter = button('Count 0')
+  const custom = within(root).getByRole('button', { name: 'Custom control' })
   fireEvent.click(counter)
   fireEvent.click(button('Pause autoplay'))
   fireEvent.click(expand)
   const dialog = screen.getByRole('dialog', { name: 'Expanded Gallery' })
   expect(dialog.parentElement?.parentElement).toBe(root)
+  expect(custom.closest('[inert]')).toBeInTheDocument()
   expect(requestFullscreen).not.toHaveBeenCalled()
   const slot = root.querySelector('.ramis-carousel-slot')!
   expect(slot.firstElementChild).toHaveAttribute('aria-hidden', 'true')
@@ -77,6 +81,9 @@ test('moves the same interactive content through expansion, fullscreen and focus
   })
   fireEvent(document, new Event('fullscreenchange'))
   expect(root).toHaveAttribute('data-fullscreen')
+  expect(custom.closest('[inert]')).toBeInTheDocument()
+  custom.focus()
+  expect(screen.getByLabelText('Close expanded carousel')).toHaveFocus()
   fireEvent.click(button('Next item'))
   expect(within(dialog).getByText('2 / 3')).toBeInTheDocument()
   expect(within(dialog).getByText('Execution')).toBeInTheDocument()
@@ -85,6 +92,10 @@ test('moves the same interactive content through expansion, fullscreen and focus
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(slot.querySelector('div[style*="visibility: hidden"]')).toBeNull()
   expect(expand).toHaveFocus()
+  expect(within(root).getByRole('button', { name: 'Custom control' })).toBe(
+    custom,
+  )
+  expect(custom.closest('[inert]')).toBeNull()
   expect(active(2)).toBeInTheDocument()
   expect(screen.getByLabelText('First')).toHaveClass('present')
   fireEvent.click(button('Previous item'))
@@ -108,12 +119,15 @@ test('reopens the parent panel with its carousel selection and expandable trigge
         />
       </DetailPanel>
     </>,
+    { controls: <button>Custom control</button> },
   )
   const trigger = screen.getByRole('button', { name: 'Details' })
+  const custom = within(root).getByRole('button', { name: 'Custom control' })
   fireEvent.click(trigger)
   const detail = screen.getByRole('dialog', { name: 'Detail' })
   const closeDetail = within(detail).getByLabelText('Close details')
   expect(detail).not.toHaveClass('ramis-carousel-expanded')
+  expect(custom.closest('[inert]')).toBeInTheDocument()
   const expand = button('Expand carousel')
   fireEvent.click(expand)
   const lightbox = screen.getByRole('dialog', { name: 'Expanded Gallery' })
@@ -122,6 +136,7 @@ test('reopens the parent panel with its carousel selection and expandable trigge
   )
   closeDetail.focus()
   expect(closeLightbox).toHaveFocus()
+  expect(custom.closest('[inert]')).toBeInTheDocument()
   expect(lightbox).toHaveClass('ramis-carousel-expanded')
   expect(
     lightbox.style.getPropertyValue('--ramis-carousel-expanded-max-width'),
@@ -133,6 +148,7 @@ test('reopens the parent panel with its carousel selection and expandable trigge
   fireEvent.click(closeLightbox)
   expect(screen.getByRole('dialog', { name: 'Detail' })).toBe(detail)
   expect(expand).toHaveFocus()
+  expect(custom.closest('[inert]')).toBeInTheDocument()
   expect(active(2)).toBeInTheDocument()
 
   const slot = expand.closest<HTMLElement>('.ramis-carousel-slot')!
@@ -151,4 +167,8 @@ test('reopens the parent panel with its carousel selection and expandable trigge
   trigger.hidden = true
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(root).toHaveFocus()
+  expect(within(root).getByRole('button', { name: 'Custom control' })).toBe(
+    custom,
+  )
+  expect(custom.closest('[inert]')).toBeNull()
 })

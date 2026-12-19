@@ -158,11 +158,13 @@ export function Presentation({
 
   const toolState = usePresentationTools(slideCanvas, tools)
   const toolsAvailable = toolState.enabled && state.isReady && !!activeSlide
+  const hasCustomControls = controls != null && typeof controls !== 'boolean'
   const overlay = useOverlayState(
     root,
     activeElement,
     toolState.enabled && toolState.activeTool === 'laser',
     state.fragmentRevision,
+    hasCustomControls,
   )
   const blockBackgroundInteraction =
     !!overlay.active ||
@@ -364,7 +366,9 @@ export function Presentation({
                   />
                 )}
             </div>
-            {controls}
+            {hasCustomControls && (
+              <div data-ramis-custom-controls="">{controls}</div>
+            )}
             {showToolbar && (!isFullscreen || !overlay.active) && (
               <Toolbar
                 key={isFullscreen ? 'fullscreen' : 'embedded'}

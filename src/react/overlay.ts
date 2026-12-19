@@ -35,12 +35,13 @@ export function useOverlayState(
   slide: HTMLElement | undefined,
   laserActive: boolean,
   fragmentRevision = 0,
+  hasCustomControls = false,
 ) {
   const registry = useRef(new Map<string, Set<symbol>>())
   const [active, setActive] = useState<ActivePanel | null>(null)
   const [panelTool, setPanelTool] = useState<'pointer' | 'laser'>('pointer')
   const previous = useRef<ActivePanel | null>(null)
-  const inertViewport = useRef<Element | null>(null)
+  const inertBackground = useRef<ReadonlySet<Element> | null>(null)
   const actions = useMemo(
     () => ({
       register(id: string, token: symbol) {
@@ -75,15 +76,21 @@ export function useOverlayState(
   const blocked = !!active
   useIsomorphicLayoutEffect(() => {
     if (!blocked) return
-    const viewport = root.current?.querySelector(':scope > .ramis-viewport')
-    if (!viewport || viewport.hasAttribute('inert')) return
-    inertViewport.current = viewport
-    viewport.setAttribute('inert', '')
-    return () => {
-      inertViewport.current = null
-      viewport.removeAttribute('inert')
+    const background = root.current?.querySelectorAll(
+      ':scope > .ramis-viewport, :scope > [data-ramis-custom-controls]',
+    )
+    const isolated = new Set<Element>()
+    for (const element of background ?? []) {
+      if (element.hasAttribute('inert')) continue
+      isolated.add(element)
+      element.setAttribute('inert', '')
     }
-  }, [blocked, root])
+    inertBackground.current = isolated
+    return () => {
+      inertBackground.current = null
+      for (const element of isolated) element.removeAttribute('inert')
+    }
+  }, [blocked, hasCustomControls, root])
 
   useIsomorphicLayoutEffect(() => {
     if (!active) return
@@ -92,14 +99,14 @@ export function useOverlayState(
       let remaining = active
       for (let panel = active; panel; panel = panel.parent ?? null) {
         // Expanded controls move into the dialog. Check their original slot,
-        // allowing only the viewport and parent surface blocked by this stack.
+        // allowing only the background and parent surface blocked by this stack.
         const origin = panel.origin ?? panel.trigger
         if (
           panel.slide !== slide ||
           !canUseTrigger(panel) ||
           !root.contains(origin) ||
           (panel.parentSurface && !panel.parentSurface.contains(origin)) ||
-          !isAvailable(origin, panel.parentSurface, inertViewport.current)
+          !isAvailable(origin, panel.parentSurface, inertBackground.current)
         )
           remaining = panel.parent ?? null
       }

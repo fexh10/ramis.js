@@ -8,7 +8,7 @@ export const hiddenFragment = [
 export function isAvailable(
   element: Element,
   concealedParent?: HTMLElement,
-  inertViewport?: Element | null,
+  inertBackground?: ReadonlySet<Element> | null,
 ) {
   if (!element.isConnected || element.matches(':disabled,input[type="hidden"]'))
     return false
@@ -17,7 +17,7 @@ export function isAvailable(
     if (node === concealedParent) continue
     if (
       node.matches('[hidden],[aria-hidden="true"]') ||
-      (node !== inertViewport && node.hasAttribute('inert')) ||
+      (node.hasAttribute('inert') && !inertBackground?.has(node)) ||
       (slide?.contains(node) && node.matches(hiddenFragment))
     )
       return false

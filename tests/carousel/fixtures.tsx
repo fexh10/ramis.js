@@ -36,11 +36,11 @@ export function Example(props: CarouselProps) {
 
 export async function deck(
   children: ReactNode,
-  options: { another?: boolean } = {},
+  options: { another?: boolean; controls?: ReactNode } = {},
 ) {
   const view = render(
     <StrictMode>
-      <Presentation>
+      <Presentation controls={options.controls}>
         <Slide title="First">{children}</Slide>
         <Slide title="Second">
           {options.another && <Example aria-label="Other gallery" />}
