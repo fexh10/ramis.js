@@ -293,7 +293,14 @@ test('leaves arrow keys to the presentation even while carousel buttons and dots
 test('each annotation tool suspends playback, blocks play and drag, and preserves selection and preference', async () => {
   const root = await deck(<Example />)
   const carouselRegion = screen.getByRole('region', { name: 'Gallery' })
+
+  await waitFor(() => {
+    expect(button('Next item')).toBeEnabled()
+    playing(true)
+  })
+
   fireEvent.click(button('Next item'))
+  expect(active(2)).toBeInTheDocument()
   const viewport = carouselRegion.querySelector('.ramis-carousel-viewport')!
   for (const key of ['l', 'p', 'h', 'e']) {
     playing(true)
@@ -332,11 +339,21 @@ test('keeps independent selection and playback for carousels on the same slide',
     </>,
   )
   const other = gallery('Another gallery')
+
+  await waitFor(() => {
+    playing(true)
+  })
+
   fireEvent.click(button('Go to item 2 of 3', other))
-  expect(active(1)).toBeInTheDocument()
-  expect(active(2, other)).toBeInTheDocument()
+
+  await waitFor(() => {
+    expect(active(1)).toBeInTheDocument()
+    expect(active(2, other)).toBeInTheDocument()
+  })
+
   expect(
     other.queryByRole('button', { name: /autoplay|^(Previous|Next) item$/ }),
   ).toBeNull()
+
   playing(true)
 })

@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react'
+import { render, within, waitFor } from '@testing-library/react'
 import { StrictMode, useState } from 'react'
 import type { ReactNode } from 'react'
 import { expect } from 'vitest'
@@ -49,6 +49,31 @@ export async function deck(
     </StrictMode>,
   )
   const root = view.container.firstElementChild as HTMLElement
-  await waitFor(() => expect(root).toHaveAttribute('aria-busy', 'false'))
+  await waitFor(() => {
+    expect(root).toHaveAttribute('aria-busy', 'false')
+
+    const carousels = within(root).queryAllByRole('region', {
+      name: /gallery/i,
+    })
+
+    for (const carousel of carousels) {
+      if (
+        carousel.closest(
+          '.fragment:not(.visible), section:not(.present), [hidden], [inert]',
+        )
+      ) {
+        continue
+      }
+
+      const next = within(carousel).queryByRole('button', {
+        name: 'Next item',
+      })
+
+      if (next) {
+        expect(next).toBeEnabled()
+      }
+    }
+  })
+
   return root
 }
