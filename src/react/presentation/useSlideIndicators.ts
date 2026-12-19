@@ -54,6 +54,7 @@ export function useSlideIndicators({
       applied.length = 0
       indicator?.style.removeProperty('--ramis-active-slide-accent')
       indicator?.style.removeProperty('--ramis-active-slide-progress-color')
+      indicator?.removeAttribute('data-ramis-slide-progress-color')
     }
     const apply = () => {
       clear()
@@ -70,17 +71,32 @@ export function useSlideIndicators({
         '--ramis-active-slide-accent',
         resolved.getPropertyValue('--ramis-accent-color'),
       )
-      indicator?.style.setProperty(
-        '--ramis-active-slide-progress-color',
-        resolved.getPropertyValue('--ramis-progress-color'),
-      )
+      const progressColor = resolved.getPropertyValue('--ramis-progress-color')
+      if (
+        indicator &&
+        progressColor !== inherited.getPropertyValue('--ramis-progress-color')
+      ) {
+        indicator.style.setProperty(
+          '--ramis-active-slide-progress-color',
+          progressColor,
+        )
+        indicator.setAttribute('data-ramis-slide-progress-color', '')
+      }
     }
     apply()
     const observer = new MutationObserver(apply)
-    observer.observe(content, {
-      attributes: true,
-      attributeFilter: ['class', 'style'],
-    })
+    // Ancestor selectors can affect the active slide. Skip our own viewport style writes.
+    for (
+      let source: Element | null = content;
+      source;
+      source = source.parentElement
+    ) {
+      observer.observe(source, {
+        attributes: true,
+        attributeFilter: source === element ? ['class'] : ['class', 'style'],
+      })
+      if (source === element.parentElement) break
+    }
     return () => {
       observer.disconnect()
       clear()

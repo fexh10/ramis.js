@@ -70,13 +70,29 @@ export const deck = (
   <Presentation aspectRatio="16:9" presentationTheme={theme} tools={tools}>
     <Slide id="demo" title="Demo">
       <SlideControls />
-      <Tabs defaultValue="images">
-        <TabsList aria-label="Media">
-          <TabsTrigger value="images">Images</TabsTrigger>
+      <Tabs defaultValue="images" style={{ margin: 4, '--panel-gap': 8 }}>
+        <TabsList
+          aria-label="Media"
+          style={{ display: 'flex', '--list-gap': '1rem' }}
+        >
+          <TabsTrigger
+            value="images"
+            style={{ fontWeight: 600, '--trigger-tone': 'navy' }}
+          >
+            Images
+          </TabsTrigger>
         </TabsList>
-        <TabsContent value="images">
+        <TabsContent
+          value="images"
+          style={{ padding: 8, '--content-size': '2rem' }}
+        >
           <Carousel variant="classic" autoplay={false}>
-            <CarouselItem caption="Example">Image</CarouselItem>
+            <CarouselItem
+              caption="Example"
+              style={{ width: '100%', '--item-scale': 1 }}
+            >
+              Image
+            </CarouselItem>
           </Carousel>
         </TabsContent>
       </Tabs>
@@ -90,6 +106,14 @@ export const invalidDeck = (
 )
 // @ts-expect-error Carousel intervals are numbers.
 export const invalidCarousel = <Carousel interval="fast" />
+export const invalidItemStyle = (
+  // @ts-expect-error CSS custom property values must be strings or numbers.
+  <CarouselItem style={{ '--item-scale': true }} />
+)
+export const invalidTabStyle = (
+  // @ts-expect-error Standard CSS properties keep their value types.
+  <TabsTrigger value="images" style={{ opacity: false }} />
+)
 // @ts-expect-error A background can specify only one source.
 export const invalidBackground: SlideBackground = {
   color: 'red',

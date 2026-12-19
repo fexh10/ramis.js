@@ -1,10 +1,11 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import type { PresentationStyle } from '../appearance.js'
 
 export interface CarouselItemProps {
   children?: ReactNode
   caption?: ReactNode
   className?: string
-  style?: CSSProperties
+  style?: PresentationStyle
 }
 
 export function CarouselItem({

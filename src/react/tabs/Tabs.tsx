@@ -6,20 +6,15 @@ import {
   useRef,
   useState,
 } from 'react'
-import type {
-  CSSProperties,
-  Dispatch,
-  KeyboardEvent,
-  ReactNode,
-  SetStateAction,
-} from 'react'
+import type { Dispatch, KeyboardEvent, ReactNode, SetStateAction } from 'react'
+import type { PresentationStyle } from '../appearance.js'
 import { PresentationContext } from '../context'
 import { TabsVisibilityContext } from './visibility'
 
 interface PartProps {
   children?: ReactNode
   className?: string
-  style?: CSSProperties
+  style?: PresentationStyle
 }
 
 export interface TabsProps extends PartProps {
@@ -27,9 +22,6 @@ export interface TabsProps extends PartProps {
   value?: string
   onValueChange?: (value: string) => void
   variant?: 'underline' | 'pills' | 'bordered'
-  style?: CSSProperties & {
-    [property: `--ramis-tabs-${string}`]: string | number | undefined
-  }
 }
 
 export interface TabsListProps extends PartProps {

@@ -106,6 +106,7 @@ export function CarouselView({
       tabIndex={multiple ? -1 : undefined}
       className={['ramis-carousel', className].filter(Boolean).join(' ')}
       data-variant={variant}
+      data-expanded={expanded || undefined}
       style={style}
       onClick={expanded ? (event) => event.stopPropagation() : undefined}
       onPointerOver={(event) => {

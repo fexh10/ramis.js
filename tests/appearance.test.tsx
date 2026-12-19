@@ -27,7 +27,7 @@ import {
   presentationThemes,
   usePresentation,
 } from '../src'
-import type { PresentationTheme } from '../src'
+import type { CarouselProps, PresentationTheme } from '../src'
 import { Counter } from './carousel/fixtures'
 import { setupCarousel } from './carousel/setup'
 
@@ -58,6 +58,7 @@ beforeAll(() => {
     '.slide-css { --ramis-carousel-control-size: 64px; --slide-scale: 0.5; }',
     '.carousel-css { --ramis-tabs-indicator-color: seagreen; }',
     '.explicit-progress .progress { --ramis-progress-color: purple; }',
+    '.slide-progress { --ramis-progress-color: orange; }',
     '.explicit-number .slide-number { --ramis-slide-number-font-size: 24px; }',
   ].join('\n')
   document.head.append(sheet)
@@ -73,6 +74,163 @@ async function ready(container: HTMLElement) {
 
 const css = (element: Element, property: string) =>
   getComputedStyle(element).getPropertyValue(property)
+
+test.each(['classic', 'minimal'] satisfies CarouselProps['variant'][])(
+  'keeps overlay positioning out of a nested %s Carousel',
+  (variant) => {
+    render(
+      <Carousel
+        variant="overlay"
+        aria-label="Outer"
+        autoplay={false}
+        style={{ '--ramis-carousel-control-size': '48px' }}
+      >
+        <CarouselItem>
+          <Carousel
+            variant={variant}
+            aria-label="Inner"
+            arrows
+            expandable
+            autoplay={false}
+          >
+            <CarouselItem>Inner first</CarouselItem>
+            <CarouselItem>Inner second</CarouselItem>
+          </Carousel>
+        </CarouselItem>
+        <CarouselItem>Outer second</CarouselItem>
+      </Carousel>,
+    )
+    const outer = screen.getByRole('region', { name: 'Outer' })
+    const inner = within(screen.getByRole('region', { name: 'Inner' }))
+    const outerNext = outer.querySelector(
+      ':scope > .ramis-carousel-frame > .ramis-carousel-next',
+    )!
+    const innerNext = inner.getByRole('button', { name: 'Next item' })
+    expect(outerNext).toHaveStyle({ position: 'absolute', top: '50%' })
+    expect(innerNext).not.toHaveStyle({ position: 'absolute' })
+    expect(innerNext).not.toHaveStyle({ top: '50%' })
+    expect(innerNext).toHaveStyle({ inlineSize: '48px' })
+    expect(
+      inner.getByRole('button', { name: 'Expand carousel' }).parentElement,
+    ).not.toHaveStyle({ position: 'absolute' })
+  },
+)
+
+test('applies expanded layout only to the Carousel moved into the lightbox', () => {
+  render(
+    <Carousel variant="overlay" aria-label="Outer" autoplay={false}>
+      <CarouselItem>
+        <Carousel aria-label="Inner" autoplay={false}>
+          <CarouselItem>
+            <img src="/example.png" alt="Inner image" />
+          </CarouselItem>
+          <CarouselItem>Inner second</CarouselItem>
+        </Carousel>
+      </CarouselItem>
+      <CarouselItem>Outer second</CarouselItem>
+    </Carousel>,
+  )
+  const outer = screen.getByRole('region', { name: 'Outer' })
+  const inner = screen.getByRole('region', { name: 'Inner' })
+  const outerViewport = outer.querySelector(
+    ':scope > .ramis-carousel-frame > .ramis-carousel-viewport',
+  )
+  const innerViewport = inner.querySelector('.ramis-carousel-viewport')
+  const innerTrack = inner.querySelector('.ramis-carousel-track')
+  const innerItem = within(inner).getByAltText('Inner image').parentElement
+
+  fireEvent.click(
+    within(outer).getByRole('button', { name: 'Expand carousel' }),
+  )
+  const dialog = screen.getByRole('dialog', { name: 'Expanded Outer' })
+  expect(dialog).toContainElement(outer)
+  expect(outer).toContainElement(inner)
+  expect(outerViewport).toHaveStyle({ display: 'grid' })
+  expect(innerViewport).not.toHaveStyle({ display: 'grid' })
+  expect(innerTrack).toHaveStyle({ height: '100%' })
+  expect(innerItem).not.toHaveStyle({ display: 'grid' })
+  expect(innerItem).not.toHaveStyle({ overflow: 'auto' })
+
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Close expanded carousel' }),
+  )
+  expect(outerViewport).not.toHaveStyle({ display: 'grid' })
+})
+
+test('resolves progress color through the active slide, nested groups and Presentation', async () => {
+  function Deck({
+    global = 'navy',
+    slide = 'crimson',
+  }: {
+    global?: string
+    slide?: string
+  }) {
+    return (
+      <Presentation
+        progress
+        style={{ '--ramis-progress-color': global || undefined }}
+        presentationTheme={presentationThemes.academic}
+      >
+        <Slide id="global" />
+        <SlideGroup style={{ '--ramis-progress-color': 'teal' }}>
+          <Slide id="outer" />
+          <SlideGroup style={{ '--ramis-progress-color': 'green' }}>
+            <Slide id="inner" />
+            <Slide
+              id="local"
+              style={{ '--ramis-progress-color': slide || undefined }}
+            />
+          </SlideGroup>
+        </SlideGroup>
+        <Slide id="accent" accentColor="purple" />
+      </Presentation>
+    )
+  }
+  const { container, rerender } = render(<Deck />)
+  const root = await ready(container)
+  const progress = root.querySelector('.progress')!
+  const viewport = progress.parentElement!
+  expect(progress).toHaveStyle({ color: 'rgb(0, 0, 128)' })
+  fireEvent.keyDown(root, { key: 'ArrowRight' })
+  expect(progress).toHaveStyle({ color: 'rgb(0, 128, 128)' })
+  fireEvent.keyDown(root, { key: 'ArrowRight' })
+  expect(progress).toHaveStyle({ color: 'rgb(0, 128, 0)' })
+  fireEvent.keyDown(root, { key: 'ArrowRight' })
+  expect(progress).toHaveStyle({ color: 'rgb(220, 20, 60)' })
+  expect(
+    css(root.querySelector('#global > div')!, '--ramis-progress-color'),
+  ).toBe('navy')
+
+  rerender(<Deck slide="blue" />)
+  expect(progress).toHaveStyle({ color: 'rgb(0, 0, 255)' })
+  rerender(<Deck slide="" />)
+  expect(progress).toHaveStyle({ color: 'rgb(0, 128, 0)' })
+  const content = root.querySelector('#local > div')!
+  // The merged group value is inline. Use the ungrouped slide for a class update.
+  fireEvent.keyDown(root, { key: 'End' })
+  expect(progress).toHaveStyle({ color: 'rgb(0, 0, 128)' })
+  expect(css(content, '--ramis-progress-color')).toBe('green')
+  rerender(<Deck global="" slide="" />)
+  expect(progress).toHaveStyle({ color: 'rgb(128, 0, 128)' })
+  const accent = root.querySelector('#accent > div')!
+  accent.classList.add('slide-progress')
+  await waitFor(() =>
+    expect(progress).toHaveStyle({ color: 'rgb(255, 165, 0)' }),
+  )
+  accent.classList.remove('slide-progress')
+  await waitFor(() =>
+    expect(progress).toHaveStyle({ color: 'rgb(128, 0, 128)' }),
+  )
+
+  // Reveal derives the destination from the click coordinate and viewport width.
+  Object.defineProperty(viewport, 'offsetWidth', {
+    configurable: true,
+    value: 500,
+  })
+  fireEvent.click(progress, { clientX: 150 })
+  expect(progress).toHaveStyle({ color: 'rgb(0, 128, 128)' })
+  expect(root.querySelector('.progress')).toBe(progress)
+})
 
 test('merges appearance per property, with explicit CSS winning within each scope', async () => {
   const { container } = render(

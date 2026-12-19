@@ -142,7 +142,7 @@
 }
 
 .ramis-carousel[data-variant='overlay']
-  .ramis-carousel-frame
+  > .ramis-carousel-frame
   > :is(
     .ramis-carousel-previous,
     .ramis-carousel-next,
@@ -153,28 +153,34 @@
 }
 
 .ramis-carousel[data-variant='overlay']
-  .ramis-carousel-frame
-  .ramis-carousel-control {
+  > .ramis-carousel-frame
+  > .ramis-carousel-control {
   color: var(--ramis-carousel-control-foreground, #fff);
   background: var(--ramis-carousel-control-background, rgb(17 27 43 / 88%));
 }
 
 .ramis-carousel[data-variant='overlay']
-  :is(.ramis-carousel-previous, .ramis-carousel-next) {
+  > .ramis-carousel-frame
+  > :is(.ramis-carousel-previous, .ramis-carousel-next) {
   top: 50%;
   translate: 0 -50%;
 }
 
-.ramis-carousel[data-variant='overlay'] .ramis-carousel-previous {
+.ramis-carousel[data-variant='overlay']
+  > .ramis-carousel-frame
+  > .ramis-carousel-previous {
   inset-inline-start: var(--ramis-carousel-control-gap, 8px);
 }
 
 .ramis-carousel[data-variant='overlay']
-  :is(.ramis-carousel-next, .ramis-carousel-actions) {
+  > .ramis-carousel-frame
+  > :is(.ramis-carousel-next, .ramis-carousel-actions) {
   inset-inline-end: var(--ramis-carousel-control-gap, 8px);
 }
 
-.ramis-carousel[data-variant='overlay'] .ramis-carousel-actions {
+.ramis-carousel[data-variant='overlay']
+  > .ramis-carousel-frame
+  > .ramis-carousel-actions {
   inset-block-start: var(--ramis-carousel-control-gap, 8px);
 }
 
@@ -214,7 +220,10 @@
 }
 
 .ramis-carousel-expanded > .ramis-panel-body > .ramis-panel-content,
-.ramis-carousel-expanded [data-ramis-carousel-expanded] {
+.ramis-carousel-expanded
+  > .ramis-panel-body
+  > .ramis-panel-content
+  > [data-ramis-carousel-expanded] {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -224,45 +233,66 @@
   padding: 0 6px 6px;
 }
 
-.ramis-carousel-expanded
-  [data-ramis-carousel-expanded]
-  > .ramis-carousel-host
-  > .ramis-carousel {
+.ramis-carousel[data-expanded] {
   min-width: 100%;
 }
 
-.ramis-carousel-expanded :is(.ramis-carousel-frame, .ramis-carousel-viewport) {
+.ramis-carousel[data-expanded] > .ramis-carousel-frame,
+.ramis-carousel[data-expanded]
+  > .ramis-carousel-frame
+  > .ramis-carousel-viewport {
   flex: 0 1 auto;
 }
 
-.ramis-carousel-expanded .ramis-carousel-viewport {
+.ramis-carousel[data-expanded]
+  > .ramis-carousel-frame
+  > .ramis-carousel-viewport {
   /* Let the track shrink with the viewport when the lightbox hits its height limit. */
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
-.ramis-carousel-expanded .ramis-carousel-track {
+.ramis-carousel[data-expanded]
+  > .ramis-carousel-frame
+  > .ramis-carousel-viewport
+  > .ramis-carousel-track {
   height: auto;
   min-height: 0;
 }
 
-.ramis-carousel-expanded :is(.ramis-carousel-controls, .ramis-carousel-footer) {
+.ramis-carousel[data-expanded]
+  > :is(.ramis-carousel-controls, .ramis-carousel-footer) {
   flex: none;
 }
 
-.ramis-carousel-expanded .ramis-carousel-item {
+.ramis-carousel[data-expanded]
+  > .ramis-carousel-frame
+  > .ramis-carousel-viewport
+  > .ramis-carousel-track
+  > .ramis-carousel-slide
+  > .ramis-carousel-item {
   min-height: 0;
   overflow: auto;
 }
 
-.ramis-carousel-expanded
-  .ramis-carousel-item:has(> :is(img, video):only-child) {
+.ramis-carousel[data-expanded]
+  > .ramis-carousel-frame
+  > .ramis-carousel-viewport
+  > .ramis-carousel-track
+  > .ramis-carousel-slide
+  > .ramis-carousel-item:has(> :is(img, video):only-child) {
   display: grid;
   place-items: center;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
-.ramis-carousel-expanded .ramis-carousel-item > :is(img, video):only-child {
+.ramis-carousel[data-expanded]
+  > .ramis-carousel-frame
+  > .ramis-carousel-viewport
+  > .ramis-carousel-track
+  > .ramis-carousel-slide
+  > .ramis-carousel-item
+  > :is(img, video):only-child {
   width: 100%;
   height: auto;
   max-height: 100%;

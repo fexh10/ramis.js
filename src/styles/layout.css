@@ -72,12 +72,15 @@
   background: var(--ramis-progress-track-color, rgb(128 128 128 / 35%));
   color: var(
     --ramis-progress-color,
-    var(
-      --ramis-active-slide-progress-color,
-      var(--ramis-active-slide-accent, var(--ramis-accent-color, #7898ce))
-    )
+    var(--ramis-active-slide-accent, var(--ramis-accent-color, #7898ce))
   );
   cursor: pointer;
+}
+/* Bridge the slide's color locally so rules on the native indicator can still override it. */
+@layer ramis-indicators {
+  :where(.ramis-viewport > .progress[data-ramis-slide-progress-color]) {
+    --ramis-progress-color: var(--ramis-active-slide-progress-color);
+  }
 }
 .ramis-root[data-ramis-empty]
   > .ramis-viewport
