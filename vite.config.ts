@@ -40,14 +40,14 @@ export default defineConfig({
     },
   },
   test: {
-  coverage: { include: ['src/**/*.{ts,tsx}'] },
-  onUnhandledError(error) {
-    if (
-      error.message === 'e.cancelAnimationFrame is not a function' &&
-      error.stack?.includes('reveal.js/dist/reveal.mjs')
-    ) {
-      return false
-    }
+    coverage: { include: ['src/**/*.{ts,tsx}'] },
+    onUnhandledError(error) {
+      if (
+        error.message === 'e.cancelAnimationFrame is not a function' &&
+        error.stack?.includes('reveal.js/dist/reveal.mjs')
+      ) {
+        return false
+      }
+    },
   },
-},
 })
