@@ -1,0 +1,75 @@
+---
+title: Components
+description: Public React component reference.
+---
+
+Import all components from ramisjs and load ramisjs/styles.css once.
+
+## Presentation
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| children | ReactNode (required) | — |
+| controls | ReactNode | — |
+| aspectRatio | AspectRatio | 16:9 |
+| initialSlide | number | 0 |
+| transition | Transition | none |
+| transitionSpeed | TransitionSpeed | default |
+| backgroundTransition | Transition | — |
+| parallaxBackground | ParallaxBackground | — |
+| preloadIframes | boolean | — |
+| showToolbar | boolean | true |
+| slideNumber | SlideNumber | false |
+| progress | boolean | false |
+| tools | PresentationToolsOptions | — |
+| keyboardShortcuts | PresentationKeyboardShortcuts or false | — |
+| className | string | — |
+| style | PresentationStyle | — |
+| presentationTheme | PresentationTheme | — |
+
+See [Presentation](/docs/presentation) and [Presenter tools](/docs/presenter-tools).
+
+## Slide
+
+SlideProps extends SlideMetadata and PresentationTheme.
+
+| Prop | Type |
+| --- | --- |
+| children | ReactNode |
+| id, title, className | string |
+| autoAnimate, autoAnimateRestart | boolean |
+| autoAnimateDuration | number |
+| autoAnimateEasing, autoAnimateId | string |
+| transition, backgroundTransition | Transition |
+| transitionSpeed | TransitionSpeed |
+| accentColor, highlightColor, color | CSS color |
+| fontFamily | CSS font family |
+| style | PresentationStyle |
+| background | SlideBackground or null |
+
+SlideGroupProps accepts children and all PresentationTheme properties.
+
+## Fragment
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| children | ReactNode | — |
+| effect | FragmentEffect | — |
+| index | number | — |
+| as | HTML element name | div |
+| className | string | — |
+| style | PresentationStyle | — |
+
+## Interactive components
+
+The following guides contain the complete component-specific prop tables.
+
+| Export | Props reference |
+| --- | --- |
+| Carousel, CarouselItem | [Carousel](/docs/carousel) |
+| Tabs, TabsList, TabsTrigger, TabsContent | [Tabs](/docs/tabs) |
+| InfoTrigger | [InfoTrigger](/docs/info-trigger) |
+| DetailPanel | [DetailPanel](/docs/detail-panel) |
+| Highlight | [Highlight](/docs/highlight) |
+
+See [Types](/docs/api-types) for the public TypeScript exports.

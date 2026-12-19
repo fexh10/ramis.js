@@ -1,0 +1,52 @@
+---
+title: Hooks
+description: Reference for usePresentation and its public state.
+---
+
+## usePresentation
+
+```tsx
+import { usePresentation } from 'ramisjs';
+
+function Status() {
+  const { currentIndex, totalSlides, isReady } = usePresentation();
+  return <span>{isReady ? currentIndex + 1 : 0} / {totalSlides}</span>;
+}
+```
+
+The hook returns PresentationState and must be called within a descendant of Presentation. It throws outside that context.
+
+## State
+
+| Field | Type | Description |
+| --- | --- | --- |
+| currentIndex | number | Zero-based slide index |
+| totalSlides | number | Number of slides |
+| isReady | boolean | Engine readiness |
+| slides | readonly SlideMetadata[] | Slide metadata |
+| currentSlide | SlideMetadata or undefined | Current slide metadata |
+| canPrevious | boolean | Previous step available |
+| canNext | boolean | Next step available |
+| isFullscreen | boolean | Fullscreen state |
+| fragmentStep | number | Current fragment step |
+| totalFragmentSteps | number | Fragment step count |
+| toolsAvailable | boolean | Tools ready and enabled |
+| activeTool | PresentationTool | Selected tool |
+| canUndo | boolean | Undo available |
+| canRedo | boolean | Redo available |
+| canClear | boolean | Annotations available to clear |
+
+## Actions
+
+| Method | Return type |
+| --- | --- |
+| next() | void |
+| previous() | void |
+| goTo(index: number) | void |
+| toggleFullscreen() | Promise of void |
+| selectTool(tool: PresentationTool) | void |
+| undoAnnotation() | boolean |
+| redoAnnotation() | boolean |
+| clearAnnotations() | boolean |
+
+Navigation traverses fragments as well as slides. Use goTo for direct slide selection. Annotation history actions operate on the active slide. Invoke fullscreen from a user interaction.

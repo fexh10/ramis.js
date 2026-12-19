@@ -29,6 +29,11 @@
     "themes",
     "slide-backgrounds",
     "toolbar",
-    "fullscreen"
+    "fullscreen",
+    "---API reference---",
+    "api-components",
+    "api-hooks",
+    "api-types",
+    "api-css-variables"
   ]
 }

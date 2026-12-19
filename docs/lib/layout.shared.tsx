@@ -4,6 +4,12 @@ import { Brand } from './brand';
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: { title: <Brand /> },
-    githubUrl: 'https://github.com/fexh10/ramis.js',
+    links: [
+      {
+        text: 'GitHub',
+        url: 'https://github.com/fexh10/ramis.js',
+        external: true,
+      },
+    ],
   };
 }

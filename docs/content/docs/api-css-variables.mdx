@@ -1,0 +1,103 @@
+---
+title: CSS variables
+description: Customize presentation appearance and controls with CSS custom properties.
+---
+
+Use PresentationTheme.style for slide appearance and Presentation.style for the outer interface. Component style props can also provide local overrides.
+
+```tsx
+<Presentation
+  style={{ '--ramis-toolbar-radius': '12px' }}
+  presentationTheme={{
+    style: {
+      '--ramis-slide-number-font-size': '20px',
+      '--ramis-progress-height': '6px',
+    },
+  }}
+>
+  <Slide>Custom appearance</Slide>
+</Presentation>
+```
+
+## Slide appearance
+
+| Variable | Purpose |
+| --- | --- |
+| --ramis-accent-color | Accent |
+| --ramis-highlight-color | Highlight foreground |
+| --ramis-highlight-background | Highlight background |
+| --ramis-slide-number-color | Number color |
+| --ramis-slide-number-font-family | Number font |
+| --ramis-slide-number-font-size | Number size |
+| --ramis-slide-number-font-weight | Number weight |
+| --ramis-slide-number-offset | Number offset |
+| --ramis-slide-number-offset-x | Horizontal offset |
+| --ramis-slide-number-offset-y | Vertical offset |
+| --ramis-progress-height | Progress height |
+| --ramis-progress-color | Progress fill |
+| --ramis-progress-track-color | Progress track |
+
+## Interface
+
+| Variable | Purpose |
+| --- | --- |
+| --ramis-shell-background | Outer background |
+| --ramis-toolbar-background | Toolbar background |
+| --ramis-toolbar-border | Toolbar border |
+| --ramis-toolbar-foreground | Toolbar foreground |
+| --ramis-toolbar-muted | Muted foreground |
+| --ramis-toolbar-hover | Hover background |
+| --ramis-toolbar-active | Active background |
+| --ramis-toolbar-focus | Focus color |
+| --ramis-toolbar-disabled | Disabled foreground |
+| --ramis-toolbar-radius | Corner radius |
+| --ramis-toolbar-height | Toolbar height |
+| --ramis-toolbar-gap | Control spacing |
+| --ramis-tools-height | Tools panel height |
+
+## Carousel
+
+| Variable | Purpose |
+| --- | --- |
+| --ramis-carousel-control-gap | Control spacing |
+| --ramis-carousel-control-size | Control size |
+| --ramis-carousel-control-foreground | Control foreground |
+| --ramis-carousel-control-background | Control background |
+| --ramis-carousel-dot-size | Dot size |
+| --ramis-carousel-dot-inactive | Inactive dot |
+| --ramis-carousel-dot-active | Active dot |
+| --ramis-carousel-caption-color | Caption |
+| --ramis-carousel-counter-color | Counter |
+| --ramis-carousel-expanded-max-width | Expanded width limit |
+| --ramis-carousel-expanded-max-height | Expanded height limit |
+
+## Tabs
+
+| Variable | Purpose |
+| --- | --- |
+| --ramis-tabs-gap | Tab spacing |
+| --ramis-tabs-background | Background |
+| --ramis-tabs-trigger-padding | Trigger padding |
+| --ramis-tabs-font-size | Font size |
+| --ramis-tabs-font-weight | Font weight |
+| --ramis-tabs-active-color | Active foreground |
+| --ramis-tabs-inactive-color | Inactive foreground |
+| --ramis-tabs-hover-color | Hover foreground |
+| --ramis-tabs-indicator-color | Indicator color |
+| --ramis-tabs-indicator-height | Indicator height |
+| --ramis-tabs-border-color | Border |
+| --ramis-tabs-active-background | Active background |
+
+## Overlays and triggers
+
+| Variable | Purpose |
+| --- | --- |
+| --ramis-overlay-backdrop | Dialog backdrop |
+| --ramis-panel-background | Panel background |
+| --ramis-panel-foreground | Panel foreground |
+| --ramis-panel-border | Panel border |
+| --ramis-panel-radius | Panel radius |
+| --ramis-info-trigger-background | Trigger background |
+| --ramis-info-trigger-border-color | Trigger border |
+
+These are customization variables identified in the current stylesheet. Internal layout and animation state variables are intentionally omitted. Defaults can depend on the selected theme.

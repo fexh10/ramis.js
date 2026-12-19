@@ -1,0 +1,62 @@
+---
+title: Types
+description: Public TypeScript exports and configuration types.
+---
+
+All types below are exported from ramisjs.
+
+## Component props
+
+| Type | Reference |
+| --- | --- |
+| PresentationProps | [Presentation](/docs/api-components) |
+| SlideProps, SlideGroupProps | [Slides](/docs/api-components) |
+| FragmentProps | [Fragment](/docs/api-components) |
+| CarouselProps, CarouselItemProps | [Carousel](/docs/carousel) |
+| TabsProps, TabsListProps, TabsTriggerProps, TabsContentProps | [Tabs](/docs/tabs) |
+| InfoTriggerProps | [InfoTrigger](/docs/info-trigger) |
+| DetailPanelProps | [DetailPanel](/docs/detail-panel) |
+| HighlightProps | [Highlight](/docs/highlight) |
+
+## Core types
+
+```ts
+type AspectRatio = '16:9' | '4:3' | '16:10' | '21:9' | '1:1' | '9:16';
+type Transition = 'none' | 'fade' | 'slide' | 'convex' | 'concave' | 'zoom';
+type TransitionSpeed = 'default' | 'fast' | 'slow';
+type SlideNumber = boolean | 'c' | 'c/t' | 'h.v' | 'h/v';
+
+interface SlideMetadata {
+  id?: string;
+  title?: string;
+}
+```
+
+## FragmentEffect
+
+```ts
+type FragmentEffect =
+  | 'fade-in' | 'fade-out' | 'semi-fade-out'
+  | 'fade-up' | 'fade-down' | 'fade-left' | 'fade-right'
+  | 'fade-in-then-out' | 'fade-in-then-semi-out'
+  | 'current-visible' | 'grow' | 'shrink' | 'strike' | 'zoom-in'
+  | 'highlight' | 'highlight-current'
+  | 'highlight-red' | 'highlight-green' | 'highlight-blue'
+  | 'highlight-current-red' | 'highlight-current-green'
+  | 'highlight-current-blue';
+```
+
+## Configuration types
+
+| Type | Reference |
+| --- | --- |
+| PresentationTheme, PresentationStyle | [Themes](/docs/themes) |
+| SlideBackground, ParallaxBackground | [Slide backgrounds](/docs/slide-backgrounds) |
+| PresentationKeyboardShortcuts | [Keyboard shortcuts](/docs/keyboard-shortcuts) |
+| PresentationToolsOptions, PresentationTool | [Presenter tools](/docs/presenter-tools) |
+| LaserPointerOptions | [Laser](/docs/laser) |
+| PenOptions, HighlighterOptions | [Pen and highlighter](/docs/pen-and-highlighter) |
+| EraserOptions | [Eraser and history](/docs/eraser-and-history) |
+| PresentationState | [Hooks](/docs/api-hooks) |
+
+PresentationStyle extends React CSSProperties with custom CSS properties. The package also exports the runtime values presentationThemes and version.
