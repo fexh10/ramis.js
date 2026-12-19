@@ -63,16 +63,13 @@ export function useCarousel({
   const toolActive =
     !!tools?.enabled &&
     (surface ? overlay?.panelTool === 'laser' : tools.activeTool !== 'pointer')
-  const [reducedMotion, setReducedMotion] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      !!window.matchMedia?.(motionQuery).matches,
-  )
+  const [reducedMotion, setReducedMotion] = useState<boolean>()
   const [preference, setPreference] = useState<'default' | 'play' | 'pause'>(
     'default',
   )
   const permitted =
-    preference === 'play' || (preference === 'default' && !reducedMotion)
+    preference === 'play' ||
+    (preference === 'default' && reducedMotion === false)
   const [playing, setPlaying] = useState(false)
   const [selection, setSelection] = useState({
     index: 0,
@@ -157,6 +154,7 @@ export function useCarousel({
   useEffect(() => {
     const media = window.matchMedia?.(motionQuery)
     const update = () => setReducedMotion(!!media?.matches)
+    update()
     media?.addEventListener('change', update)
     return () => media?.removeEventListener('change', update)
   }, [])

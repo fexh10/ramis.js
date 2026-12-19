@@ -11,7 +11,6 @@ import {
   useState,
 } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import type { PresentationStyle } from '../appearance.js'
 import { OverlayDialog } from '../OverlayDialog'
 import {
@@ -95,36 +94,22 @@ function CarouselRoot(props: CarouselProps) {
   const tabVisible = useContext(TabsVisibilityContext)
   const tools = useContext(ToolsContext)
   const [token] = useState(() => Symbol())
-  const inline = useRef<HTMLDivElement | null>(null)
+  const inline = useRef<HTMLDivElement>(null)
+  const host = useRef<HTMLDivElement>(null)
   const [inlineSize, setInlineSize] = useState<{
     width: number
     height: number
   }>()
-  const [host] = useState(() => {
-    if (typeof document === 'undefined') return null
-    const node = document.createElement('div')
-    node.className = 'ramis-carousel-host'
-    return node
-  })
   const expanded = isOverlayOpen(overlay.active, token)
   const { closeCarousel } = overlay
 
-  // Keep the portal destination stable so moving it preserves arbitrary React state.
-  const attachInline = useCallback(
-    (slot: HTMLDivElement | null) => {
-      inline.current = slot
-      if (slot && host) slot.append(host)
-    },
-    [host],
-  )
-  const attachExpanded = useCallback(
-    (slot: HTMLDivElement | null) => {
-      if (!host) return
-      if (slot) slot.append(host)
-      else inline.current?.append(host)
-    },
-    [host],
-  )
+  // Keep the hydrated subtree mounted and move its wrapper for the dialog.
+  const attachExpanded = useCallback((slot: HTMLDivElement | null) => {
+    const node = host.current
+    const destination = slot ?? inline.current
+    if (node && destination && node.parentElement !== destination)
+      destination.append(node)
+  }, [])
 
   useLayoutEffect(() => {
     if (expandable) return () => closeCarousel(token)
@@ -160,17 +145,7 @@ function CarouselRoot(props: CarouselProps) {
 
   return (
     <>
-      <div ref={attachInline} className="ramis-carousel-slot">
-        {expanded && inlineSize && (
-          <div
-            aria-hidden="true"
-            className={['ramis-carousel', props.className]
-              .filter(Boolean)
-              .join(' ')}
-            style={{ ...props.style, ...inlineSize, visibility: 'hidden' }}
-          />
-        )}
-      </div>
+      {/* Attach the dialog before the carousel measures its expanded layout. */}
       {expanded && overlay.active && (
         <OverlayDialog
           root={overlay.active.root}
@@ -187,17 +162,26 @@ function CarouselRoot(props: CarouselProps) {
           <div ref={attachExpanded} data-ramis-carousel-expanded />
         </OverlayDialog>
       )}
-      {host &&
-        createPortal(
+      <div ref={inline} className="ramis-carousel-slot">
+        <div ref={host} className="ramis-carousel-host">
           <OverlaySurfaceContext.Provider value={expanded ? token : surface}>
             <CarouselView
               {...props}
               expand={expandable ? expandCarousel : undefined}
               expanded={expanded}
             />
-          </OverlaySurfaceContext.Provider>,
-          host,
+          </OverlaySurfaceContext.Provider>
+        </div>
+        {expanded && inlineSize && (
+          <div
+            aria-hidden="true"
+            className={['ramis-carousel', props.className]
+              .filter(Boolean)
+              .join(' ')}
+            style={{ ...props.style, ...inlineSize, visibility: 'hidden' }}
+          />
         )}
+      </div>
     </>
   )
 }

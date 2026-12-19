@@ -96,6 +96,30 @@ try {
       log(`${resolution} passed (skipLibCheck=${skipLibCheck})`)
     }
   }
+
+  for (const dependency of [
+    'embla-carousel-autoplay',
+    'embla-carousel-react',
+    'jsdom',
+    'lucide-react',
+    'react',
+    'react-dom',
+  ]) {
+    symlinkSync(
+      join(root, 'node_modules', dependency),
+      join(consumer, 'node_modules', dependency),
+      'junction',
+    )
+  }
+  copyFileSync(
+    join(root, 'scripts', 'fixtures', 'carousel-hydration.mjs'),
+    join(consumer, 'carousel-hydration.mjs'),
+  )
+  execFileSync(execPath, ['carousel-hydration.mjs'], {
+    cwd: consumer,
+    stdio: 'inherit',
+  })
+  log('Packed Carousel SSR and hydration passed')
 } finally {
   rmSync(consumer, { recursive: true, force: true })
 }

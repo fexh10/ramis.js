@@ -177,7 +177,7 @@ export function OverlayDialog({
       if (document.activeElement === document.body)
         button.current?.focus({ preventScroll: true })
     }
-    // A carousel can move its existing portal into this dialog.
+    // A carousel can move its inline DOM into this dialog.
     element.addEventListener('keydown', handleMovedCarouselKey)
     element.addEventListener('click', restoreClickFocus, true)
     return () => {
