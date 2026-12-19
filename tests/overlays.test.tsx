@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
-import { createRef, StrictMode } from 'react'
+import { createRef, StrictMode, useLayoutEffect, useState } from 'react'
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -12,9 +13,14 @@ import {
 import { afterEach, expect, test, vi } from 'vitest'
 import {
   DetailPanel,
+  Fragment,
   InfoTrigger,
   Presentation,
   Slide,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   usePresentation,
 } from '../src'
 
@@ -91,6 +97,88 @@ test('Strict Mode registration, root portal, focus cycle and dismissal', async (
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
+test('contains programmatic focus and cycles through the current tab stops', async () => {
+  function Content() {
+    const [extra, setExtra] = useState(false)
+    return (
+      <>
+        <button onClick={() => setExtra(!extra)}>Toggle fields</button>
+        {extra && (
+          <>
+            <button disabled>Disabled</button>
+            <button style={{ display: 'none' }}>Hidden</button>
+            <input aria-label="Added field" />
+          </>
+        )}
+      </>
+    )
+  }
+  const { container } = render(
+    <>
+      <button>Outside before</button>
+      <Presentation>
+        <Slide>
+          <InfoTrigger target="a">Open</InfoTrigger>
+          <DetailPanel id="a" title="Architecture">
+            <Content />
+          </DetailPanel>
+        </Slide>
+      </Presentation>
+      <button>Outside after</button>
+    </>,
+  )
+  await waitFor(() =>
+    expect(container.querySelector('.ramis-root')).toHaveAttribute(
+      'aria-busy',
+      'false',
+    ),
+  )
+  const trigger = screen.getByText('Open')
+  fireEvent.click(trigger)
+  expect(close()).toHaveFocus()
+  for (const outside of [
+    trigger,
+    screen.getByText('Outside before'),
+    screen.getByText('Outside after'),
+  ]) {
+    outside.focus()
+    expect(close()).toHaveFocus()
+  }
+  const toggle = screen.getByText('Toggle fields')
+  fireEvent.click(toggle)
+  fireEvent.keyDown(close(), { key: 'Tab', shiftKey: true })
+  const field = screen.getByRole('textbox', { name: 'Added field' })
+  expect(field).toHaveFocus()
+  fireEvent.keyDown(field, { key: 'Tab', shiftKey: true })
+  expect(toggle).toHaveFocus()
+  fireEvent.keyDown(toggle, { key: 'Tab' })
+  expect(field).toHaveFocus()
+  fireEvent.keyDown(field, { key: 'Tab' })
+  expect(close()).toHaveFocus()
+  field.focus()
+  fireEvent.click(toggle)
+  await waitFor(() => expect(close()).toHaveFocus())
+  fireEvent.keyDown(close(), { key: 'Tab', shiftKey: true })
+  expect(toggle).toHaveFocus()
+})
+
+test('uses the dialog itself when no descendants can receive Tab focus', async () => {
+  const { icon } = await mount()
+  fireEvent.click(icon)
+  for (const element of dialog().querySelectorAll<HTMLElement>(
+    'button, input, [tabindex]',
+  ))
+    element.tabIndex = -1
+  for (const shiftKey of [false, true]) {
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey })
+    expect(dialog()).toHaveFocus()
+  }
+  icon.focus()
+  expect(dialog()).toHaveFocus()
+  fireEvent.keyDown(dialog(), { key: 'Escape' })
+  expect(icon).toHaveFocus()
+})
+
 test('editable content and slide shortcuts, Escape and external navigation', async () => {
   const { root, icon } = await mount()
   const request = vi.fn()
@@ -146,8 +234,15 @@ test('presentations can open identical ids independently', async () => {
   for (const root of [a, b])
     fireEvent.click(within(root).getByLabelText('More information'))
   expect(screen.getAllByRole('dialog')).toHaveLength(2)
+  const aClose = within(a).getByLabelText('Close details')
+  const bClose = within(b).getByLabelText('Close details')
+  aClose.focus()
+  expect(bClose).toHaveFocus()
+  fireEvent.keyDown(aClose, { key: 'Escape' })
+  expect(screen.getAllByRole('dialog')).toHaveLength(2)
   fireEvent.click(within(b).getByLabelText('Close details'))
   expect(a).toContainElement(dialog())
+  expect(aClose).toHaveFocus()
 })
 
 test('unmount cleans registrations and focus, duplicates resolve in mount order', async () => {
@@ -158,7 +253,7 @@ test('unmount cleans registrations and focus, duplicates resolve in mount order'
   fireEvent.click(icon)
   expect(dialog()).toBeInTheDocument()
   rerender(deck(true, false, true))
-  fireEvent.click(close())
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(root).toHaveFocus()
   fireEvent.click(screen.getByText('Explore'))
   rerender(deck(false, false, true))
@@ -171,6 +266,125 @@ test('unmount cleans registrations and focus, duplicates resolve in mount order'
   fireEvent.click(screen.getByText('Explore'))
   expect(warn).toHaveBeenCalledWith(expect.stringContaining('no DetailPanel'))
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('public navigation closes a trigger hidden by a fragment on the same slide', async () => {
+  let navigation!: ReturnType<typeof usePresentation>
+  function Controls() {
+    const state = usePresentation()
+    useLayoutEffect(() => {
+      navigation = state
+    }, [state])
+    return null
+  }
+  const { container } = render(
+    <Presentation>
+      <Controls />
+      <Slide title="First">
+        <Fragment>
+          <InfoTrigger target="a">Revealed</InfoTrigger>
+        </Fragment>
+        <Fragment effect="fade-out">
+          <InfoTrigger target="a">Fades out</InfoTrigger>
+        </Fragment>
+        <DetailPanel id="a" title="Architecture" />
+      </Slide>
+      <Slide title="Second" />
+    </Presentation>,
+  )
+  const root = container.firstElementChild
+  await waitFor(() => expect(root).toHaveAttribute('aria-busy', 'false'))
+  act(() => navigation.next())
+  fireEvent.click(screen.getByText('Revealed'))
+  act(() => navigation.next())
+  expect(dialog()).toBeInTheDocument()
+  act(() => navigation.previous())
+  expect(dialog()).toBeInTheDocument()
+  act(() => navigation.previous())
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(root).toHaveFocus()
+  expect(navigation.currentIndex).toBe(0)
+  fireEvent.click(screen.getByText('Fades out'))
+  expect(dialog()).toBeInTheDocument()
+  act(() => {
+    navigation.next()
+    navigation.next()
+  })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(root).toHaveFocus()
+  expect(navigation.currentIndex).toBe(0)
+})
+
+test('closes when the trigger tab becomes inactive or its ancestor is CSS-hidden', async () => {
+  const { container } = render(
+    <Presentation>
+      <Slide>
+        <Tabs defaultValue="shown">
+          <TabsList aria-label="Examples">
+            <TabsTrigger value="shown">Shown</TabsTrigger>
+            <TabsTrigger value="other">Other</TabsTrigger>
+          </TabsList>
+          <TabsContent value="shown">
+            <div data-trigger-wrapper>
+              <InfoTrigger target="a">Open</InfoTrigger>
+            </div>
+          </TabsContent>
+          <TabsContent value="other" />
+        </Tabs>
+        <DetailPanel id="a" title="Architecture" />
+      </Slide>
+    </Presentation>,
+  )
+  const root = container.firstElementChild
+  await waitFor(() => expect(root).toHaveAttribute('aria-busy', 'false'))
+  const trigger = screen.getByText('Open')
+  fireEvent.click(trigger)
+  fireEvent.click(screen.getByRole('tab', { name: 'Other' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(root).toHaveFocus()
+  fireEvent.click(screen.getByRole('tab', { name: 'Shown' }))
+  fireEvent.click(trigger)
+  trigger.parentElement!.style.display = 'none'
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(root).toHaveFocus()
+})
+
+test('disconnects the overlay observer and removes document focus listeners on close and unmount', async () => {
+  const { root, icon, unmount } = await mount()
+  const add = vi.spyOn(document, 'addEventListener')
+  const remove = vi.spyOn(document, 'removeEventListener')
+  const observe = vi.spyOn(MutationObserver.prototype, 'observe')
+  const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect')
+  for (const dismiss of [() => fireEvent.click(close()), unmount]) {
+    add.mockClear()
+    remove.mockClear()
+    observe.mockClear()
+    disconnect.mockClear()
+    fireEvent.click(icon)
+    const listeners = add.mock.calls.filter(
+      ([type]) => type === 'focusin' || type === 'focusout',
+    )
+    const observers = observe.mock.contexts.filter((_, index) => {
+      const [target, options] = observe.mock.calls[index]
+      return (
+        target === root && options?.attributeFilter?.includes('aria-disabled')
+      )
+    })
+    expect(listeners.map(([type]) => type)).toEqual(
+      expect.arrayContaining(['focusin', 'focusout']),
+    )
+    expect(observers.length).toBeGreaterThan(0)
+    dismiss()
+    for (const listener of listeners)
+      expect(remove).toHaveBeenCalledWith(...listener)
+    for (const observer of observers)
+      expect(disconnect.mock.contexts).toContain(observer)
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    outside.focus()
+    expect(outside).toHaveFocus()
+    outside.remove()
+  }
 })
 
 test('custom handlers can cancel activation and panel controls can consume Escape', async () => {

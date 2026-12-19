@@ -7,12 +7,16 @@ import {
   useState,
 } from 'react'
 import type { RefObject } from 'react'
+import { keepModalFocus } from './modalFocus'
+import { isAvailable } from './visibility'
 
 interface ActivePanel {
   token: symbol
   root: HTMLElement
   trigger: HTMLElement
   slide: HTMLElement | undefined
+  origin?: HTMLElement
+  parentSurface?: HTMLElement
   parent?: ActivePanel
   parentTool?: 'pointer' | 'laser'
 }
@@ -25,15 +29,24 @@ export function isOverlayOpen(active: ActivePanel | null, token: symbol) {
 
 export const OverlaySurfaceContext = createContext<symbol | null>(null)
 
+function canUseTrigger({ root, trigger }: ActivePanel) {
+  return (
+    root.contains(trigger) &&
+    !trigger.matches(':disabled,[aria-disabled="true"],input[type="hidden"]')
+  )
+}
+
 export function useOverlayState(
   root: RefObject<HTMLElement | null>,
   slide: HTMLElement | undefined,
   laserActive: boolean,
+  fragmentRevision = 0,
 ) {
   const registry = useRef(new Map<string, Set<symbol>>())
   const [active, setActive] = useState<ActivePanel | null>(null)
   const [panelTool, setPanelTool] = useState<'pointer' | 'laser'>('pointer')
   const previous = useRef<ActivePanel | null>(null)
+  const inertViewport = useRef<Element | null>(null)
   const actions = useMemo(
     () => ({
       register(id: string, token: symbol) {
@@ -65,30 +78,80 @@ export function useOverlayState(
     [],
   )
 
-  useLayoutEffect(() => {
-    if (active && active.slide !== slide) actions.closeAll()
-  }, [active, slide, actions])
-
   const blocked = !!active
   useLayoutEffect(() => {
     if (!blocked) return
     const viewport = root.current?.querySelector(':scope > .ramis-viewport')
-    viewport?.setAttribute('inert', '')
-    return () => viewport?.removeAttribute('inert')
+    if (!viewport || viewport.hasAttribute('inert')) return
+    inertViewport.current = viewport
+    viewport.setAttribute('inert', '')
+    return () => {
+      inertViewport.current = null
+      viewport.removeAttribute('inert')
+    }
   }, [blocked, root])
+
+  useLayoutEffect(() => {
+    if (!active) return
+    const { root } = active
+    function validate() {
+      let remaining = active
+      for (let panel = active; panel; panel = panel.parent ?? null) {
+        // Expanded controls move into the dialog. Check their original slot,
+        // allowing only the viewport and parent surface blocked by this stack.
+        const origin = panel.origin ?? panel.trigger
+        if (
+          panel.slide !== slide ||
+          !canUseTrigger(panel) ||
+          !root.contains(origin) ||
+          (panel.parentSurface && !panel.parentSurface.contains(origin)) ||
+          !isAvailable(origin, panel.parentSurface, inertViewport.current)
+        )
+          remaining = panel.parent ?? null
+      }
+      if (remaining !== active)
+        setActive((current) => (current === active ? remaining : current))
+      else keepModalFocus(root.ownerDocument)
+    }
+    validate()
+    const observer = new MutationObserver(validate)
+    const attributeFilter = [
+      'aria-disabled',
+      'aria-hidden',
+      'class',
+      'contenteditable',
+      'disabled',
+      'hidden',
+      'inert',
+      'open',
+      'style',
+      'tabindex',
+      'type',
+    ]
+    observer.observe(root, { subtree: true, childList: true, attributeFilter })
+    for (
+      let ancestor = root.parentElement;
+      ancestor;
+      ancestor = ancestor.parentElement
+    )
+      observer.observe(ancestor, { childList: true, attributeFilter })
+    return () => observer.disconnect()
+  }, [active, slide, fragmentRevision])
 
   useLayoutEffect(() => {
     const last = previous.current
     previous.current = active
-    if (last && !isOverlayOpen(active, last.token)) {
-      const { root, trigger } = last
-      if (
-        trigger.isConnected &&
-        !trigger.closest('[inert],[hidden],[aria-hidden="true"]')
-      )
-        trigger.focus({ preventScroll: true })
-      if (document.activeElement !== trigger && !active)
-        root.focus({ preventScroll: true })
+    if (!last || isOverlayOpen(active, last.token)) return
+    let closed = last
+    while (closed.parent && !isOverlayOpen(active, closed.parent.token))
+      closed = closed.parent
+    const { root, trigger, parentTool } = closed
+    if (active && parentTool) setPanelTool(parentTool)
+    if (canUseTrigger(closed) && isAvailable(trigger))
+      trigger.focus({ preventScroll: true })
+    if (root.ownerDocument.activeElement !== trigger) {
+      if (active) keepModalFocus(root.ownerDocument)
+      else if (isAvailable(root)) root.focus({ preventScroll: true })
     }
   }, [active])
 
@@ -100,12 +163,12 @@ export function useOverlayState(
       setPanelTool,
       close() {
         setActive(active?.parent ?? null)
-        if (active?.parentTool) setPanelTool(active.parentTool)
       },
       openCarousel(
         token: symbol,
         trigger: HTMLElement,
         surface: symbol | null,
+        origin: HTMLElement,
       ) {
         if (!root.current || (active?.token ?? null) !== surface) return
         setActive({
@@ -113,6 +176,10 @@ export function useOverlayState(
           root: root.current,
           trigger,
           slide,
+          origin,
+          parentSurface: active
+            ? (origin.closest<HTMLElement>('.ramis-overlay') ?? undefined)
+            : undefined,
           parent: active ?? undefined,
           parentTool: active ? panelTool : undefined,
         })

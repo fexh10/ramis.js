@@ -97,6 +97,7 @@ export function Presentation({
     root,
     activeElement,
     toolState.enabled && toolState.activeTool === 'laser',
+    state.fragmentRevision,
   )
   const blockBackgroundInteraction =
     !!overlay.active ||

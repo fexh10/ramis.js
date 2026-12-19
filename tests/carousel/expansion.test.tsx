@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { useState } from 'react'
 import {
@@ -95,7 +95,7 @@ test('moves the same interactive content through expansion, fullscreen and focus
 })
 
 test('reopens the parent panel with its carousel selection and expandable trigger focus', async () => {
-  await deck(
+  const root = await deck(
     <>
       <InfoTrigger target="detail">Details</InfoTrigger>
       <DetailPanel id="detail" title="Detail">
@@ -109,12 +109,19 @@ test('reopens the parent panel with its carousel selection and expandable trigge
       </DetailPanel>
     </>,
   )
-  fireEvent.click(screen.getByRole('button', { name: 'Details' }))
+  const trigger = screen.getByRole('button', { name: 'Details' })
+  fireEvent.click(trigger)
   const detail = screen.getByRole('dialog', { name: 'Detail' })
+  const closeDetail = within(detail).getByLabelText('Close details')
   expect(detail).not.toHaveClass('ramis-carousel-expanded')
   const expand = button('Expand carousel')
   fireEvent.click(expand)
   const lightbox = screen.getByRole('dialog', { name: 'Expanded Gallery' })
+  const closeLightbox = within(lightbox).getByLabelText(
+    'Close expanded carousel',
+  )
+  closeDetail.focus()
+  expect(closeLightbox).toHaveFocus()
   expect(lightbox).toHaveClass('ramis-carousel-expanded')
   expect(
     lightbox.style.getPropertyValue('--ramis-carousel-expanded-max-width'),
@@ -123,10 +130,25 @@ test('reopens the parent panel with its carousel selection and expandable trigge
     lightbox.style.getPropertyValue('--ramis-carousel-expanded-max-height'),
   ).toBe('70%')
   fireEvent.click(button('Next item'))
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Close expanded carousel' }),
-  )
+  fireEvent.click(closeLightbox)
   expect(screen.getByRole('dialog', { name: 'Detail' })).toBe(detail)
   expect(expand).toHaveFocus()
   expect(active(2)).toBeInTheDocument()
+
+  const slot = expand.closest<HTMLElement>('.ramis-carousel-slot')!
+  fireEvent.click(expand)
+  const reopened = screen.getByRole('dialog', { name: 'Expanded Gallery' })
+  slot.hidden = true
+  await waitFor(() => expect(reopened).not.toBeInTheDocument())
+  expect(screen.getByRole('dialog', { name: 'Detail' })).toBe(detail)
+  expect(closeDetail).toHaveFocus()
+
+  slot.hidden = false
+  fireEvent.click(expand)
+  expect(
+    screen.getByRole('dialog', { name: 'Expanded Gallery' }),
+  ).toBeInTheDocument()
+  trigger.hidden = true
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(root).toHaveFocus()
 })

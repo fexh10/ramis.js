@@ -5,6 +5,7 @@ import { PresentationContext } from '../context.js'
 import { OverlayContext } from '../overlay.js'
 import { TabsVisibilityContext } from '../tabs/visibility.js'
 import { ToolsContext } from '../tools/context.js'
+import { hiddenFragment } from '../visibility.js'
 
 export type CarouselApi = ReturnType<typeof useEmblaCarousel>[1]
 
@@ -19,13 +20,6 @@ export interface CarouselInteraction {
   permitted: boolean
   surface: symbol | null
 }
-
-// Some native effects start visible or hide their content after a step.
-const hiddenFragment = [
-  '.fragment.fade-out.visible',
-  '.fragment:is(.current-visible, .fade-in-then-out):not(.current-fragment)',
-  '.fragment:not(.visible, .custom, .grow, .shrink, .strike, .fade-out, .semi-fade-out, .highlight, .highlight-current, .highlight-red, .highlight-green, .highlight-blue, .highlight-current-red, .highlight-current-green, .highlight-current-blue)',
-].join(',')
 
 function isVisibleOnSlide(element: HTMLElement) {
   const slide = element.closest(

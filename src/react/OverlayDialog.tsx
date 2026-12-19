@@ -3,6 +3,12 @@ import { useCallback, useContext, useId, useLayoutEffect, useRef } from 'react'
 import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { AppearanceContext } from './appearance'
+import {
+  isTopModal,
+  keepModalFocus,
+  moveModalFocus,
+  registerModal,
+} from './modalFocus'
 import { OverlaySurfaceContext } from './overlay'
 import { PanelLaser } from './tools/PanelLaser'
 
@@ -51,7 +57,6 @@ export function OverlayDialog({
   children: ReactNode
 }) {
   const titleId = useId()
-  const button = useRef<HTMLButtonElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDivElement>(null)
   const appearance = useContext(AppearanceContext)
@@ -107,8 +112,8 @@ export function OverlayDialog({
   })
 
   useLayoutEffect(() => {
-    if (current) button.current?.focus({ preventScroll: true })
-  }, [current])
+    return registerModal(dialog.current!)
+  }, [])
 
   const handleKey = useCallback(
     (
@@ -125,6 +130,7 @@ export function OverlayDialog({
       const element = dialog.current!
       if (
         event.defaultPrevented ||
+        !isTopModal(element) ||
         !(event.target instanceof Node) ||
         !element.contains(event.target)
       )
@@ -134,28 +140,8 @@ export function OverlayDialog({
         close()
       }
       if (event.key !== 'Tab') return
-      const items = Array.from(
-        element.querySelectorAll<HTMLElement>(
-          'button,input,textarea,select,a[href],[tabindex],[contenteditable="true"],summary',
-        ),
-      ).filter(
-        (el) =>
-          el.tabIndex >= 0 &&
-          !el.matches(':disabled,input[type=hidden]') &&
-          !el.closest('[hidden],[inert]') &&
-          el.checkVisibility?.() !== false,
-      )
-      const first = items[0]
-      const last = items.at(-1)
-      if (
-        event.shiftKey
-          ? document.activeElement === first
-          : document.activeElement === last
-      ) {
-        event.preventDefault()
-        const destination = event.shiftKey ? last : first
-        destination?.focus()
-      }
+      event.preventDefault()
+      moveModalFocus(element, event.shiftKey)
     },
     [close],
   )
@@ -174,8 +160,8 @@ export function OverlayDialog({
     }
     function restoreClickFocus() {
       // Safari may leave focus on the document after a pointer click.
-      if (document.activeElement === document.body)
-        button.current?.focus({ preventScroll: true })
+      if (root.ownerDocument.activeElement === root.ownerDocument.body)
+        keepModalFocus(root.ownerDocument)
     }
     // A carousel can move its inline DOM into this dialog.
     element.addEventListener('keydown', handleMovedCarouselKey)
@@ -184,7 +170,7 @@ export function OverlayDialog({
       element.removeEventListener('keydown', handleMovedCarouselKey)
       element.removeEventListener('click', restoreClickFocus, true)
     }
-  }, [handleKey])
+  }, [handleKey, root])
 
   return createPortal(
     <div
@@ -198,6 +184,7 @@ export function OverlayDialog({
       <div
         ref={dialog}
         role="dialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         aria-label={title ? undefined : label}
@@ -209,12 +196,7 @@ export function OverlayDialog({
       >
         <div className="ramis-panel-header">
           {title && <h2 id={titleId}>{title}</h2>}
-          <button
-            type="button"
-            ref={button}
-            aria-label={closeLabel}
-            onClick={close}
-          >
+          <button type="button" aria-label={closeLabel} onClick={close}>
             <X size={20} aria-hidden />
           </button>
         </div>

@@ -56,7 +56,7 @@ export function CarouselRoot(props: CarouselProps) {
 
   function expandCarousel(trigger: HTMLElement) {
     const carousel = trigger.closest<HTMLElement>('.ramis-carousel')
-    if (!carousel) return
+    if (!carousel || !inline.current) return
     // Reserve the inline layout while the live carousel is in the lightbox.
     const { width, height } = getComputedStyle(carousel)
     setInlineSize({
@@ -67,7 +67,7 @@ export function CarouselRoot(props: CarouselProps) {
         ? Number.parseFloat(height)
         : carousel.offsetHeight,
     })
-    overlay.openCarousel(token, trigger, surface)
+    overlay.openCarousel(token, trigger, surface, inline.current)
   }
 
   return (
