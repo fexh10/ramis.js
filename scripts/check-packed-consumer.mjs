@@ -29,6 +29,24 @@ const resolutions = [
   ['NodeNext', 'NodeNext'],
 ]
 
+function exportTargets(entry) {
+  if (typeof entry === 'string') return [entry]
+  return entry ? Object.values(entry).flatMap(exportTargets) : []
+}
+
+function checkPackedTargets(files) {
+  const { main, types, exports } = JSON.parse(
+    readFileSync(join(root, 'package.json'), 'utf8'),
+  )
+  const packedFiles = new Map(files.map(({ path, size }) => [path, size]))
+  const targets = new Set([main, types, ...exportTargets(exports)])
+  for (const target of targets) {
+    const size = packedFiles.get(target.replace(/^\.\//, ''))
+    assert.ok(size > 0, `Missing or empty packed entry point: ${target}`)
+  }
+  log(`  All ${targets.size} package entry points are present in the archive`)
+}
+
 function versionOf(modules, name) {
   return JSON.parse(readFileSync(join(modules, name, 'package.json'), 'utf8'))
     .version
@@ -142,7 +160,9 @@ function checkConsumer(consumer, legacyReactTypes = false) {
 }
 
 try {
-  const [{ filename }] = JSON.parse(
+  // The consumer checks need a real archive even during a dry run of the
+  // outer pack. Skip lifecycle scripts to avoid re-entering prepack.
+  const [{ filename, files }] = JSON.parse(
     execFileSync(
       execPath,
       [
@@ -150,6 +170,7 @@ try {
         'pack',
         '--json',
         '--ignore-scripts',
+        '--no-dry-run',
         '--cache',
         join(workspace, 'npm-cache'),
         '--pack-destination',
@@ -158,6 +179,7 @@ try {
       { cwd: root, encoding: 'utf8' },
     ),
   )
+  checkPackedTargets(files)
   const archive = join(workspace, filename)
 
   if (checkMatrix) {
