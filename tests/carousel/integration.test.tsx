@@ -1,5 +1,13 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import { Profiler } from 'react'
 import { expect, test, vi } from 'vitest'
 import {
   Carousel,
@@ -7,6 +15,8 @@ import {
   DetailPanel,
   Fragment,
   InfoTrigger,
+  Presentation,
+  Slide,
   Tabs,
   TabsContent,
   TabsList,
@@ -18,9 +28,43 @@ import { setupCarousel } from './setup'
 
 setupCarousel()
 
+test('fragment navigation skips inactive carousel and tab renders', async () => {
+  const onCarouselRender = vi.fn()
+  const onTabsRender = vi.fn()
+  const { container } = render(
+    <Presentation showToolbar={false}>
+      <Slide>
+        <Fragment>Independent fragment</Fragment>
+        <Profiler id="tabs" onRender={onTabsRender}>
+          <Tabs>
+            <TabsList>
+              <TabsTrigger value="one">One</TabsTrigger>
+            </TabsList>
+            <TabsContent value="one">First panel</TabsContent>
+          </Tabs>
+        </Profiler>
+      </Slide>
+      <Slide>
+        <Profiler id="carousel" onRender={onCarouselRender}>
+          <Example autoplay={false} />
+        </Profiler>
+      </Slide>
+    </Presentation>,
+  )
+  const root = container.firstElementChild!
+  await waitFor(() => expect(root).toHaveAttribute('aria-busy', 'false'))
+  onCarouselRender.mockClear()
+  onTabsRender.mockClear()
+
+  fireEvent.keyDown(root, { key: 'ArrowRight' })
+  expect(screen.getByText('Independent fragment')).toHaveClass('visible')
+  expect(onCarouselRender).not.toHaveBeenCalled()
+  expect(onTabsRender).not.toHaveBeenCalled()
+})
+
 test('keeps independently mounted slide carousels suspended and preserves preference, selection and child state', async () => {
   const root = await deck(<Example />, { another: true })
-  playing(true)
+  await waitFor(() => playing(true))
   const other = within(root.querySelector('[aria-label="Other gallery"]')!)
   playing(false, other, true)
   fireEvent.click(button('Count 0'))

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useMemo, useState } from 'react'
 import type { RefObject } from 'react'
 import { AnnotationHistory } from '../../tools/history'
 import { resolveToolOptions } from '../../tools/config'
@@ -20,23 +20,37 @@ export function usePresentationTools(
   const [normalExpanded, setNormalExpanded] = useState(false)
   const [history] = useState(() => new AnnotationHistory())
 
-  return {
-    enabled: options?.enabled ?? true,
-    slideCanvas,
-    activeTool,
-    setActiveTool,
-    laser,
-    setLaser,
-    pen,
-    setPen,
-    highlighter,
-    setHighlighter,
-    eraserSize,
-    setEraserSize,
-    normalExpanded,
-    setNormalExpanded,
-    history,
-  }
+  const enabled = options?.enabled ?? true
+  return useMemo(
+    () => ({
+      enabled,
+      slideCanvas,
+      activeTool,
+      setActiveTool,
+      laser,
+      setLaser,
+      pen,
+      setPen,
+      highlighter,
+      setHighlighter,
+      eraserSize,
+      setEraserSize,
+      normalExpanded,
+      setNormalExpanded,
+      history,
+    }),
+    [
+      enabled,
+      slideCanvas,
+      activeTool,
+      laser,
+      pen,
+      highlighter,
+      eraserSize,
+      normalExpanded,
+      history,
+    ],
+  )
 }
 
 export const ToolsContext = createContext<ReturnType<

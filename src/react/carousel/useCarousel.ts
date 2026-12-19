@@ -38,8 +38,9 @@ export function useCarousel({
   draggable,
   surface,
 }: CarouselOptions) {
-  const { presentation, activeSurface, toolActive, tabVisible } =
+  const { ready, slideFragment, activeSurface, toolActive, tabVisible } =
     useCarouselVisibility(surface)
+  const viewport = useRef<HTMLDivElement>(null)
   const [selection, setSelection] = useState({
     index: 0,
     previous: false,
@@ -85,7 +86,7 @@ export function useCarousel({
     setPlaying,
     setPreference,
   } = useCarouselAutoplay({ autoplay, count, interval, loop })
-  const [viewport, api] = useEmblaCarousel(
+  const [attachViewport, api] = useEmblaCarousel(
     {
       active: typeof IntersectionObserver === 'function',
       loop,
@@ -102,7 +103,8 @@ export function useCarousel({
     loop,
     setReducedMotion,
   )
-  // Register Embla listeners before a visibility change can reinitialize it.
+  const observePlayback = autoplay && count > 1
+  // Register Embla listeners before a surface move can reinitialize it.
   useIsomorphicLayoutEffect(() => {
     if (!api) return
     return subscribeCarouselEvents({
@@ -112,29 +114,38 @@ export function useCarousel({
       region,
       setPlaying,
       setSelection,
+      observePlayback,
     })
-  }, [api, reconcile, region, setPlaying])
+  }, [api, observePlayback, reconcile, region, setPlaying])
 
   useIsomorphicLayoutEffect(() => {
-    if (!api) return
-    syncCarouselVisibility({
+    const node = viewport.current
+    const wasVisible = interaction.current.visible
+    const visible = syncCarouselVisibility({
       api,
       current: interaction.current,
       reconcile,
+      viewport: node,
       region,
       playbackButton,
       surface,
       permitted: autoplay && permitted,
-      presentation,
+      ready,
+      slideFragment,
       activeSurface,
       toolActive,
       tabVisible,
     })
+    // Keep React content mounted while releasing Embla's observers and listeners.
+    if (visible !== wasVisible) attachViewport(visible ? node : null)
   }, [
     api,
+    count,
+    attachViewport,
     activeSurface,
     surface,
-    presentation,
+    ready,
+    slideFragment,
     toolActive,
     tabVisible,
     autoplay,

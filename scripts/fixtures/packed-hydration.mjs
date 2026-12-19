@@ -62,7 +62,17 @@ function scene(ramis) {
           h(TabsContent, { value: 'current' }, 'Active tab content'),
         ),
       ),
-      h(Slide, { title: 'Second slide' }, 'Second slide content'),
+      h(
+        Slide,
+        { title: 'Second slide' },
+        'Second slide content',
+        h(
+          Carousel,
+          { 'aria-label': 'Initially inactive gallery', autoplay: false },
+          h(CarouselItem, null, h(Counter)),
+          h(CarouselItem, null, 'Second item'),
+        ),
+      ),
     ),
     h(
       Carousel,
@@ -138,6 +148,10 @@ if (argv.includes('--server')) {
   const viewport = container.querySelector('.ramis-viewport')
   const region = container.querySelector('[aria-label="Packed gallery"]')
   const counter = region.querySelector('[data-counter]')
+  const inactive = container.querySelector(
+    '[aria-label="Initially inactive gallery"]',
+  )
+  const inactiveNext = inactive.querySelector('button[aria-label="Next item"]')
   const navigation = container.querySelector('[data-navigation]')
   const recoverableErrors = []
   let root
@@ -162,6 +176,7 @@ if (argv.includes('--server')) {
     )
     assert.equal(region.querySelector('[data-counter]'), counter)
     assert.equal(navigation.textContent, '0')
+    assert.equal(inactiveNext.disabled, true)
     assert.equal(counter.textContent, '0')
     await act(async () => counter.click())
     assert.equal(counter.textContent, '1')
@@ -176,6 +191,11 @@ if (argv.includes('--server')) {
     )
     await act(async () => navigation.click())
     assert.equal(navigation.textContent, '1')
+    assert.equal(
+      container.querySelector('[aria-label="Initially inactive gallery"]'),
+      inactive,
+    )
+    assert.equal(inactiveNext.disabled, false)
   } finally {
     await act(async () => root?.unmount())
     window.close()

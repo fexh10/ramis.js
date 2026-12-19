@@ -1,13 +1,20 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { StrictMode } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { Carousel, CarouselItem } from '../../src'
+import { Carousel, CarouselItem, Fragment } from '../../src'
 import { deck, Example } from './fixtures'
-import { active, button, gallery } from './helpers'
+import { active, button, gallery, playing } from './helpers'
 import { setupCarousel } from './setup'
 
-setupCarousel()
+const browser = setupCarousel()
 
 class TestResizeObserver implements ResizeObserver {
   static instances: TestResizeObserver[]
@@ -51,6 +58,69 @@ function flushFrame() {
 function liveObservers() {
   return TestResizeObserver.instances.filter(({ targets }) => targets.size)
 }
+
+test('activates only visible carousel observers and preserves the mounted item state across slides', async () => {
+  const root = await deck(
+    <Fragment>
+      <Example autoplay={false} />
+    </Fragment>,
+    { another: true },
+  )
+  const first = root.querySelector<HTMLElement>('[aria-label="Gallery"]')!
+  const second = root.querySelector<HTMLElement>(
+    '[aria-label="Other gallery"]',
+  )!
+  const track = (region: Element) =>
+    region.querySelector('.ramis-carousel-track')!
+  const viewport = (region: Element) => track(region).parentElement!
+  const observes = (region: Element) =>
+    liveObservers().some(({ targets }) => targets.has(track(region)))
+  const forward = () => fireEvent.keyDown(root, { key: 'ArrowRight' })
+  const back = () => fireEvent.keyDown(root, { key: 'ArrowLeft' })
+  const intersections = browser().intersections
+  const closest = vi.spyOn(Element.prototype, 'closest')
+  const inactiveChecks = () =>
+    closest.mock.calls.filter(
+      ([selector], index) =>
+        closest.mock.contexts[index] === viewport(second) &&
+        selector.startsWith('.ramis-canvas > section[data-ramis-slide]'),
+    )
+
+  expect(observes(first)).toBe(false)
+  expect(observes(second)).toBe(false)
+  expect(intersections.size).toBe(0)
+  forward()
+  expect(observes(first)).toBe(true)
+  expect(observes(second)).toBe(false)
+  expect(intersections.has(viewport(second))).toBe(false)
+  expect(inactiveChecks()).toHaveLength(0)
+
+  const firstGallery = within(first)
+  const counter = button('Count 0', firstGallery)
+  fireEvent.click(counter)
+  fireEvent.click(button('Next item', firstGallery))
+  forward()
+  expect(observes(first)).toBe(false)
+  expect(observes(second)).toBe(true)
+  expect(intersections.has(viewport(first))).toBe(false)
+  expect(intersections.has(viewport(second))).toBe(true)
+  fireEvent.click(playing(true, within(second)))
+  back()
+  expect(observes(second)).toBe(false)
+  expect(observes(first)).toBe(true)
+  expect(active(2, firstGallery)).toBeInTheDocument()
+  fireEvent.click(button('Previous item', firstGallery))
+  expect(button('Count 1', firstGallery)).toBe(counter)
+
+  forward()
+  expect(observes(second)).toBe(true)
+  expect(playing(false, within(second))).toBeInTheDocument()
+  back()
+  back()
+  expect(observes(first)).toBe(false)
+  expect(observes(second)).toBe(false)
+  expect(intersections.size).toBe(0)
+})
 
 test('repeated StrictMode unmounts release resize targets without affecting a concurrent Carousel', () => {
   const survivor = render(<Example aria-label="Survivor" autoplay={false} />)

@@ -8,7 +8,7 @@ import type {
   SetStateAction,
 } from 'react'
 import type { PresentationStyle } from '../appearance.js'
-import { PresentationContext } from '../context'
+import { PresentationReadyContext } from '../slideActivity.js'
 import { TabsVisibilityContext } from './visibility'
 
 interface PartProps {
@@ -80,7 +80,7 @@ export function Tabs({
   variant = 'underline',
 }: TabsProps): ReactElement {
   const id = useId()
-  const inPresentation = useContext(PresentationContext) !== null
+  const inPresentation = useContext(PresentationReadyContext) !== null
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const [available, setAvailable] = useState<string[]>([])
   const requested = value ?? uncontrolled

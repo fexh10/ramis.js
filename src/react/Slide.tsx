@@ -8,6 +8,7 @@ import type {
 } from '../core/presentation.js'
 import { AppearanceContext, resolveAppearance } from './appearance.js'
 import type { PresentationTheme } from './appearance.js'
+import { SlideActivity } from './slideActivity.js'
 
 export interface SlideProps extends SlideMetadata, PresentationTheme {
   children?: ReactNode
@@ -82,7 +83,7 @@ export function Slide({
     >
       <div ref={source} className={className} style={appearance.style}>
         <AppearanceContext.Provider value={{ ...appearance, source }}>
-          {children}
+          <SlideActivity slideKey={slideKey}>{children}</SlideActivity>
         </AppearanceContext.Provider>
       </div>
     </section>

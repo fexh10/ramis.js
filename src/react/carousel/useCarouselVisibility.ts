@@ -1,8 +1,11 @@
 import type useEmblaCarousel from 'embla-carousel-react'
 import { useContext } from 'react'
 import type { RefObject } from 'react'
-import { PresentationContext } from '../context.js'
 import { OverlayContext } from '../overlay.js'
+import {
+  PresentationReadyContext,
+  SlideFragmentContext,
+} from '../slideActivity.js'
 import { TabsVisibilityContext } from '../tabs/visibility.js'
 import { ToolsContext } from '../tools/context.js'
 import { hiddenFragment } from '../visibility.js'
@@ -30,7 +33,8 @@ function isVisibleOnSlide(element: HTMLElement) {
 }
 
 export function useCarouselVisibility(surface: symbol | null) {
-  const presentation = useContext(PresentationContext)
+  const ready = useContext(PresentationReadyContext)
+  const slideFragment = useContext(SlideFragmentContext)
   const overlay = useContext(OverlayContext)
   const tools = useContext(ToolsContext)
   const tabVisible = useContext(TabsVisibilityContext)
@@ -39,15 +43,16 @@ export function useCarouselVisibility(surface: symbol | null) {
     !!tools?.enabled &&
     (surface ? overlay?.panelTool === 'laser' : tools.activeTool !== 'pointer')
 
-  return { presentation, activeSurface, toolActive, tabVisible }
+  return { ready, slideFragment, activeSurface, toolActive, tabVisible }
 }
 
 interface CarouselVisibilityOptions extends ReturnType<
   typeof useCarouselVisibility
 > {
-  api: NonNullable<CarouselApi>
+  api: CarouselApi
   current: CarouselInteraction
   reconcile: () => void
+  viewport: HTMLElement | null
   region: RefObject<HTMLDivElement | null>
   playbackButton: RefObject<HTMLButtonElement | null>
   surface: symbol | null
@@ -58,27 +63,35 @@ export function syncCarouselVisibility({
   api,
   current,
   reconcile,
+  viewport,
   region,
   playbackButton,
   surface,
   permitted,
-  presentation,
+  ready,
+  slideFragment,
   activeSurface,
   toolActive,
   tabVisible,
 }: CarouselVisibilityOptions) {
   const visible =
+    !!viewport &&
     tabVisible &&
     activeSurface === surface &&
-    (!presentation ||
-      (presentation.isReady &&
-        (surface !== null || isVisibleOnSlide(api.rootNode()))))
+    (ready === null ||
+      (ready &&
+        (surface !== null ||
+          (slideFragment !== null && isVisibleOnSlide(viewport)))))
   const moved = current.surface !== surface
   const resume = visible && (!current.visible || moved)
-  const cancelDrag = current.dragging && (!visible || toolActive || moved)
+  const cancelDrag = current.dragging && toolActive
   if (!visible || moved) {
     current.hovered = false
     current.focused = false
+  }
+  if (!visible) {
+    current.dragging = false
+    current.intersecting = false
   }
   if (resume) {
     current.hovered =
@@ -95,7 +108,8 @@ export function syncCarouselVisibility({
     permitted,
     surface,
   })
-  // Hidden surfaces can have zero-width snaps. Restore the last visible item.
-  if (resume || cancelDrag) api.reInit({ startIndex: current.index })
+  if (visible && (moved || cancelDrag))
+    api?.reInit({ startIndex: current.index })
   reconcile()
+  return visible
 }

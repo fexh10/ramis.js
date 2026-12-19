@@ -15,6 +15,11 @@ import type {
   TransitionSpeed,
 } from '../../core/presentation.js'
 import { PresentationContext } from '../context'
+import {
+  ActiveSlideContext,
+  PresentationReadyContext,
+  SlideFragmentContext,
+} from '../slideActivity.js'
 import { OverlayContext, useOverlayState } from '../overlay'
 import { handleKey } from '../keyboard'
 import { Toolbar } from '../Toolbar'
@@ -87,6 +92,14 @@ export function Presentation({
     [state.slides],
   )
   const activeSlide = state.slides[state.currentIndex]
+  const activeKey = state.isReady ? activeSlide?.key : undefined
+  const slideActivity = useMemo(
+    () =>
+      activeKey === undefined
+        ? null
+        : { key: activeKey, fragmentRevision: state.fragmentRevision },
+    [activeKey, state.fragmentRevision],
+  )
   const activeElement = activeSlide?.element
   const isFullscreen = fullscreen.active
   const theme = useTheme()
@@ -227,9 +240,15 @@ export function Presentation({
           <ToolsContext.Provider value={toolState}>
             <div ref={viewport} className="ramis-viewport">
               <div ref={slideCanvas} className="ramis-canvas">
-                <AppearanceContext.Provider value={appearance}>
-                  {children}
-                </AppearanceContext.Provider>
+                <PresentationReadyContext.Provider value={state.isReady}>
+                  <ActiveSlideContext.Provider value={slideActivity}>
+                    <SlideFragmentContext.Provider value={null}>
+                      <AppearanceContext.Provider value={appearance}>
+                        {children}
+                      </AppearanceContext.Provider>
+                    </SlideFragmentContext.Provider>
+                  </ActiveSlideContext.Provider>
+                </PresentationReadyContext.Provider>
               </div>
               {toolState.enabled &&
                 state.isReady &&

@@ -17,6 +17,7 @@ interface CarouselEventsOptions {
   region: RefObject<HTMLDivElement | null>
   setPlaying: Dispatch<SetStateAction<boolean>>
   setSelection: Dispatch<SetStateAction<CarouselSelection>>
+  observePlayback: boolean
 }
 
 export function subscribeCarouselEvents({
@@ -26,6 +27,7 @@ export function subscribeCarouselEvents({
   region,
   setPlaying,
   setSelection,
+  observePlayback,
 }: CarouselEventsOptions) {
   function sync() {
     if (!interaction.visible) return
@@ -71,6 +73,9 @@ export function subscribeCarouselEvents({
   }
   const started = () => setPlaying(true)
   const stopped = () => setPlaying(false)
+  // A newly attached viewport starts at zero. Restore the last visible snap.
+  if (interaction.visible && api.selectedScrollSnap() !== interaction.index)
+    api.reInit({ startIndex: interaction.index })
   // Stop before Embla snapshots its playback state on document visibility changes.
   document.addEventListener('visibilitychange', reconcile, true)
   window.addEventListener('blur', cancelDrag)
@@ -82,9 +87,11 @@ export function subscribeCarouselEvents({
     .on('autoplay:play', started)
     .on('autoplay:stop', stopped)
 
+  let observing = true
   const observer =
-    typeof IntersectionObserver === 'function'
+    observePlayback && typeof IntersectionObserver === 'function'
       ? new IntersectionObserver(([entry]) => {
+          if (!observing || !interaction.visible) return
           interaction.intersecting =
             entry.isIntersecting &&
             entry.intersectionRect.width > 0 &&
@@ -95,6 +102,8 @@ export function subscribeCarouselEvents({
   observer?.observe(api.rootNode())
   reinitialized()
   return () => {
+    observing = false
+    interaction.intersecting = false
     observer?.disconnect()
     document.removeEventListener('visibilitychange', reconcile, true)
     window.removeEventListener('blur', cancelDrag)
