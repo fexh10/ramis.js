@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, within } from '@testing-library/react'
+import { act, fireEvent, render, waitFor, within } from '@testing-library/react'
+import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
-import { Fragment, Presentation, Slide } from '../../src'
+import { Fragment, Presentation, Slide, usePresentation } from '../../src'
 import { Deck } from './fixtures'
 import {
   button,
@@ -120,4 +121,131 @@ test('fullscreen entry and exit release in-flight gestures without discarding hi
   expect(button(root, 'Undo annotation')).toBeDisabled()
   fireEvent.click(button(root, 'Highlighter'))
   expect(button(root, 'Highlighter')).toHaveAttribute('aria-pressed', 'true')
+})
+
+function CustomControls() {
+  const state = usePresentation()
+  const [count, setCount] = useState(0)
+  return (
+    <div aria-label="Custom controls">
+      <button onClick={() => setCount(count + 1)}>Count {count}</button>
+      <button onClick={state.next}>Advance</button>
+      <button onClick={state.previous}>Rewind</button>
+      <button onClick={() => state.goTo(1)}>Jump</button>
+      <button onClick={() => state.goTo(0)}>Return</button>
+      <button
+        disabled={!state.toolsAvailable}
+        onClick={() => state.selectTool('pen')}
+      >
+        Select pen
+      </button>
+      <button disabled={!state.canUndo} onClick={state.undoAnnotation}>
+        Custom undo
+      </button>
+      <button disabled={!state.canRedo} onClick={state.redoAnnotation}>
+        Custom redo
+      </button>
+      <button disabled={!state.canClear} onClick={state.clearAnnotations}>
+        Custom clear
+      </button>
+      <output aria-label="Deck state">
+        {state.currentIndex}:{state.fragmentStep}/{state.totalFragmentSteps}{' '}
+        {state.activeTool}
+        {state.isFullscreen ? ' fullscreen' : ''}
+      </output>
+    </div>
+  )
+}
+
+test('keeps custom controls mounted and reports grouped fragment progress across navigation and edits', async () => {
+  function Example() {
+    const [extra, setExtra] = useState(false)
+    return (
+      <Presentation controls={<CustomControls />}>
+        <Slide>
+          <button onClick={() => setExtra(!extra)}>Toggle fragment</button>
+          <Fragment index={4}>First</Fragment>
+          <Fragment index={4}>Also first</Fragment>
+          {extra && <Fragment>Second</Fragment>}
+        </Slide>
+        <Slide>
+          <Fragment>Other slide step</Fragment>
+        </Slide>
+      </Presentation>
+    )
+  }
+  const { container } = render(<Example />)
+  const root = await ready(container)
+  const output = within(root).getByLabelText('Deck state')
+  const count = button(root, 'Count 0')
+  expect(count.closest('.ramis-canvas')).toBeNull()
+  expect(button(root, 'Next slide')).toBeInTheDocument()
+  fireEvent.click(count)
+  expect(output).toHaveTextContent('0:0/1')
+  fireEvent.click(button(root, 'Advance'))
+  expect(output).toHaveTextContent('0:1/1')
+  fireEvent.click(button(root, 'Toggle fragment'))
+  await waitFor(() => expect(output).toHaveTextContent('0:1/2'))
+  fireEvent.click(button(root, 'Advance'))
+  expect(output).toHaveTextContent('0:2/2')
+  fireEvent.click(button(root, 'Toggle fragment'))
+  await waitFor(() => expect(output).toHaveTextContent('0:1/1'))
+  fireEvent.click(button(root, 'Rewind'))
+  expect(output).toHaveTextContent('0:0/1')
+  fireEvent.click(button(root, 'Jump'))
+  expect(output).toHaveTextContent('1:0/1')
+  changeFullscreen(root)
+  expect(output).toHaveTextContent('fullscreen')
+  fireEvent.click(button(root, 'Return'))
+  expect(output).toHaveTextContent('0:1/1')
+  fireEvent.click(button(root, 'Rewind'))
+  expect(output).toHaveTextContent('0:0/1')
+  changeFullscreen(null)
+  expect(button(root, 'Count 1')).toBe(count)
+})
+
+test('custom tool commands work without the toolbar, are slide-scoped and honor disabled tools', async () => {
+  function Example({ enabled = true }) {
+    return (
+      <Presentation
+        showToolbar={false}
+        tools={{ enabled }}
+        controls={<CustomControls />}
+      >
+        <Slide>First</Slide>
+        <Slide>Second</Slide>
+      </Presentation>
+    )
+  }
+  const view = render(<Example />)
+  const root = await ready(view.container)
+  const other = render(<Example />)
+  const otherRoot = await ready(other.container)
+  const undo = button(root, 'Custom undo')
+  const redo = button(root, 'Custom redo')
+  const clear = button(root, 'Custom clear')
+  expect(undo).toBeDisabled()
+  fireEvent.click(button(root, 'Select pen'))
+  expect(surfaceOf(root)).toHaveAttribute('data-tool', 'pen')
+  expect(surfaceOf(otherRoot)).toHaveAttribute('data-tool', 'pointer')
+  draw(surfaceOf(root))
+  expect(undo).toBeEnabled()
+  expect(button(otherRoot, 'Custom undo')).toBeDisabled()
+  fireEvent.click(button(root, 'Jump'))
+  expect(undo).toBeDisabled()
+  fireEvent.click(button(root, 'Return'))
+  fireEvent.click(undo)
+  expect(redo).toBeEnabled()
+  expect(clear).toBeDisabled()
+  fireEvent.click(redo)
+  expect(clear).toBeEnabled()
+  fireEvent.click(clear)
+  expect(clear).toBeDisabled()
+  fireEvent.click(undo)
+  expect(clear).toBeEnabled()
+  view.rerender(<Example enabled={false} />)
+  expect(button(root, 'Select pen')).toBeDisabled()
+  expect(undo).toBeDisabled()
+  expect(redo).toBeDisabled()
+  expect(clear).toBeDisabled()
 })

@@ -5,7 +5,13 @@ import {
 import { usePresentationControls } from './usePresentationControls'
 import { useFullscreen } from './useFullscreen'
 import { useSlideIndicators } from './useSlideIndicators'
-import { useId, useMemo, useRef } from 'react'
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import type { ParallaxBackground } from '../../core/background.js'
 import type {
@@ -27,12 +33,20 @@ import { useTheme } from '../useTheme'
 import { AnnotationSurface } from '../tools/AnnotationSurface'
 import { ToolsToolbar } from '../tools/ToolsToolbar'
 import { ToolsContext, usePresentationTools } from '../tools/context'
-import type { PresentationToolsOptions } from '../../tools/config.js'
+import type {
+  PresentationTool,
+  PresentationToolsOptions,
+} from '../../tools/config.js'
 import { AppearanceContext, resolveAppearance } from '../appearance.js'
 import type { PresentationStyle, PresentationTheme } from '../appearance.js'
 
+const undoAvailable = 1
+const redoAvailable = 2
+const clearAvailable = 4
+
 export interface PresentationProps {
   children: ReactNode
+  controls?: ReactNode
   aspectRatio?: AspectRatio
   initialSlide?: number
   transition?: Transition
@@ -51,6 +65,7 @@ export interface PresentationProps {
 
 export function Presentation({
   children,
+  controls,
   aspectRatio = '16:9',
   initialSlide = 0,
   transition = 'none',
@@ -116,6 +131,43 @@ export function Presentation({
     !!overlay.active ||
     (toolState.enabled && toolState.activeTool !== 'pointer')
   const annotationSlide = activeSlide?.key
+  const { activeTool, setActiveTool, history } = toolState
+  const getAnnotationAvailability = useCallback(() => {
+    if (!toolsAvailable || annotationSlide === undefined) return 0
+    const { canUndo, canRedo, strokes } = history.get(annotationSlide)
+    // Subscribe to availability only, so additional strokes can leave the
+    // presentation context unchanged.
+    return (
+      (canUndo ? undoAvailable : 0) |
+      (canRedo ? redoAvailable : 0) |
+      (strokes.length ? clearAvailable : 0)
+    )
+  }, [toolsAvailable, annotationSlide, history])
+  const annotationAvailability = useSyncExternalStore(
+    history.subscribe,
+    getAnnotationAvailability,
+    () => 0,
+  )
+  const toolActions = useMemo(
+    () => ({
+      selectTool(tool: PresentationTool) {
+        if (toolsAvailable) setActiveTool(tool)
+      },
+      undoAnnotation: () =>
+        toolsAvailable &&
+        annotationSlide !== undefined &&
+        history.undo(annotationSlide),
+      redoAnnotation: () =>
+        toolsAvailable &&
+        annotationSlide !== undefined &&
+        history.redo(annotationSlide),
+      clearAnnotations: () =>
+        toolsAvailable &&
+        annotationSlide !== undefined &&
+        history.clear(annotationSlide),
+    }),
+    [toolsAvailable, annotationSlide, history, setActiveTool],
+  )
 
   const {
     mainVisible,
@@ -175,6 +227,14 @@ export function Presentation({
   const value = useMemo(
     () => ({
       ...actions,
+      ...toolActions,
+      toolsAvailable,
+      activeTool,
+      canUndo: Boolean(annotationAvailability & undoAvailable),
+      canRedo: Boolean(annotationAvailability & redoAvailable),
+      canClear: Boolean(annotationAvailability & clearAvailable),
+      fragmentStep: state.fragmentStep,
+      totalFragmentSteps: state.totalFragmentSteps,
       isReady: state.isReady,
       currentIndex: state.currentIndex,
       totalSlides: state.totalSlides,
@@ -185,7 +245,16 @@ export function Presentation({
       currentSlide: slides[state.currentIndex],
       isFullscreen,
     }),
-    [state, slides, isFullscreen, actions],
+    [
+      state,
+      slides,
+      isFullscreen,
+      actions,
+      toolActions,
+      toolsAvailable,
+      activeTool,
+      annotationAvailability,
+    ],
   )
 
   return (
@@ -223,14 +292,10 @@ export function Presentation({
               isFullscreen && showToolbar ? toggleNavigation : undefined,
             tools: toolsAvailable
               ? {
-                  select: toolState.setActiveTool,
+                  select: toolActions.selectTool,
                   toggle: () => toggleTools(true),
-                  undo: () =>
-                    annotationSlide !== undefined &&
-                    toolState.history.undo(annotationSlide),
-                  redo: () =>
-                    annotationSlide !== undefined &&
-                    toolState.history.redo(annotationSlide),
+                  undo: toolActions.undoAnnotation,
+                  redo: toolActions.redoAnnotation,
                 }
               : undefined,
           })
@@ -266,6 +331,7 @@ export function Presentation({
                   />
                 )}
             </div>
+            {controls}
             {showToolbar && (!isFullscreen || !overlay.active) && (
               <Toolbar
                 key={isFullscreen ? 'fullscreen' : 'embedded'}

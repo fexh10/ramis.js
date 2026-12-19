@@ -10,6 +10,7 @@ export type {
   HighlighterOptions,
   LaserPointerOptions,
   PenOptions,
+  PresentationTool,
   PresentationToolsOptions,
 } from './tools/config.js'
 export { Slide } from './react/Slide.js'

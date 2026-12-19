@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { SlideMetadata } from '../core/presentation.js'
+import type { PresentationTool } from '../tools/config.js'
 
 export interface PresentationState {
   currentIndex: number
@@ -10,6 +11,17 @@ export interface PresentationState {
   canPrevious: boolean
   canNext: boolean
   isFullscreen: boolean
+  fragmentStep: number
+  totalFragmentSteps: number
+  toolsAvailable: boolean
+  activeTool: PresentationTool
+  canUndo: boolean
+  canRedo: boolean
+  canClear: boolean
+  selectTool(tool: PresentationTool): void
+  undoAnnotation(): boolean
+  redoAnnotation(): boolean
+  clearAnnotations(): boolean
   next(): void
   previous(): void
   goTo(index: number): void

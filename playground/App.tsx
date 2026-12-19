@@ -164,6 +164,59 @@ function DynamicUpdates({
   )
 }
 
+function CustomControls() {
+  const {
+    canPrevious,
+    canNext,
+    previous,
+    next,
+    fragmentStep,
+    totalFragmentSteps,
+    toolsAvailable,
+    activeTool,
+    selectTool,
+    canUndo,
+    canRedo,
+    canClear,
+    undoAnnotation,
+    redoAnnotation,
+    clearAnnotations,
+  } = usePresentation()
+  return (
+    <div
+      className="demo-custom-controls"
+      role="group"
+      aria-label="Custom presentation controls"
+    >
+      <button disabled={!canPrevious} onClick={previous}>
+        Previous step
+      </button>
+      <button disabled={!canNext} onClick={next}>
+        Next step
+      </button>
+      <output>
+        Fragments {fragmentStep}/{totalFragmentSteps}
+      </output>
+      <button
+        disabled={!toolsAvailable}
+        aria-pressed={activeTool === 'pen'}
+        onClick={() => selectTool(activeTool === 'pen' ? 'pointer' : 'pen')}
+      >
+        Draw
+      </button>
+      <button disabled={!canUndo} onClick={undoAnnotation}>
+        Undo
+      </button>
+      <button disabled={!canRedo} onClick={redoAnnotation}>
+        Redo
+      </button>
+      <button disabled={!canClear} onClick={clearAnnotations}>
+        Clear
+      </button>
+    </div>
+  )
+}
+
 export function App() {
   const container = useRef<HTMLElement>(null)
   const [transition, setTransition] = useState<Transition>('none')
@@ -183,6 +236,7 @@ export function App() {
       <Presentation
         aspectRatio={ratio}
         className="demo-deck"
+        controls={<CustomControls />}
         presentationTheme={{
           accentColor: '#315e9d',
           highlightColor: '#ad243e',

@@ -30,7 +30,6 @@ export interface PresentationToolsOptions {
   eraser?: EraserOptions
 }
 
-/** @internal */
 export type PresentationTool =
   'pointer' | 'laser' | 'pen' | 'highlighter' | 'eraser'
 

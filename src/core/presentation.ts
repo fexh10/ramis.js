@@ -65,6 +65,8 @@ export interface EngineSnapshot extends EngineState {
   slides: readonly MountedSlide[]
   canPrevious: boolean
   canNext: boolean
+  fragmentStep: number
+  totalFragmentSteps: number
   fragmentRevision: number
 }
 

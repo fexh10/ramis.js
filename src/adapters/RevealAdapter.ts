@@ -18,6 +18,8 @@ const initialState: EngineSnapshot = {
   slides: [],
   canPrevious: false,
   canNext: false,
+  fragmentStep: 0,
+  totalFragmentSteps: 0,
   fragmentRevision: 0,
 }
 
@@ -178,9 +180,19 @@ export class RevealAdapter implements PresentationEngine {
       ? this.reconciliation.deck.availableFragments()
       : { prev: false, next: false }
     this.reconciliation.hasActivated ||= !!active
-    this.reconciliation.visibleFragments = new Set(
-      active?.querySelectorAll<HTMLElement>('.fragment.visible'),
-    )
+    const visibleFragments = new Set<HTMLElement>()
+    const steps = new Set<string>()
+    const visibleSteps = new Set<string>()
+    for (const fragment of active?.querySelectorAll<HTMLElement>('.fragment') ??
+      []) {
+      const visible = fragment.classList.contains('visible')
+      if (visible) visibleFragments.add(fragment)
+      const index = fragment.getAttribute('data-fragment-index')
+      if (index === null || fragment.classList.contains('disabled')) continue
+      steps.add(index)
+      if (visible) visibleSteps.add(index)
+    }
+    this.reconciliation.visibleFragments = visibleFragments
     this.publish({
       currentIndex,
       totalSlides,
@@ -188,6 +200,8 @@ export class RevealAdapter implements PresentationEngine {
       isReady: true,
       canPrevious: fragments.prev || currentIndex > 0,
       canNext: fragments.next || currentIndex < totalSlides - 1,
+      fragmentStep: visibleSteps.size,
+      totalFragmentSteps: steps.size,
       fragmentRevision: this.state.fragmentRevision + Number(fragmentChanged),
     })
   }

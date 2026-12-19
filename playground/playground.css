@@ -285,3 +285,15 @@ button.demo-card:active {
   align-items: center;
   gap: 0 0.3em;
 }
+
+.demo-custom-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  color: var(
+    --ramis-toolbar-foreground,
+    var(--ramis-toolbar-default-foreground)
+  );
+}

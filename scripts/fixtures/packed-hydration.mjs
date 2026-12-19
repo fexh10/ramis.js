@@ -44,11 +44,10 @@ function scene(ramis) {
     null,
     h(
       Presentation,
-      { showToolbar: false },
+      { showToolbar: false, controls: h(Navigation) },
       h(
         Slide,
         { title: 'First slide' },
-        h(Navigation),
         h(InfoTrigger, { target: 'details' }, 'Open details'),
         h(DetailPanel, { id: 'details', title: 'Details' }, 'Detail content'),
         h(
@@ -175,6 +174,8 @@ if (argv.includes('--server')) {
       region,
     )
     assert.equal(region.querySelector('[data-counter]'), counter)
+    assert.equal(container.querySelector('[data-navigation]'), navigation)
+    assert.equal(navigation.parentElement, viewport.parentElement)
     assert.equal(navigation.textContent, '0')
     assert.equal(inactiveNext.disabled, true)
     assert.equal(counter.textContent, '0')

@@ -37,6 +37,8 @@ export function usePresentationEngine({
     slides: [],
     canPrevious: false,
     canNext: false,
+    fragmentStep: 0,
+    totalFragmentSteps: 0,
     fragmentRevision: 0,
   })
   const actions = useMemo(
