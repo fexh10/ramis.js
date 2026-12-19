@@ -1,0 +1,58 @@
+---
+title: Presentation
+description: Configure the root of a Ramis.js deck.
+---
+
+The Presentation component owns the presentation engine, navigation, viewport and presenter tools. Place your slides inside it.
+
+```tsx
+import { Presentation, Slide } from 'ramisjs';
+import 'ramisjs/styles.css';
+
+export default function App() {
+  return (
+    <Presentation aspectRatio="16:9" slideNumber="c/t" progress>
+      <Slide title="Introduction">Hello!</Slide>
+      <Slide title="Conclusion">Thank you!</Slide>
+    </Presentation>
+  );
+}
+```
+
+## Configuration
+
+| Prop | Default | Purpose |
+| --- | --- | --- |
+| aspectRatio | 16:9 | Logical canvas ratio |
+| initialSlide | 0 | Initial zero-based slide index |
+| transition | none | Slide transition |
+| transitionSpeed | default | Transition speed |
+| showToolbar | true | Show the navigation toolbar |
+| slideNumber | false | Slide numbering |
+| progress | false | Progress indicator |
+
+Supported transitions are none, fade, slide, convex, concave and zoom. Transition speeds are default, fast and slow.
+
+## Custom controls
+
+Pass React content through the controls prop. Components rendered there can access the presentation context.
+
+```tsx
+import { Presentation, Slide, usePresentation } from 'ramisjs';
+
+function Controls() {
+  const { next, canNext, isReady } = usePresentation();
+  return <button disabled={!isReady || !canNext} onClick={next}>Next</button>;
+}
+
+export default function Deck() {
+  return (
+    <Presentation controls={<Controls />}>
+      <Slide>First</Slide>
+      <Slide>Second</Slide>
+    </Presentation>
+  );
+}
+```
+
+See [Navigation](/docs/navigation) for the navigation API and [Layout and sizing](/docs/layout-and-sizing) for canvas dimensions.

@@ -1,0 +1,47 @@
+---
+title: Slides
+description: Compose slide content and share appearance across slides.
+---
+
+A Slide contains ordinary React content, including interactive components. Give slides descriptive titles and optional identifiers.
+
+```tsx
+<Presentation>
+  <Slide id="intro" title="Introduction">
+    <h1>Introduction</h1>
+  </Slide>
+  <Slide id="summary" title="Summary">
+    <h2>Summary</h2>
+  </Slide>
+</Presentation>
+```
+
+## Slide appearance
+
+Set a background, text color or other appearance properties directly on a slide.
+
+```tsx
+<Slide title="Dark slide" background={{ color: '#101827' }} color="#ffffff">
+  <h1>Dark slide</h1>
+</Slide>
+```
+
+## Slide groups
+
+SlideGroup shares appearance settings across its descendants. It does not create an additional slide or a separate navigation level.
+
+```tsx
+<Presentation>
+  <SlideGroup background={{ color: '#101827' }} color="#ffffff">
+    <Slide title="First">First</Slide>
+    <Slide title="Second">Second</Slide>
+  </SlideGroup>
+  <Slide title="Third">Third</Slide>
+</Presentation>
+```
+
+Import SlideGroup from ramisjs alongside Presentation and Slide.
+
+## Transitions
+
+Override the deck transition on individual slides with transition and transitionSpeed. Slides also expose autoAnimate, autoAnimateDuration, autoAnimateEasing, autoAnimateId and autoAnimateRestart for Reveal.js auto-animation.

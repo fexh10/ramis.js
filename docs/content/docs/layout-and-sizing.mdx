@@ -1,0 +1,38 @@
+---
+title: Layout and sizing
+description: Design content for the logical slide canvas.
+---
+
+Ramis.js scales a logical slide canvas to fit the available viewport. Design slide content for that canvas, rather than for the physical width of a small embedded preview.
+
+| Aspect ratio | Logical width | Logical height |
+| --- | ---: | ---: |
+| 16:9 (default) | 1920 | 1080 |
+| 4:3 | 1440 | 1080 |
+| 16:10 | 1728 | 1080 |
+| 21:9 | 2520 | 1080 |
+| 1:1 | 1080 | 1080 |
+| 9:16 | 1080 | 1920 |
+
+## Embedded presentations
+
+Let the surrounding application control the available width. Use the aspectRatio prop to select the canvas.
+
+```tsx
+<div style={{ width: '100%', maxWidth: 960, margin: '0 auto' }}>
+  <Presentation aspectRatio="16:9">
+    <Slide>
+      <div style={{ padding: 100 }}>
+        <h1 style={{ fontSize: 96 }}>A scaled slide</h1>
+        <p style={{ fontSize: 48 }}>Design for the logical canvas.</p>
+      </div>
+    </Slide>
+  </Presentation>
+</div>
+```
+
+The example sizes are illustrative, not library defaults.
+
+## Fullscreen
+
+Use the fullscreen toolbar button or F when the presentation has focus. Browser fullscreen support is required. Press Escape to exit fullscreen. The logical canvas retains its selected aspect ratio.

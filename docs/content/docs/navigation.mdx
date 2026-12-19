@@ -1,0 +1,50 @@
+---
+title: Navigation
+description: Navigate with the toolbar, keyboard or React context.
+---
+
+Focus the presentation to use its keyboard shortcuts. The default navigation bindings are:
+
+| Key | Action |
+| --- | --- |
+| Left arrow / Page Up | Previous step |
+| Right arrow / Page Down | Next step |
+| Home | First slide |
+| End | Last slide |
+| F | Toggle fullscreen |
+| N | Toggle navigation in fullscreen |
+| T | Toggle presenter tools |
+
+## Programmatic navigation
+
+The usePresentation hook is available to components rendered inside Presentation. It exposes readiness, slide indices, fragment state and navigation actions.
+
+```tsx
+import { usePresentation } from 'ramisjs';
+
+function Navigation() {
+  const { previous, next, canPrevious, canNext, isReady } = usePresentation();
+
+  return (
+    <div>
+      <button disabled={!isReady || !canPrevious} onClick={previous}>Previous</button>
+      <button disabled={!isReady || !canNext} onClick={next}>Next</button>
+    </div>
+  );
+}
+```
+
+Use goTo(index) to jump to a zero-based slide index. The currentIndex and totalSlides fields describe the current slide and deck length.
+
+## Custom shortcuts
+
+Override individual bindings or disable them with false. Omitted actions retain their defaults.
+
+```tsx
+<Presentation keyboardShortcuts={{ next: 'D', previous: 'A', toggleFullscreen: false }}>
+  <Slide>First</Slide>
+  <Slide>Second</Slide>
+</Presentation>
+```
+
+Set keyboardShortcuts to false to disable all presentation shortcuts. Shortcuts respect focused text inputs and other interactive controls.

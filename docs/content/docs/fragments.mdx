@@ -1,0 +1,45 @@
+---
+title: Fragments
+description: Reveal or emphasize content in steps.
+---
+
+Fragments let the presenter advance through content without leaving the current slide.
+
+```tsx
+import { Presentation, Slide, Fragment } from 'ramisjs';
+
+export default function Deck() {
+  return (
+    <Presentation>
+      <Slide>
+        <h1>Three ideas</h1>
+        <Fragment>First idea</Fragment>
+        <Fragment>Second idea</Fragment>
+        <Fragment>Third idea</Fragment>
+      </Slide>
+    </Presentation>
+  );
+}
+```
+
+## Effects
+
+Use effect to change how a fragment appears or emphasizes content. Examples include fade-in, fade-up, fade-out, grow, shrink, strike, highlight and highlight-current.
+
+```tsx
+<Fragment effect="fade-up">Reveal this text</Fragment>
+<Fragment effect="highlight">Emphasize this text</Fragment>
+```
+
+## Ordering and markup
+
+Use index to specify the fragment order. Fragments sharing an index advance together. The as prop selects the HTML element; it defaults to div.
+
+```tsx
+<ul>
+  <Fragment as="li" index={0}>First</Fragment>
+  <Fragment as="li" index={1}>Second</Fragment>
+</ul>
+```
+
+Fragments also accept className and style. Forward and backward navigation traverse fragment steps before moving between slides.
