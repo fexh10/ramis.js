@@ -178,8 +178,20 @@ npm run build
 npm test
 ```
 
-The project uses React, TypeScript, Vite, Reveal.js, Embla Carousel, and Vitest.
+## Built with
+
+- [React](https://react.dev/) for declarative slides and components.
+- [Reveal.js](https://revealjs.com/) for the presentation engine.
+- [Embla Carousel](https://www.embla-carousel.com/) for swipeable carousels and autoplay.
+- [Tailwind CSS](https://tailwindcss.com/) for scoped utility styles.
+- [Lucide](https://lucide.dev/) for interface icons.
 
 ## Project status
 
 Ramis.js is under active development. The public API may change before v1.0.0. Known upstream limitations include Reveal.js lifecycle cleanup and fragment handling in nested presentations.
+
+## License
+
+Ramis.js is released under the [MIT License](./LICENSE).
+
+Third-party notices are in [`licenses/`](./licenses/) for [Reveal.js](./licenses/reveal.js.txt), [Tailwind CSS](./licenses/tailwindcss.txt), [Embla Carousel](./licenses/embla-carousel.txt), and [Lucide](./licenses/lucide-react.txt).

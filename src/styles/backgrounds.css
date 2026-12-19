@@ -1,5 +1,5 @@
 /* Native horizontal background layout and transitions adapted from Reveal.js
-   (see LICENSE.reveal). */
+   (see licenses/reveal.js.txt). */
 .ramis-viewport > .backgrounds {
   position: absolute;
   z-index: -1;
