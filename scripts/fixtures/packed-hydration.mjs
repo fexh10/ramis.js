@@ -44,7 +44,11 @@ function scene(ramis) {
     null,
     h(
       Presentation,
-      { showToolbar: false, controls: h(Navigation) },
+      {
+        showToolbar: false,
+        controls: h(Navigation),
+        keyboardShortcuts: { next: 'J' },
+      },
       h(
         Slide,
         { title: 'First slide' },
@@ -197,6 +201,19 @@ if (argv.includes('--server')) {
       inactive,
     )
     assert.equal(inactiveNext.disabled, false)
+    async function pressKey(key, expectedIndex) {
+      await act(async () => {
+        const event = new window.KeyboardEvent('keydown', {
+          key,
+          bubbles: true,
+          cancelable: true,
+        })
+        assert.equal(viewport.parentElement.dispatchEvent(event), false)
+      })
+      assert.equal(navigation.textContent, expectedIndex)
+    }
+    await pressKey('ArrowLeft', '0')
+    await pressKey('j', '1')
   } finally {
     await act(async () => root?.unmount())
     window.close()

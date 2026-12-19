@@ -14,13 +14,15 @@ import { toolRanges } from '../../tools/config'
 import type { StrokeStyle } from '../../tools/geometry'
 import type { AnnotationSlide } from '../../tools/history'
 import { useTools } from './context'
+import { shortcutTooltip } from '../keyboard'
+import type { ShortcutHints } from '../keyboard'
 
 const choices = [
-  { tool: 'pointer', name: 'Pointer', key: 'V', Icon: MousePointer2 },
-  { tool: 'laser', name: 'Laser pointer', key: 'L', Icon: Crosshair },
-  { tool: 'pen', name: 'Pen', key: 'P', Icon: Pen },
-  { tool: 'highlighter', name: 'Highlighter', key: 'H', Icon: Highlighter },
-  { tool: 'eraser', name: 'Eraser', key: 'E', Icon: Eraser },
+  { tool: 'pointer', name: 'Pointer', Icon: MousePointer2 },
+  { tool: 'laser', name: 'Laser pointer', Icon: Crosshair },
+  { tool: 'pen', name: 'Pen', Icon: Pen },
+  { tool: 'highlighter', name: 'Highlighter', Icon: Highlighter },
+  { tool: 'eraser', name: 'Eraser', Icon: Eraser },
 ] as const
 
 const palette = [
@@ -89,6 +91,7 @@ export function ToolsToolbar({
   visible,
   blocked,
   close,
+  shortcutHints,
 }: {
   id: string
   slide: AnnotationSlide
@@ -96,6 +99,7 @@ export function ToolsToolbar({
   visible: boolean
   blocked: boolean
   close: () => void
+  shortcutHints: ShortcutHints
 }) {
   const {
     activeTool,
@@ -178,13 +182,13 @@ export function ToolsToolbar({
       }}
     >
       <div className="ramis-toolbar ramis-tool-buttons ramis:flex ramis:items-center">
-        {choices.map(({ tool, name, key, Icon }) => (
+        {choices.map(({ tool, name, Icon }) => (
           <button
             key={tool}
             type="button"
             aria-label={name}
             aria-pressed={activeTool === tool}
-            data-ramis-tooltip={name + ' (' + key + ')'}
+            data-ramis-tooltip={shortcutTooltip(name, shortcutHints, tool)}
             onClick={() => setActiveTool(tool)}
           >
             <Icon aria-hidden size={18} />
@@ -239,7 +243,11 @@ export function ToolsToolbar({
         <button
           type="button"
           aria-label="Close presentation tools"
-          data-ramis-tooltip="Close presentation tools (T)"
+          data-ramis-tooltip={shortcutTooltip(
+            'Close presentation tools',
+            shortcutHints,
+            'toggleTools',
+          )}
           onClick={close}
         >
           <X aria-hidden size={18} />

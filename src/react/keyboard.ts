@@ -1,145 +1,235 @@
 import type { KeyboardEvent } from 'react'
 import type { PresentationState } from './context'
-import type { PresentationTool } from '../tools/config'
+import type { PresentationKeyboardShortcuts } from './presentation/Presentation.js'
 
-interface ToolShortcuts {
-  select(tool: PresentationTool): void
-  toggle(): void
-  undo(): boolean
-  redo(): boolean
-}
+const defaults = {
+  previous: ['ArrowLeft', 'PageUp'],
+  next: ['ArrowRight', 'PageDown'],
+  first: ['Home'],
+  last: ['End'],
+  toggleFullscreen: ['F'],
+  toggleNavigation: ['N'],
+  toggleTools: ['T'],
+  pointer: ['V'],
+  laser: ['L'],
+  pen: ['P'],
+  highlighter: ['H'],
+  eraser: ['E'],
+  undoAnnotation: ['Ctrl+Z', 'Meta+Z', 'Ctrl+Meta+Z'],
+  redoAnnotation: ['Ctrl+Shift+Z', 'Meta+Shift+Z', 'Ctrl+Meta+Shift+Z'],
+} as const satisfies Record<
+  keyof PresentationKeyboardShortcuts,
+  readonly string[]
+>
 
-const toolKeys: Partial<Record<string, PresentationTool>> = {
-  v: 'pointer',
-  l: 'laser',
-  p: 'pen',
-  h: 'highlighter',
-  e: 'eraser',
-}
+type ShortcutAction = keyof PresentationKeyboardShortcuts
+const actions = Object.keys(defaults) as ShortcutAction[]
+const modifiers = ['ctrl', 'alt', 'meta', 'shift']
+const namedKeys =
+  /^(arrow(left|right|up|down)|page(up|down)|home|end|insert|delete|backspace|f([1-9]|1\d|2[0-4]))$/
+const reservedKeys = new Set(['f6', 'f11'])
+const printableKey = /^[^+\s\p{C}]$/u
 
-function handleToolKey(
-  event: KeyboardEvent<HTMLElement>,
-  tools: ToolShortcuts,
-) {
-  const { target, altKey, ctrlKey, metaKey, shiftKey, repeat } = event
-  const interactive =
-    target instanceof Element &&
-    target.closest(
-      'button,a[href],summary,[tabindex],[role="button"],[role="tab"],[role="slider"],[role="menuitem"]',
-    )
-  const carouselControl =
-    interactive &&
-    interactive.matches('.ramis-carousel,[data-ramis-carousel-control]')
+function parseBinding(binding: unknown) {
+  if (typeof binding !== 'string') return
+  const parts = binding.trim().toLowerCase().split('+')
+  const key = parts.pop()!.trim()
   if (
-    altKey ||
-    (interactive &&
-      !carouselControl &&
-      interactive.closest('.ramis-viewport')?.closest('.ramis-root') ===
-        event.currentTarget)
+    reservedKeys.has(key) ||
+    (!printableKey.test(key) && !namedKeys.test(key))
   )
-    return false
-  const key = event.key.toLowerCase()
-  if (ctrlKey || metaKey)
-    return key === 'z' && (shiftKey ? tools.redo() : tools.undo())
-  if (key === 't' && !repeat) {
-    tools.toggle()
-    return true
+    return
+  const pressed = new Set<string>()
+  for (const part of parts) {
+    const name = part.trim() === 'control' ? 'ctrl' : part.trim()
+    if (!modifiers.includes(name) || pressed.has(name)) return
+    pressed.add(name)
   }
-  const tool = Object.hasOwn(toolKeys, key) ? toolKeys[key] : undefined
-  if (!tool) return false
-  tools.select(tool)
-  return true
+  return {
+    chord: [...modifiers.filter((name) => pressed.has(name)), key].join('+'),
+    key,
+    modified: pressed.size > 0,
+  }
+}
+
+function collectShortcuts(options?: PresentationKeyboardShortcuts) {
+  const bindings = new Map<string, ShortcutAction>()
+  const hints: Partial<Record<ShortcutAction, string>> = {}
+
+  function add(action: ShortcutAction, binding: unknown, isDefault: boolean) {
+    const parsed = parseBinding(binding)
+    if (!parsed || bindings.has(parsed.chord)) return
+    bindings.set(parsed.chord, action)
+    // The original unmodified bindings also worked with Shift held.
+    if (isDefault && !parsed.modified)
+      bindings.set('shift+' + parsed.key, action)
+    if (typeof binding === 'string') hints[action] ??= binding.trim()
+  }
+
+  for (const action of actions) {
+    if (options?.[action] === undefined)
+      for (const binding of defaults[action]) add(action, binding, true)
+  }
+  for (const action of actions) {
+    const binding = options?.[action]
+    if (Array.isArray(binding)) {
+      for (const alternative of binding) add(action, alternative, false)
+    } else if (typeof binding === 'string') {
+      add(action, binding, false)
+    }
+  }
+  return { bindings, hints }
+}
+
+const defaultShortcuts = collectShortcuts()
+const disabledShortcuts: typeof defaultShortcuts = {
+  bindings: new Map(),
+  hints: {},
+}
+
+export function resolveKeyboardShortcuts(
+  options?: PresentationKeyboardShortcuts | false,
+) {
+  if (options === false) return disabledShortcuts
+  return options ? collectShortcuts(options) : defaultShortcuts
+}
+
+export type ShortcutHints = typeof defaultShortcuts.hints
+
+export function shortcutTooltip(
+  label: string,
+  hints: ShortcutHints,
+  action: ShortcutAction,
+) {
+  const key = hints[action]
+  if (!key) return label
+  const display = key === 'ArrowLeft' ? '←' : key === 'ArrowRight' ? '→' : key
+  return label + ' (' + display + ')'
 }
 
 export function handleKey(
   event: KeyboardEvent<HTMLElement>,
   state: PresentationState,
-  shortcuts: {
-    tools?: ToolShortcuts
+  bindings: typeof defaultShortcuts.bindings,
+  controls: {
+    toggleTools: () => void
     toggleNavigation?: () => void
     panel?: { selectTool?: (tool: 'pointer' | 'laser') => void }
   },
 ) {
-  const { target, key, ctrlKey, metaKey, altKey, defaultPrevented } = event
-  if (defaultPrevented || event.nativeEvent.isComposing) return
+  const { currentTarget, key, ctrlKey, metaKey, altKey, shiftKey } = event
   if (
-    target instanceof Element &&
-    (target.closest('.ramis-root') !== event.currentTarget ||
-      target.closest(
-        'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]',
-      ))
+    event.defaultPrevented ||
+    event.nativeEvent.isComposing ||
+    event.getModifierState('AltGraph')
+  )
+    return
+  const chord =
+    (ctrlKey ? 'ctrl+' : '') +
+    (altKey ? 'alt+' : '') +
+    (metaKey ? 'meta+' : '') +
+    (shiftKey ? 'shift+' : '') +
+    key.toLowerCase()
+  const action = bindings.get(chord)
+  if (!action) return
+
+  const target = event.target instanceof Element ? event.target : null
+  const fullscreenElement = currentTarget.ownerDocument.fullscreenElement
+  if (
+    (fullscreenElement &&
+      !fullscreenElement.contains(target ?? currentTarget)) ||
+    (target &&
+      (target.closest('.ramis-root') !== currentTarget ||
+        target.closest(
+          'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]',
+        )))
   )
     return
 
-  const { tools, toggleNavigation, panel } = shortcuts
-  if (!panel && tools && handleToolKey(event, tools)) {
-    event.preventDefault()
-    return
-  }
-  if (ctrlKey || metaKey || altKey) return
+  const { panel, toggleNavigation, toggleTools } = controls
 
-  if (key === 'f' || key === 'F') {
-    if (
-      event.repeat ||
-      (document.fullscreenElement
-        ? document.fullscreenElement !== event.currentTarget
-        : document.fullscreenEnabled === false ||
-          !event.currentTarget.requestFullscreen)
-    )
-      return
-    event.preventDefault()
-    void state.toggleFullscreen()
-    return
-  }
-  const letter = key.toLowerCase()
-  if (panel) {
-    if (panel.selectTool && (letter === 'v' || letter === 'l')) {
-      panel.selectTool(letter === 'v' ? 'pointer' : 'laser')
-      event.preventDefault()
-    }
-    return
-  }
-  if (letter === 'n' && toggleNavigation && !event.repeat) {
-    toggleNavigation()
-    event.preventDefault()
-    return
-  }
-  const tabList =
-    target instanceof Element && target.closest('[role="tablist"]')
+  const navigation =
+    action === 'previous' ||
+    action === 'next' ||
+    action === 'first' ||
+    action === 'last'
+  const tabList = target?.closest('[role="tablist"]')
   const presentationTabArrow =
-    tabList &&
-    tabList.hasAttribute('data-ramis-tabs-list') &&
+    navigation &&
+    tabList?.hasAttribute('data-ramis-tabs-list') &&
     (key === 'ArrowLeft' || key === 'ArrowRight')
   if (
-    !state.isReady ||
-    (tabList && !presentationTabArrow) ||
-    (target instanceof Element &&
-      target.closest(
+    (navigation || !printableKey.test(key)) &&
+    ((tabList && !presentationTabArrow) ||
+      target?.closest(
         '[role="menu"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="listbox"],[role="grid"],[role="tree"]',
       ))
   )
     return
-  switch (key) {
-    case 'ArrowLeft':
-    case 'PageUp':
-      if (!state.canPrevious) return
-      state.previous()
-      break
-    case 'ArrowRight':
-    case 'PageDown':
-      if (!state.canNext) return
-      state.next()
-      break
-    case 'Home':
-      if (state.currentIndex === 0) return
-      state.goTo(0)
-      break
-    case 'End':
-      if (state.currentIndex >= state.totalSlides - 1) return
-      state.goTo(state.totalSlides - 1)
-      break
-    default:
+
+  if (action === 'toggleFullscreen') {
+    if (
+      event.repeat ||
+      (fullscreenElement
+        ? fullscreenElement !== currentTarget
+        : currentTarget.ownerDocument.fullscreenEnabled === false ||
+          !currentTarget.requestFullscreen)
+    )
       return
+    void state.toggleFullscreen()
+  } else if (panel) {
+    if (!panel.selectTool || (action !== 'pointer' && action !== 'laser'))
+      return
+    panel.selectTool(action)
+  } else if (action === 'toggleNavigation') {
+    if (!toggleNavigation || event.repeat) return
+    toggleNavigation()
+  } else if (navigation) {
+    if (!state.isReady) return
+    switch (action) {
+      case 'previous':
+        if (!state.canPrevious) return
+        state.previous()
+        break
+      case 'next':
+        if (!state.canNext) return
+        state.next()
+        break
+      case 'first':
+        if (state.currentIndex === 0) return
+        state.goTo(0)
+        break
+      case 'last':
+        if (state.currentIndex >= state.totalSlides - 1) return
+        state.goTo(state.totalSlides - 1)
+        break
+    }
+  } else {
+    if (!state.toolsAvailable) return
+    const interactive = target?.closest(
+      'button,a[href],summary,[tabindex],[role="button"],[role="tab"],[role="slider"],[role="menuitem"]',
+    )
+    if (
+      interactive &&
+      !interactive.matches('.ramis-carousel,[data-ramis-carousel-control]') &&
+      interactive.closest('.ramis-viewport')?.closest('.ramis-root') ===
+        currentTarget
+    )
+      return
+    switch (action) {
+      case 'toggleTools':
+        if (event.repeat) return
+        toggleTools()
+        break
+      case 'undoAnnotation':
+        if (!state.undoAnnotation()) return
+        break
+      case 'redoAnnotation':
+        if (!state.redoAnnotation()) return
+        break
+      default:
+        state.selectTool(action)
+    }
   }
   event.preventDefault()
 }

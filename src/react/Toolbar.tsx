@@ -10,6 +10,8 @@ import { usePresentation } from './context'
 import { SlideMenu } from './SlideMenu'
 import { ThemeMenu } from './ThemeMenu'
 import type { ThemePreference } from './useTheme'
+import { shortcutTooltip } from './keyboard'
+import type { ShortcutHints } from './keyboard'
 
 type ToolbarMenu = 'slides' | 'theme'
 
@@ -90,6 +92,7 @@ export function Toolbar({
   visible,
   blocked,
   theme,
+  shortcutHints,
   tools,
 }: {
   visible: boolean
@@ -98,6 +101,7 @@ export function Toolbar({
     preference: ThemePreference
     select: (preference: ThemePreference) => void
   }
+  shortcutHints: ShortcutHints
   tools?: {
     id: string
     expanded: boolean
@@ -148,7 +152,11 @@ export function Toolbar({
       <button
         type="button"
         aria-label="Previous slide"
-        data-ramis-tooltip="Previous slide (←)"
+        data-ramis-tooltip={shortcutTooltip(
+          'Previous slide',
+          shortcutHints,
+          'previous',
+        )}
         disabled={!canPrevious}
         onClick={previous}
       >
@@ -161,7 +169,11 @@ export function Toolbar({
       <button
         type="button"
         aria-label="Next slide"
-        data-ramis-tooltip="Next slide (→)"
+        data-ramis-tooltip={shortcutTooltip(
+          'Next slide',
+          shortcutHints,
+          'next',
+        )}
         disabled={!canNext}
         onClick={next}
       >
@@ -177,7 +189,11 @@ export function Toolbar({
         <button
           type="button"
           aria-label="Toggle presentation tools"
-          data-ramis-tooltip="Presentation tools (T)"
+          data-ramis-tooltip={shortcutTooltip(
+            'Presentation tools',
+            shortcutHints,
+            'toggleTools',
+          )}
           aria-expanded={tools.expanded}
           aria-controls={tools.expanded ? tools.id : undefined}
           onClick={(event) => {
@@ -199,7 +215,11 @@ export function Toolbar({
       <button
         type="button"
         aria-label={fullscreenLabel}
-        data-ramis-tooltip={fullscreenLabel + ' (F)'}
+        data-ramis-tooltip={shortcutTooltip(
+          fullscreenLabel,
+          shortcutHints,
+          'toggleFullscreen',
+        )}
         onClick={toggleFullscreen}
         disabled={
           typeof document !== 'undefined' &&

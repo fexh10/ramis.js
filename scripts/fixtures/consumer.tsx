@@ -14,6 +14,7 @@ import {
 } from 'ramisjs'
 import type * as Ramis from 'ramisjs'
 import type {
+  PresentationKeyboardShortcuts,
   PresentationStyle,
   PresentationTheme,
   PresentationToolsOptions,
@@ -38,6 +39,7 @@ export type ConfigurationIsTyped = ExpectNever<
     style: PresentationStyle
     theme: PresentationTheme
     tools: PresentationToolsOptions
+    keyboardShortcuts: PresentationKeyboardShortcuts
   }>
 >
 type Expect<T extends true> = T
@@ -85,6 +87,11 @@ const tools = {
   laser: { lingerDuration: 250 },
   pen: { color: '#123456', thickness: 4 },
 } satisfies PresentationToolsOptions
+const keyboardShortcuts = {
+  next: ['J', 'ArrowRight'],
+  toggleFullscreen: 'Shift+F',
+  toggleTools: false,
+} as const satisfies PresentationKeyboardShortcuts
 
 function SlideControls() {
   const state = usePresentation()
@@ -96,7 +103,12 @@ function SlideControls() {
 }
 
 export const deck = (
-  <Presentation aspectRatio="16:9" presentationTheme={theme} tools={tools}>
+  <Presentation
+    aspectRatio="16:9"
+    presentationTheme={theme}
+    tools={tools}
+    keyboardShortcuts={keyboardShortcuts}
+  >
     <Slide id="demo" title="Demo">
       <SlideControls />
       <Tabs defaultValue="images" style={{ margin: 4, '--panel-gap': 8 }}>

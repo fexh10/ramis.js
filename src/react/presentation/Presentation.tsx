@@ -27,7 +27,7 @@ import {
   SlideFragmentContext,
 } from '../slideActivity.js'
 import { OverlayContext, useOverlayState } from '../overlay'
-import { handleKey } from '../keyboard'
+import { handleKey, resolveKeyboardShortcuts } from '../keyboard'
 import { Toolbar } from '../Toolbar'
 import { useTheme } from '../useTheme'
 import { AnnotationSurface } from '../tools/AnnotationSurface'
@@ -44,6 +44,37 @@ const undoAvailable = 1
 const redoAvailable = 2
 const clearAvailable = 4
 
+type ShortcutBinding = string | readonly string[] | false
+
+/**
+ * Bind an action to one key, a list of alternatives, or false to disable it.
+ * Bindings accept a printable character other than whitespace or "+", an
+ * arrow or navigation key (e.g. PageDown), or a function key. Keys are
+ * case-insensitive. Custom chords match Ctrl (or Control), Alt, Meta and
+ * Shift exactly as listed, separated by "+". Omitted actions keep defaults.
+ *
+ * Invalid and reserved alternatives are ignored. A supplied action with no
+ * valid, available alternatives has no shortcut. Defaults for omitted
+ * actions claim their keys first. Remaining collisions go to the first
+ * action in the order below.
+ */
+export interface PresentationKeyboardShortcuts {
+  previous?: ShortcutBinding
+  next?: ShortcutBinding
+  first?: ShortcutBinding
+  last?: ShortcutBinding
+  toggleFullscreen?: ShortcutBinding
+  toggleNavigation?: ShortcutBinding
+  toggleTools?: ShortcutBinding
+  pointer?: ShortcutBinding
+  laser?: ShortcutBinding
+  pen?: ShortcutBinding
+  highlighter?: ShortcutBinding
+  eraser?: ShortcutBinding
+  undoAnnotation?: ShortcutBinding
+  redoAnnotation?: ShortcutBinding
+}
+
 export interface PresentationProps {
   children: ReactNode
   controls?: ReactNode
@@ -58,6 +89,7 @@ export interface PresentationProps {
   slideNumber?: SlideNumber
   progress?: boolean
   tools?: PresentationToolsOptions
+  keyboardShortcuts?: PresentationKeyboardShortcuts | false
   className?: string
   style?: PresentationStyle
   presentationTheme?: PresentationTheme
@@ -77,6 +109,7 @@ export function Presentation({
   slideNumber = false,
   progress = false,
   tools,
+  keyboardShortcuts,
   className = '',
   style,
   presentationTheme,
@@ -86,6 +119,10 @@ export function Presentation({
   const slideCanvas = useRef<HTMLDivElement>(null)
   const layoutAnnotations = useRef<(() => void) | null>(null)
   const toolsId = useId()
+  const shortcuts = useMemo(
+    () => resolveKeyboardShortcuts(keyboardShortcuts),
+    [keyboardShortcuts],
+  )
   const { fullscreen, setFullscreen, registerFullscreen, toggleFullscreen } =
     useFullscreen(root, viewport)
   const { engine, settings, state, setState, actions } = usePresentationEngine({
@@ -279,26 +316,22 @@ export function Presentation({
           )
             button.focus({ preventScroll: true })
         }}
-        onKeyDown={(event) =>
-          handleKey(event, value, {
-            panel: overlay.active
-              ? {
-                  selectTool: toolState.enabled
-                    ? overlay.setPanelTool
+        onKeyDown={
+          shortcuts.bindings.size
+            ? (event) =>
+                handleKey(event, value, shortcuts.bindings, {
+                  panel: overlay.active
+                    ? {
+                        selectTool: toolState.enabled
+                          ? overlay.setPanelTool
+                          : undefined,
+                      }
                     : undefined,
-                }
-              : undefined,
-            toggleNavigation:
-              isFullscreen && showToolbar ? toggleNavigation : undefined,
-            tools: toolsAvailable
-              ? {
-                  select: toolActions.selectTool,
-                  toggle: () => toggleTools(true),
-                  undo: toolActions.undoAnnotation,
-                  redo: toolActions.redoAnnotation,
-                }
-              : undefined,
-          })
+                  toggleNavigation:
+                    isFullscreen && showToolbar ? toggleNavigation : undefined,
+                  toggleTools: () => toggleTools(true),
+                })
+            : undefined
         }
       >
         <OverlayContext.Provider value={overlay}>
@@ -338,6 +371,7 @@ export function Presentation({
                 visible={mainVisible}
                 blocked={!!overlay.active}
                 theme={theme}
+                shortcutHints={shortcuts.hints}
                 tools={
                   toolsAvailable
                     ? {
@@ -360,6 +394,7 @@ export function Presentation({
                   blocked={!!overlay.active}
                   fullscreen={isFullscreen}
                   close={closeTools}
+                  shortcutHints={shortcuts.hints}
                 />
               )}
           </ToolsContext.Provider>

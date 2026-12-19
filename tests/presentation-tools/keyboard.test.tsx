@@ -2,10 +2,177 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { Deck } from './fixtures'
-import { button, draw, key, ready, surfaceOf } from './helpers'
+import {
+  button,
+  changeFullscreen,
+  draw,
+  key,
+  ready,
+  surfaceOf,
+} from './helpers'
 import { setupPresentationTools } from './setup'
 
 setupPresentationTools()
+
+test('remaps, disables and resolves collisions per deck in a fixed order', async () => {
+  const { container, rerender } = render(
+    <>
+      <Deck
+        keyboardShortcuts={{
+          next: ['J', 'Home', 'Control+K'],
+          previous: 'j',
+          toggleFullscreen: [
+            'Tab',
+            'Shift+Escape',
+            'F11',
+            'Ctrl+Ctrl+Q',
+            'abc',
+          ],
+          first: undefined,
+          last: false,
+        }}
+      />
+      <Deck />
+    </>,
+  )
+  const root = await ready(container)
+  const other = container.children[1] as HTMLElement
+  await waitFor(() => expect(other).toHaveAttribute('aria-busy', 'false'))
+  root.requestFullscreen = vi.fn()
+  for (const value of [
+    'j',
+    'ArrowRight',
+    'PageDown',
+    'End',
+    'Tab',
+    'F11',
+    'abc',
+    'f',
+  ])
+    expect(key(root, value)).toBe(true)
+  expect(key(root, 'Escape', { shiftKey: true })).toBe(true)
+  expect(key(root, 'q', { ctrlKey: true })).toBe(true)
+  expect(root.requestFullscreen).not.toHaveBeenCalled()
+  expect(key(root, 'k', { ctrlKey: true, shiftKey: true })).toBe(true)
+  expect(key(root, 'K', { ctrlKey: true })).toBe(false)
+  expect(button(root, 'Edit slide number, current slide 2')).toBeInTheDocument()
+  expect(
+    button(other, 'Edit slide number, current slide 1'),
+  ).toBeInTheDocument()
+  expect(key(root, 'Home')).toBe(false)
+  expect(key(root, 'k', { ctrlKey: true })).toBe(false)
+  expect(key(root, 'J')).toBe(false)
+  expect(key(other, 'ArrowRight', { shiftKey: true })).toBe(false)
+  expect(button(root, 'Next slide')).toHaveAttribute(
+    'data-ramis-tooltip',
+    'Next slide (Control+K)',
+  )
+
+  rerender(
+    <>
+      <Deck keyboardShortcuts={{ next: 'M' }} />
+      <Deck />
+    </>,
+  )
+  expect(key(root, 'k', { ctrlKey: true })).toBe(true)
+  expect(key(root, 'm')).toBe(false)
+})
+
+test('remapped tools and history respect editable content, active tools and overlays', async () => {
+  const { container } = render(
+    <Deck
+      keyboardShortcuts={{
+        toggleTools: 'U',
+        pen: 'B',
+        laser: 'G',
+        undoAnnotation: 'Ctrl+Y',
+        redoAnnotation: 'Meta+Y',
+      }}
+    />,
+  )
+  const root = await ready(container)
+  const surface = surfaceOf(root)
+  const notes = within(root).getByLabelText('Slide notes')
+  expect(key(notes, 'b')).toBe(true)
+  expect(key(notes, 'y', { ctrlKey: true })).toBe(true)
+  expect(key(root, 't')).toBe(true)
+  expect(key(root, 'u', { repeat: true })).toBe(true)
+  expect(key(root, 'u')).toBe(false)
+  expect(button(root, 'Pointer')).toHaveFocus()
+  expect(key(root, 'p')).toBe(true)
+  expect(key(button(root, 'Interactive content'), 'b')).toBe(true)
+  expect(key(root, 'b', { isComposing: true })).toBe(true)
+  expect(key(root, 'b')).toBe(false)
+  draw(surface)
+  expect(key(root, 'z', { ctrlKey: true })).toBe(true)
+  expect(key(root, 'y', { ctrlKey: true })).toBe(false)
+  expect(key(root, 'y', { ctrlKey: true })).toBe(true)
+  expect(key(root, 'y', { metaKey: true })).toBe(false)
+  expect(button(root, 'Pen')).toHaveAttribute('data-ramis-tooltip', 'Pen (B)')
+  key(root, 'v')
+  fireEvent.click(button(root, 'More information'))
+  const action = button(root, 'Panel action')
+  expect(key(root, 'b')).toBe(true)
+  expect(key(action, 'ArrowRight')).toBe(true)
+  expect(key(action, 'b')).toBe(true)
+  expect(key(action, 'l')).toBe(true)
+  expect(key(action, 'g')).toBe(false)
+  expect(
+    within(root).getByRole('dialog').querySelector('[data-laser]'),
+  ).toBeInTheDocument()
+  expect(key(action, 'Escape')).toBe(true)
+  expect(button(root, 'More information')).toHaveFocus()
+  expect(surface).toHaveAttribute('data-tool', 'pointer')
+})
+
+test('fullscreen remaps and global disabling leave native keys and controls available', async () => {
+  const options = { toggleFullscreen: 'G', toggleNavigation: 'M' }
+  const { container, rerender } = render(<Deck keyboardShortcuts={options} />)
+  const root = await ready(container)
+  root.requestFullscreen = vi.fn(async () => changeFullscreen(root))
+  expect(key(root, 'm')).toBe(true)
+  expect(key(root, 'f')).toBe(true)
+  expect(key(root, 'g', { repeat: true })).toBe(true)
+  expect(key(root, 'g')).toBe(false)
+  expect(root.requestFullscreen).toHaveBeenCalledOnce()
+  expect(key(root, 'n')).toBe(true)
+  expect(key(root, 'm')).toBe(false)
+  expect(button(root, 'Exit fullscreen')).toBeVisible()
+
+  rerender(<Deck keyboardShortcuts={false} />)
+  for (const value of [
+    'ArrowRight',
+    'End',
+    'F',
+    'G',
+    'M',
+    'T',
+    'P',
+    'Tab',
+    'Escape',
+    'F11',
+  ])
+    expect(key(root, value)).toBe(true)
+  expect(root).toHaveAttribute('data-fullscreen', 'true')
+  expect(button(root, 'Exit fullscreen')).toHaveAttribute(
+    'data-ramis-tooltip',
+    'Exit fullscreen',
+  )
+  changeFullscreen(null)
+  fireEvent.click(button(root, 'Toggle presentation tools'))
+  fireEvent.click(button(root, 'Pen'))
+  expect(surfaceOf(root)).toHaveAttribute('data-tool', 'pen')
+  fireEvent.click(button(root, 'Pointer'))
+  fireEvent.click(button(root, 'More information'))
+  expect(key(button(root, 'Close details'), 'Tab', { shiftKey: true })).toBe(
+    false,
+  )
+  expect(button(root, 'Panel action')).toHaveFocus()
+  expect(key(button(root, 'Panel action'), 'Escape')).toBe(true)
+  expect(button(root, 'More information')).toHaveFocus()
+  fireEvent.click(button(root, 'Next slide'))
+  expect(button(root, 'Edit slide number, current slide 2')).toBeInTheDocument()
+})
 
 test('pointer defaults to pass-through, tool shortcuts are scoped and inputs retain native shortcuts', async () => {
   const click = vi.fn()

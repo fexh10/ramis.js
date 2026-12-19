@@ -33,6 +33,7 @@ const ratio =
     : '16:9'
 
 const iframeBackground = `${import.meta.env.BASE_URL}background-preview.html`
+const keyboardShortcuts = { toggleFullscreen: 'G', first: false } as const
 
 const screenshots = [
   {
@@ -237,6 +238,7 @@ export function App() {
         aspectRatio={ratio}
         className="demo-deck"
         controls={<CustomControls />}
+        keyboardShortcuts={keyboardShortcuts}
         presentationTheme={{
           accentColor: '#315e9d',
           highlightColor: '#ad243e',
@@ -257,7 +259,8 @@ export function App() {
         <Slide id="start" title="Introduction" className="demo">
           <h1>Ramis.js</h1>
           <p>
-            Use <Highlight>← and →</Highlight> to move. Press F for fullscreen.
+            Use <Highlight>← and →</Highlight> to move. This deck uses G for
+            fullscreen and disables the Home shortcut.
           </p>
           <p>
             In fullscreen, press N to toggle navigation and T to toggle
@@ -655,7 +658,7 @@ export function App() {
             text, P to underline it, or E to erase a saved mark.
           </p>
           <p>
-            Use Undo, Redo, or Clear in the tools toolbar. Press F or resize the
+            Use Undo, Redo, or Clear in the tools toolbar. Press G or resize the
             window to check that your marks stay aligned.
           </p>
           <Status />

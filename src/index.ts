@@ -4,7 +4,10 @@ import './styles/index.css'
 export const version: string = packageVersion
 
 export { Presentation } from './react/presentation/Presentation.js'
-export type { PresentationProps } from './react/presentation/Presentation.js'
+export type {
+  PresentationKeyboardShortcuts,
+  PresentationProps,
+} from './react/presentation/Presentation.js'
 export type {
   EraserOptions,
   HighlighterOptions,

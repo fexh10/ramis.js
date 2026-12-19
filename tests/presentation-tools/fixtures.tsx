@@ -1,15 +1,17 @@
 import { DetailPanel, InfoTrigger, Presentation, Slide } from '../../src'
-import type { PresentationToolsOptions } from '../../src'
+import type { PresentationProps, PresentationToolsOptions } from '../../src'
 
 export function Deck({
   tools,
   onAction,
+  keyboardShortcuts,
 }: {
   tools?: PresentationToolsOptions
   onAction?: () => void
+  keyboardShortcuts?: PresentationProps['keyboardShortcuts']
 }) {
   return (
-    <Presentation tools={tools}>
+    <Presentation tools={tools} keyboardShortcuts={keyboardShortcuts}>
       <Slide id="one" title="First">
         <p>Slide copy</p>
         <button onClick={onAction}>Interactive content</button>
