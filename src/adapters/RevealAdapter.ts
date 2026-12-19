@@ -69,10 +69,16 @@ export class RevealAdapter implements PresentationEngine {
   private state = initialState
   private listeners = new Set<(state: EngineSnapshot) => void>()
 
-  initialize(viewport: HTMLElement, config: EngineConfig) {
-    if (!this.lifecycle.canInitialize()) return Promise.resolve()
+  async initialize(viewport: HTMLElement, config: EngineConfig) {
+    if (!this.lifecycle.canInitialize()) return
     this.settings = config
-    return this.lifecycle.initialize(viewport, config)
+    try {
+      await this.lifecycle.initialize(viewport, config)
+    } catch (error) {
+      if (this.lifecycle.isDisposed) return
+      this.destroy()
+      throw error
+    }
   }
 
   configure(settings: EngineSettings) {
@@ -196,6 +202,7 @@ export class RevealAdapter implements PresentationEngine {
   }
 
   subscribe(listener: (state: EngineSnapshot) => void) {
+    if (this.lifecycle.isDisposed) return () => {}
     this.listeners.add(listener)
     return () => {
       this.listeners.delete(listener)
@@ -239,7 +246,7 @@ export class RevealAdapter implements PresentationEngine {
 
   destroy() {
     this.listeners.clear()
-    this.lifecycle.destroy()
     this.state = initialState
+    this.lifecycle.destroy()
   }
 }

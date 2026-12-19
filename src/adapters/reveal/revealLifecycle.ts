@@ -12,6 +12,7 @@ import {
   type RevealSlides,
 } from './revealSlides'
 import type { RevealReconciliation } from './revealReconciliation'
+import { RevealStartup } from './revealStartup'
 
 type LifecycleHooks = {
   settings: () => EngineSettings
@@ -32,6 +33,8 @@ export class RevealLifecycle {
   private motion?: MediaQueryList
   private animationSheet?: HTMLStyleElement
   private progress?: RevealProgress
+  private viewport?: HTMLElement
+  private startup?: RevealStartup
   contentObserver?: MutationObserver
   private restoreViewportQueries?: () => void
   private initialNavigation?: (event: Event) => void
@@ -52,11 +55,16 @@ export class RevealLifecycle {
     return !this.disposed && !this.reconciliation.canvas
   }
 
+  get isDisposed() {
+    return this.disposed
+  }
+
   private clampIndex(index: number) {
     return Math.max(0, Math.min(index, this.slideCollection.slides.length - 1))
   }
-  private configureMotion = () =>
-    this.hooks.configureMotion(!!this.motion?.matches)
+  private configureMotion = () => {
+    if (!this.disposed) this.hooks.configureMotion(!!this.motion?.matches)
+  }
   private scopeAutoAnimate = (event: Event & { sheet?: HTMLStyleElement }) => {
     const viewport = this.reconciliation.deck?.getRevealElement()
     if (!viewport || event.target !== viewport || !event.sheet) return
@@ -74,7 +82,10 @@ export class RevealLifecycle {
       : 0
     this.slideCollection.refreshSlides(this.reconciliation.canvas)
     this.hooks.slidesDiscovered()
-    this.contentObserver = new MutationObserver(this.hooks.contentChanged)
+    if (this.disposed) return
+    this.contentObserver = new MutationObserver((records, observer) => {
+      if (!this.disposed) this.hooks.contentChanged(records, observer)
+    })
     this.contentObserver.observe(canvas, {
       subtree: true,
       childList: true,
@@ -86,6 +97,7 @@ export class RevealLifecycle {
     if (this.disposed || this.reconciliation.deck) return
 
     this.slideCollection.refreshSlides(this.reconciliation.canvas)
+    this.viewport = viewport
     canvas.classList.add('slides')
     this.restoreViewportQueries = scopeRevealViewport(viewport)
     viewport.setAttribute('data-ramis-deck', String(++deckCount))
@@ -129,7 +141,7 @@ export class RevealLifecycle {
     this.initialNavigation = (
       event: Event & { indexh?: number; indexv?: number },
     ) => {
-      if (event.target !== viewport) return
+      if (this.disposed || event.target !== viewport) return
       deck.off('beforeslidechange', this.initialNavigation!)
       this.initialNavigation = undefined
       const index = this.clampIndex(this.reconciliation.initialIndex)
@@ -141,12 +153,14 @@ export class RevealLifecycle {
     }
     deck.on('beforeslidechange', this.initialNavigation)
     this.slideCollection.starting = true
-    const ready = deck.initialize()
+    this.startup = new RevealStartup()
+    const ready = this.startup.initialize(deck, viewport)
     // Reveal merges URL parameters during initialize, before its async startup.
-    deck.configure(options)
+    if (!this.disposed) deck.configure(options)
     await ready
-    this.slideCollection.starting = false
     if (this.disposed) return
+    this.startup = undefined
+    this.slideCollection.starting = false
 
     // Reveal renders a hash link, but Ramis keeps hash navigation disabled.
     viewport.querySelector(':scope > .slide-number')?.setAttribute('inert', '')
@@ -166,45 +180,61 @@ export class RevealLifecycle {
   }
 
   destroy() {
+    if (this.disposed) return
     this.disposed = true
     this.progress?.destroy()
     this.progress = undefined
     this.motion?.removeEventListener('change', this.configureMotion)
+    this.motion = undefined
     this.contentObserver?.disconnect()
-    if (this.reconciliation.deck) {
-      this.reconciliation.deck.off('autoanimate', this.scopeAutoAnimate)
-      this.reconciliation.deck.off('slidechanged', this.hooks.slideChanged)
-      this.reconciliation.deck.off('fragmentshown', this.hooks.fragmentChanged)
-      this.reconciliation.deck.off('fragmenthidden', this.hooks.fragmentChanged)
-      this.reconciliation.deck.off('sync', this.hooks.backgroundsSynced)
-      if (this.initialNavigation)
-        this.reconciliation.deck.off(
-          'beforeslidechange',
-          this.initialNavigation,
-        )
-      const viewport = this.reconciliation.deck.getRevealElement()
-      const canvas = this.reconciliation.deck.getSlidesElement()
-      const transition = this.reconciliation.deck.getConfig().transition
-      stopBackgroundVideos(this.reconciliation.deck)
-      // Configuring Reveal resets its active animation and removes its sheet.
-      this.slideCollection.withSlideQueries(() => {
-        if (this.animationSheet?.isConnected)
-          this.reconciliation.deck?.configure({ autoAnimate: false })
-        this.reconciliation.deck?.destroy()
-      })
-      if (transition) viewport?.classList.remove(transition)
-      viewport?.removeAttribute('data-ramis-deck')
-      viewport?.classList.remove(
-        'has-parallax-background',
-        'has-dark-background',
-        'has-light-background',
-      )
-      canvas?.classList.remove('slides')
-    }
-    this.restoreViewportQueries?.()
-    this.slideCollection.destroy()
-    this.reconciliation.visibleFragments.clear()
-    this.animationSheet = undefined
+    this.contentObserver = undefined
+    const { deck, canvas } = this.reconciliation
+    const viewport = this.viewport
     this.reconciliation.deck = undefined
+    try {
+      if (deck && viewport && canvas) {
+        this.startup?.cancel(deck, viewport, canvas)
+        deck.off('autoanimate', this.scopeAutoAnimate)
+        deck.off('slidechanged', this.hooks.slideChanged)
+        deck.off('fragmentshown', this.hooks.fragmentChanged)
+        deck.off('fragmenthidden', this.hooks.fragmentChanged)
+        deck.off('sync', this.hooks.backgroundsSynced)
+        if (this.initialNavigation)
+          deck.off('beforeslidechange', this.initialNavigation)
+        stopBackgroundVideos(deck)
+        this.slideCollection.withSlideQueries(() => {
+          // Configuring Reveal resets its active animation and removes its sheet.
+          try {
+            if (this.animationSheet?.isConnected)
+              deck.configure({ autoAnimate: false })
+          } finally {
+            deck.destroy()
+          }
+        })
+      }
+    } finally {
+      if (viewport) {
+        const transition = deck?.getConfig().transition
+        if (transition) viewport.classList.remove(transition)
+        viewport.removeAttribute('data-ramis-deck')
+        viewport.classList.remove(
+          'reveal-viewport',
+          'has-parallax-background',
+          'has-dark-background',
+          'has-light-background',
+        )
+        canvas?.classList.remove('slides', 'no-transition')
+      }
+      this.restoreViewportQueries?.()
+      this.restoreViewportQueries = undefined
+      this.slideCollection.starting = false
+      this.slideCollection.destroy()
+      this.reconciliation.canvas = undefined
+      this.reconciliation.visibleFragments.clear()
+      this.animationSheet = undefined
+      this.initialNavigation = undefined
+      this.startup = undefined
+      this.viewport = undefined
+    }
   }
 }

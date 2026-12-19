@@ -71,6 +71,29 @@ async function mount(start = 0) {
   return { ...view, root, output }
 }
 
+test('StrictMode releases each native deck when unmounted and remounted', async () => {
+  const added = vi.spyOn(window, 'addEventListener')
+  const removed = vi.spyOn(window, 'removeEventListener')
+  const layouts = () =>
+    added.mock.calls
+      .filter(([type]) => type === 'load')
+      .map(([, layout]) => layout)
+  const first = await mount(1)
+  expect(layouts()).toHaveLength(1)
+  const viewport = first.root.querySelector('.ramis-viewport')!
+  first.unmount()
+  expect(removed).toHaveBeenCalledWith('load', layouts()[0], false)
+  expect(viewport.hasAttribute('data-ramis-deck')).toBe(false)
+  expect(viewport.querySelector('.backgrounds')).toBeNull()
+
+  const second = await mount(2)
+  expect(second.output).toHaveTextContent('ready 2/3')
+  expect(layouts()).toHaveLength(2)
+  expect(removed).not.toHaveBeenCalledWith('load', layouts()[1], false)
+  second.unmount()
+  expect(removed).toHaveBeenCalledWith('load', layouts()[1], false)
+})
+
 test('reads slide metadata and follows the focused presentation only', async () => {
   const a = await mount(1)
   const b = await mount()
