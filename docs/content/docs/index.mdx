@@ -1,0 +1,42 @@
+---
+title: Introduction
+description: Code-first interactive presentations with React.
+---
+
+Ramis.js is a React and TypeScript library for building slide-based presentations with interactive content.
+
+It combines a declarative component API with the Reveal.js presentation engine. Use normal React components inside slides, or add built-in tools such as tabs, carousels, contextual detail panels, and annotations.
+
+## Project status
+
+Ramis.js is in pre-release development at version **0.2.0** and is **not yet published on npm**. Its API may change before v1.0.0.
+
+## Local installation
+
+From the [source repository](https://github.com/fexh10/ramis.js), build the package:
+
+```bash
+npm ci
+npm run build
+npm pack
+```
+
+Install the generated `ramisjs-0.2.0.tgz` archive in your React project.
+
+## Your first presentation
+
+```tsx
+import { Presentation, Slide } from 'ramisjs';
+import 'ramisjs/styles.css';
+
+export default function App() {
+  return (
+    <Presentation slideNumber="c/t" progress>
+      <Slide><h1>Hello, Ramis.js!</h1></Slide>
+      <Slide><h2>Built with React.</h2></Slide>
+    </Presentation>
+  );
+}
+```
+
+Explore additional examples in the [playground](https://github.com/fexh10/ramis.js/tree/main/playground). The full component and API reference will be added in later documentation phases.

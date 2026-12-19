@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+:root, .dark {
+  color-scheme: dark;
+  --color-fd-background: #09090b;
+  --color-fd-foreground: #fafafa;
+  --color-fd-card: #111113;
+  --color-fd-popover: #111113;
+  --color-fd-muted: #18181b;
+  --color-fd-muted-foreground: #a1a1aa;
+  --color-fd-border: #27272a;
+  --color-fd-primary: #22c55e;
+  --color-fd-primary-foreground: #052e16;
+}
+
+html { background: #09090b; }
+body { min-height: 100vh; }
+a { text-underline-offset: 3px; }
