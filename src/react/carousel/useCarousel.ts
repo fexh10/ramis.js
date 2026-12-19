@@ -6,6 +6,7 @@ import {
   useCarouselPlayback,
 } from './useCarouselAutoplay.js'
 import { subscribeCarouselEvents } from './carouselEvents.js'
+import { useCarouselResize } from './useCarouselResize.js'
 import {
   syncCarouselVisibility,
   useCarouselVisibility,
@@ -72,7 +73,8 @@ export function useCarousel({
     },
     [region],
   )
-  const watchResize = useCallback(() => interaction.current.visible, [])
+  const isVisible = useCallback(() => interaction.current.visible, [])
+  const resize = useCarouselResize(isVisible)
   const {
     plugins,
     reducedMotion,
@@ -88,9 +90,10 @@ export function useCarousel({
       loop,
       watchDrag: draggable && count > 1 && watchDrag,
       watchFocus: false,
-      watchResize: typeof ResizeObserver === 'function' && watchResize,
+      // Embla 8.6 can observe targets in a queued frame after teardown.
+      watchResize: false,
     },
-    plugins,
+    [resize, ...plugins],
   )
   const reconcile = useCarouselPlayback(
     api,
