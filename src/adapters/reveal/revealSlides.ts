@@ -1,4 +1,4 @@
-import type { MountedSlide } from '../core/presentation'
+import type { MountedSlide } from '../../core/presentation'
 
 export const slideRoot = 'section[data-ramis-slide]'
 
@@ -138,5 +138,67 @@ export function scopeRevealSlide(slide: HTMLElement, querying: () => boolean) {
   return () => {
     delete (slide as Partial<HTMLElement>).querySelector
     delete (slide as Partial<HTMLElement>).querySelectorAll
+  }
+}
+
+export class RevealSlides {
+  slides: readonly MountedSlide[] = []
+  starting = false
+  private slideQueries = new Map<HTMLElement, () => void>()
+  private queryingSlides = false
+
+  withSlideQueries<T>(run: () => T): T {
+    const previous = this.queryingSlides
+    this.queryingSlides = true
+    try {
+      return run()
+    } finally {
+      this.queryingSlides = previous
+    }
+  }
+
+  refreshSlides(canvas: HTMLElement | undefined) {
+    const previous = new Map(this.slides.map((slide) => [slide.element, slide]))
+    const slides = Array.from(
+      canvas?.querySelectorAll<HTMLElement>(`:scope > ${slideRoot}`) ?? [],
+      (element) => {
+        if (!this.slideQueries.has(element)) {
+          this.slideQueries.set(
+            element,
+            scopeRevealSlide(
+              element,
+              () => this.starting || this.queryingSlides,
+            ),
+          )
+        }
+        const id = element.getAttribute('id') ?? undefined
+        const title = element.getAttribute('aria-label') ?? undefined
+        const existing = previous.get(element)
+        previous.delete(element)
+        if (
+          existing &&
+          existing.metadata.id === id &&
+          existing.metadata.title === title
+        )
+          return existing
+        const key = element.getAttribute('data-ramis-slide')!
+        return { element, key, metadata: { id, title } }
+      },
+    )
+    for (const element of previous.keys()) {
+      this.slideQueries.get(element)?.()
+      this.slideQueries.delete(element)
+    }
+    if (
+      slides.length !== this.slides.length ||
+      slides.some((slide, index) => slide !== this.slides[index])
+    )
+      this.slides = slides
+  }
+
+  destroy() {
+    for (const restore of this.slideQueries.values()) restore()
+    this.slideQueries.clear()
+    this.slides = []
   }
 }
