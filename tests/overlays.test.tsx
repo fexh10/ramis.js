@@ -132,7 +132,7 @@ test.each(['embedded', 'fullscreen'])(
     expect(screen.getByLabelText('First')).toHaveClass('present')
 
     if (mode === 'fullscreen') {
-      screen.getByRole('button', { name: 'Next slide' }).focus()
+      screen.getByRole('button', { name: 'Next step' }).focus()
       Object.defineProperty(document, 'fullscreenElement', {
         configurable: true,
         value: root,
@@ -679,7 +679,7 @@ test('custom handlers can cancel activation and panel controls can consume Escap
   )
   await waitFor(() =>
     expect(
-      screen.getByLabelText('Next slide').closest('.ramis-root'),
+      screen.getByLabelText('Next step').closest('.ramis-root'),
     ).toHaveAttribute('aria-busy', 'false'),
   )
   fireEvent.click(screen.getByText('Cancel'))

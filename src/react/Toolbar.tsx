@@ -151,9 +151,9 @@ export function Toolbar({
     >
       <button
         type="button"
-        aria-label="Previous slide"
+        aria-label="Previous step"
         data-ramis-tooltip={shortcutTooltip(
-          'Previous slide',
+          'Previous step',
           shortcutHints,
           'previous',
         )}
@@ -168,12 +168,8 @@ export function Toolbar({
       />
       <button
         type="button"
-        aria-label="Next slide"
-        data-ramis-tooltip={shortcutTooltip(
-          'Next slide',
-          shortcutHints,
-          'next',
-        )}
+        aria-label="Next step"
+        data-ramis-tooltip={shortcutTooltip('Next step', shortcutHints, 'next')}
         disabled={!canNext}
         onClick={next}
       >

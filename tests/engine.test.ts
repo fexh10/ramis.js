@@ -305,7 +305,7 @@ test.each(['h.v', 'h/v'] as const)(
   },
 )
 
-test('native progress seeks across the visible bar inside an offset viewport', async () => {
+test('native progress seeks across the visible bar and synchronizes its accessible value', async () => {
   const { viewport, engine, ready } = setup({
     slideNumber: false,
     progress: true,
@@ -328,11 +328,15 @@ test('native progress seeks across the visible bar inside an offset viewport', a
       fill.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX }))
       expect(engine.getState().currentIndex).toBe(currentIndex)
       expect(fill.style.transform).toBe(`scaleX(${scale})`)
+      expect(progress.getAttribute('aria-valuenow')).toBe(
+        String(currentIndex + 1),
+      )
     }
 
     progress.getBoundingClientRect = () => new DOMRect(65, 95, 120, 5)
     fill.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 141 }))
     expect(engine.getState().currentIndex).toBe(1)
+    expect(progress.getAttribute('aria-valuetext')).toBe('Slide 2 of 3')
   } finally {
     engine.destroy()
   }

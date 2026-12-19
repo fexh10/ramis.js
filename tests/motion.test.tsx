@@ -97,8 +97,8 @@ test('steps in both directions with keyboard and toolbar and keeps direct jumps 
   const ui = within(root)
   const button = (name: string) => ui.getByRole('button', { name })
   const counter = button('Edit slide number, current slide 1')
-  const previous = button('Previous slide')
-  const next = button('Next slide')
+  const previous = button('Previous step')
+  const next = button('Next step')
   const number = root.querySelector('.slide-number')
   const progress = root.querySelector<HTMLElement>('.progress > span')!
   const client = ui.getByText('Client')

@@ -86,6 +86,7 @@ export class RevealAdapter implements PresentationEngine {
   configure(settings: EngineSettings) {
     if (sameRevealSettings(this.settings, settings)) return
     this.settings = settings
+    this.updateProgress()
     this.configureDeck(revealSettings(settings))
   }
 
@@ -142,6 +143,7 @@ export class RevealAdapter implements PresentationEngine {
 
   setBackgroundInteraction(blocked: boolean) {
     this.backgroundInteractionBlocked = blocked
+    this.updateProgress()
     updateBackgroundInteraction(
       this.reconciliation.deck,
       this.backgroundInteractionBlocked,
@@ -208,7 +210,17 @@ export class RevealAdapter implements PresentationEngine {
 
   private publish(state: EngineSnapshot) {
     this.state = state
+    this.updateProgress()
     this.listeners.forEach((listener) => listener(this.state))
+  }
+
+  private updateProgress() {
+    this.lifecycle.updateProgress(
+      this.state,
+      this.state.isReady &&
+        !!this.settings?.progress &&
+        !this.backgroundInteractionBlocked,
+    )
   }
 
   getState() {

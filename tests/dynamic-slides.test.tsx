@@ -127,7 +127,7 @@ test('retains the active slide and React state across append, insert and reorder
   await waitFor(() => expect(number(root)).toHaveTextContent('5 / 5'))
   expect(active(root)).toBe(slide)
   expect(ui.getByRole('button', { name: 'B count 1' })).toBe(count)
-  expect(ui.getByRole('button', { name: 'Next slide' })).toBeDisabled()
+  expect(ui.getByRole('button', { name: 'Next step' })).toBeDisabled()
 
   rerender(<Deck names={['D', 'X', 'A', 'C']} />)
   await waitFor(() => expect(active(root)).toHaveAttribute('id', 'C'))
@@ -184,7 +184,7 @@ test('uses mounted slides from custom components and nested groups without consu
   )
   fireEvent.keyDown(root, { key: 'ArrowRight' })
   expect(active(root)).toHaveAttribute('id', 'Last')
-  expect(ui.getByRole('button', { name: 'Next slide' })).toBeDisabled()
+  expect(ui.getByRole('button', { name: 'Next step' })).toBeDisabled()
 })
 
 function DynamicFragments() {
@@ -216,8 +216,8 @@ test('reconciles added and removed fragments on the final slide without advancin
   )
   const root = await ready(container)
   const ui = within(root)
-  const next = ui.getByRole('button', { name: 'Next slide' })
-  const previous = ui.getByRole('button', { name: 'Previous slide' })
+  const next = ui.getByRole('button', { name: 'Next step' })
+  const previous = ui.getByRole('button', { name: 'Previous step' })
   const add = ui.getByRole('button', { name: 'Add a step' })
   const remove = ui.getByRole('button', { name: 'Remove a step' })
   expect(next).toBeDisabled()
@@ -282,7 +282,7 @@ test('supports an initially empty deck and reuses the engine after clearing and 
   const indicator = number(root)
   expect(root).toHaveAttribute('data-ramis-empty')
   expect(indicator).toBeEmptyDOMElement()
-  expect(ui.getByRole('button', { name: 'Next slide' })).toBeDisabled()
+  expect(ui.getByRole('button', { name: 'Next step' })).toBeDisabled()
   expect(ui.getByRole('button', { name: 'Go to slide' })).toBeDisabled()
   expect(active(root)).toBeNull()
 
@@ -293,7 +293,7 @@ test('supports an initially empty deck and reuses the engine after clearing and 
   await waitFor(() => expect(root).toHaveAttribute('data-ramis-empty'))
   expect(state(root)).toHaveTextContent('1 · empty ·')
   expect(root.querySelectorAll('.slide-background')).toHaveLength(0)
-  expect(ui.getByRole('button', { name: 'Previous slide' })).toBeDisabled()
+  expect(ui.getByRole('button', { name: 'Previous step' })).toBeDisabled()
 
   rerender(<Deck names={['D', 'E']} initialSlide={1} />)
   await waitFor(() => expect(active(root)).toHaveAttribute('id', 'D'))

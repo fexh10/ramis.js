@@ -74,7 +74,14 @@
     --ramis-progress-color,
     var(--ramis-active-slide-accent, var(--ramis-accent-color, #7898ce))
   );
+}
+.ramis-viewport > .progress[role='slider'] {
   cursor: pointer;
+}
+.ramis-viewport > .progress[role='slider']:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--ramis-toolbar-focus, #4276ce);
+  outline-offset: -1px;
 }
 /* Bridge the slide's color locally so rules on the native indicator can still override it. */
 @layer ramis-indicators {

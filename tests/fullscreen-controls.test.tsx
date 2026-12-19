@@ -113,7 +113,7 @@ test('N and T toggle independently, keep open controls visible, and preserve the
   const nav = main(root)!
   expect(nav).toBeVisible()
   expect(tools(root)).toBeNull()
-  expect(button(root, 'Next slide')).toBeEnabled()
+  expect(button(root, 'Next step')).toBeEnabled()
   expect(button(root, 'Exit fullscreen')).toBeEnabled()
   expect(key(root, 'n', { repeat: true })).toBe(true)
   expect(main(root)).toBe(nav)

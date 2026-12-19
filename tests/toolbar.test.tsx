@@ -8,7 +8,7 @@ import {
   waitFor,
 } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { Presentation, Slide } from '../src'
+import { Fragment, Presentation, Slide } from '../src'
 
 afterEach(() => {
   cleanup()
@@ -29,7 +29,7 @@ const button = (name: string) => screen.getByRole('button', { name })
 
 async function mount() {
   const view = render(deck())
-  await waitFor(() => expect(button('Next slide')).toBeEnabled())
+  await waitFor(() => expect(button('Next step')).toBeEnabled())
   return {
     ...view,
     root: view.container.querySelector<HTMLElement>('.ramis-root')!,
@@ -39,8 +39,10 @@ async function mount() {
 
 test('default controls follow engine readiness, boundaries and shortcuts', async () => {
   const { container } = render(deck())
-  const previous = button('Previous slide')
-  const next = button('Next slide')
+  const previous = button('Previous step')
+  const next = button('Next step')
+  expect(previous).toHaveAttribute('data-ramis-tooltip', 'Previous step (←)')
+  expect(next).toHaveAttribute('data-ramis-tooltip', 'Next step (→)')
   expect(next).toBeDisabled()
   expect(button('Go to slide')).toBeDisabled()
   await waitFor(() => expect(next).toBeEnabled())
@@ -53,6 +55,30 @@ test('default controls follow engine readiness, boundaries and shortcuts', async
   fireEvent.keyDown(container.firstElementChild!, { key: 'End' })
   expect(button('Edit slide number, current slide 3')).toHaveTextContent('3')
   expect(next).toBeDisabled()
+})
+
+test('step buttons reveal and hide fragments before changing slides', async () => {
+  render(
+    <Presentation>
+      <Slide>
+        <Fragment>Reveal me</Fragment>
+      </Slide>
+      <Slide title="Second" />
+    </Presentation>,
+  )
+  const fragment = screen.getByText('Reveal me')
+  const next = button('Next step')
+  const previous = button('Previous step')
+  await waitFor(() => expect(next).toBeEnabled())
+
+  fireEvent.click(next)
+  expect(fragment).toHaveClass('visible')
+  expect(button('Edit slide number, current slide 1')).toBeEnabled()
+  fireEvent.click(previous)
+  expect(fragment).not.toHaveClass('visible')
+  fireEvent.click(next)
+  fireEvent.click(next)
+  expect(button('Edit slide number, current slide 2')).toBeEnabled()
 })
 
 test('removing the toolbar leaves only the viewport and keeps navigation live', async () => {
@@ -181,7 +207,7 @@ test('menu keys and the T shortcut switch panels while preserving focus and tool
 test('fullscreen removes controls, closes menus and preserves the slide tree and shortcuts', async () => {
   const { root, trigger, rerender } = await mount()
   const viewport = root.firstElementChild
-  fireEvent.click(button('Next slide'))
+  fireEvent.click(button('Next step'))
   const enter = vi.fn()
   const exit = vi.fn()
   Object.assign(root, { requestFullscreen: enter })
@@ -241,7 +267,7 @@ test('counter selects the current number and commits one-based input', async () 
   fireEvent.change(input, { target: { value: '3' } })
   fireEvent.keyDown(input, { key: 'Enter' })
   expect(button('Edit slide number, current slide 3')).toHaveFocus()
-  expect(button('Next slide')).toBeDisabled()
+  expect(button('Next step')).toBeDisabled()
 })
 
 test('invalid input keeps the editor open without changing slides', async () => {
@@ -255,7 +281,7 @@ test('invalid input keeps the editor open without changing slides', async () => 
     expect(input).toHaveAccessibleDescription(
       'Enter a whole number from 1 to 3.',
     )
-    expect(button('Previous slide')).toBeDisabled()
+    expect(button('Previous step')).toBeDisabled()
   }
   fireEvent.change(input, { target: { value: '2' } })
   expect(input).toBeValid()

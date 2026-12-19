@@ -1,6 +1,10 @@
 import type { RevealConfig } from 'reveal.js'
 import { resolveDimensions } from '../../core/presentation'
-import type { EngineConfig, EngineSettings } from '../../core/presentation'
+import type {
+  EngineConfig,
+  EngineSettings,
+  EngineState,
+} from '../../core/presentation'
 import { revealSettings } from './revealConfig'
 import { sortFragments } from './revealFragments'
 import { scopeAutoAnimate } from './revealAutoAnimate'
@@ -177,6 +181,10 @@ export class RevealLifecycle {
     deck.on('fragmentshown', this.hooks.fragmentChanged)
     deck.on('fragmenthidden', this.hooks.fragmentChanged)
     this.hooks.ready(this.contentObserver.takeRecords())
+  }
+
+  updateProgress(state: EngineState, available: boolean) {
+    this.progress?.update(state.currentIndex, state.totalSlides, available)
   }
 
   destroy() {

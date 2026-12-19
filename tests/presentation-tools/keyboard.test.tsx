@@ -63,9 +63,9 @@ test('remaps, disables and resolves collisions per deck in a fixed order', async
   expect(key(root, 'k', { ctrlKey: true })).toBe(false)
   expect(key(root, 'J')).toBe(false)
   expect(key(other, 'ArrowRight', { shiftKey: true })).toBe(false)
-  expect(button(root, 'Next slide')).toHaveAttribute(
+  expect(button(root, 'Next step')).toHaveAttribute(
     'data-ramis-tooltip',
-    'Next slide (Control+K)',
+    'Next step (Control+K)',
   )
 
   rerender(
@@ -170,7 +170,7 @@ test('fullscreen remaps and global disabling leave native keys and controls avai
   expect(button(root, 'Panel action')).toHaveFocus()
   expect(key(button(root, 'Panel action'), 'Escape')).toBe(true)
   expect(button(root, 'More information')).toHaveFocus()
-  fireEvent.click(button(root, 'Next slide'))
+  fireEvent.click(button(root, 'Next step'))
   expect(button(root, 'Edit slide number, current slide 2')).toBeInTheDocument()
 })
 

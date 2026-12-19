@@ -73,7 +73,7 @@ test('laser accepts only a primary gesture, draws connected samples, and clears 
   draw(surface, 'touch')
   act(() => vi.advanceTimersByTime(20))
   context.clearRect.mockClear()
-  fireEvent.click(button(root, 'Next slide'))
+  fireEvent.click(button(root, 'Next step'))
   expect(context.clearRect).toHaveBeenCalled()
   expect(button(root, 'Undo annotation')).toBeDisabled()
 })

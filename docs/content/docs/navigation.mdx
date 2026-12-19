@@ -15,6 +15,12 @@ Focus the presentation to use its keyboard shortcuts. The default navigation bin
 | N | Toggle navigation in fullscreen |
 | T | Toggle presenter tools |
 
+## Slide progress
+
+When `progress` is enabled and the presentation has at least two slides, click the bar to jump to a slide or Tab to the **Slide progress** slider. While it has focus, Right or Up moves to the next slide and Left or Down moves to the previous slide. Home and End jump to the first and last slide. The slider announces the current slide’s position, such as “Slide 2 of 5”.
+
+The slider moves directly between slides, skipping fragment steps. Its keys work independently of the deck’s shortcut configuration. The slider is available in embedded mode and fullscreen. It is unavailable while a dialog is open or a drawing tool is active.
+
 ## Programmatic navigation
 
 The usePresentation hook is available to components rendered inside Presentation. It exposes readiness, slide indices, fragment state and navigation actions.
