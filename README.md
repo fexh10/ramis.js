@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.0-16a34a" alt="Version 0.1.0" />
+  <a href="https://www.npmjs.com/package/ramisjs"><img src="https://img.shields.io/npm/v/ramisjs?color=16a34a" alt="npm version" /></a>
   <img src="https://img.shields.io/badge/React-18%20%7C%2019-61dafb" alt="React 18 and 19" />
   <img src="https://img.shields.io/badge/TypeScript-ready-3178c6" alt="TypeScript" />
   <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT License" />
