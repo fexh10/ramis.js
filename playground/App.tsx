@@ -139,10 +139,36 @@ function Status() {
   )
 }
 
+function DynamicUpdates({
+  extraSlide,
+  toggleSlide,
+}: {
+  extraSlide: boolean
+  toggleSlide: () => void
+}) {
+  const [extraStep, setExtraStep] = useState(false)
+  return (
+    <>
+      <div className="demo-actions">
+        <button onClick={toggleSlide}>
+          {extraSlide ? 'Remove slide' : 'Insert slide before this one'}
+        </button>
+        <button onClick={() => setExtraStep(!extraStep)}>
+          {extraStep ? 'Remove fragment' : 'Add fragment'}
+        </button>
+      </div>
+      {extraStep && (
+        <Fragment>This fragment was added during the presentation.</Fragment>
+      )}
+    </>
+  )
+}
+
 export function App() {
   const container = useRef<HTMLElement>(null)
   const [transition, setTransition] = useState<Transition>('none')
   const [showThemes, setShowThemes] = useState(false)
+  const [extraSlide, setExtraSlide] = useState(false)
   useEffect(() => {
     container.current?.querySelector<HTMLElement>('.ramis-root')?.focus()
   }, [showThemes])
@@ -558,6 +584,12 @@ export function App() {
             </BackgroundNote>
           </Slide>
         </SlideGroup>
+        {extraSlide && (
+          <Slide id="inserted-demo" title="Inserted slide" className="demo">
+            <h2>Inserted slide</h2>
+            <p>This slide was added without moving the active slide.</p>
+          </Slide>
+        )}
         <Slide
           id="annotation-demo"
           title="Presentation state"
@@ -573,6 +605,10 @@ export function App() {
             window to check that your marks stay aligned.
           </p>
           <Status />
+          <DynamicUpdates
+            extraSlide={extraSlide}
+            toggleSlide={() => setExtraSlide((shown) => !shown)}
+          />
         </Slide>
       </Presentation>
     </main>

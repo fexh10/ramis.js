@@ -15,7 +15,7 @@ import { bindPointerGesture } from './pointerGesture'
 
 export interface SurfaceOptions {
   slide: AnnotationSlide
-  slideIndex: number
+  slideElement: HTMLElement
   tool: PresentationTool
   suspended: boolean
   fullscreen: boolean
@@ -188,11 +188,9 @@ export function createAnnotationSurface(
     )
   }
 
-  function watchSlideTransition(index: number) {
+  function watchSlideTransition(section: HTMLElement) {
     stopWatchingTransition?.()
     stopWatchingTransition = undefined
-    const section = slideCanvas.children.item(index)
-    if (!section) return
     const phase = section.getAttribute('data-auto-animate')
     const targets =
       phase === 'running'
@@ -377,7 +375,7 @@ export function createAnnotationSurface(
   })
   // Reveal starts Auto-Animate on the next frame after the slide changes.
   const motionObserver = new MutationObserver(() => {
-    if (options) watchSlideTransition(options.slideIndex)
+    if (options) watchSlideTransition(options.slideElement)
   })
 
   let resolution: MediaQueryList | undefined
@@ -398,7 +396,7 @@ export function createAnnotationSurface(
       const slideChanged =
         !options ||
         next.slide !== options.slide ||
-        next.slideIndex !== options.slideIndex
+        next.slideElement !== options.slideElement
       if (
         slideChanged ||
         next.tool !== options?.tool ||
@@ -408,13 +406,11 @@ export function createAnnotationSurface(
         resetInput()
         if (slideChanged) {
           motionObserver.disconnect()
-          watchSlideTransition(next.slideIndex)
-          const section = slideCanvas.children.item(next.slideIndex)
-          if (section)
-            motionObserver.observe(section, {
-              attributes: true,
-              attributeFilter: ['data-auto-animate'],
-            })
+          watchSlideTransition(next.slideElement)
+          motionObserver.observe(next.slideElement, {
+            attributes: true,
+            attributeFilter: ['data-auto-animate'],
+          })
         }
         options = next
         paintAnnotations()

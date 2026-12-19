@@ -47,6 +47,7 @@ export function Fragment({
     as,
     {
       className: ['fragment', effect, className].filter(Boolean).join(' '),
+      'data-ramis-fragment': index ?? '',
       'data-fragment-index': index,
       style,
     },

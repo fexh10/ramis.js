@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { fireEvent, render, within } from '@testing-library/react'
+import { fireEvent, render, waitFor, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { StrictMode } from 'react'
+import { Presentation, Slide } from '../../src'
 import { Deck } from './fixtures'
 import {
   button,
@@ -16,6 +17,44 @@ import {
 import { setupPresentationTools } from './setup'
 
 const getCanvasMocks = setupPresentationTools()
+
+test('keeps annotations with a keyed slide without an id when its position changes', async () => {
+  function ReorderableDeck({ order }: { order: string[] }) {
+    return (
+      <Presentation>
+        {order.map((title) => (
+          <Slide key={title} title={title} />
+        ))}
+      </Presentation>
+    )
+  }
+  const { container, rerender } = render(
+    <ReorderableDeck order={['A', 'B', 'C']} />,
+  )
+  const root = await ready(container)
+  key(root, 'ArrowRight')
+  key(root, 't')
+  key(root, 'p')
+  draw(surfaceOf(root))
+  const undo = button(root, 'Undo annotation')
+  expect(undo).toBeEnabled()
+
+  rerender(<ReorderableDeck order={['B', 'C', 'A']} />)
+  await waitFor(() =>
+    expect(
+      button(root, 'Edit slide number, current slide 1'),
+    ).toBeInTheDocument(),
+  )
+  expect(root.querySelector('section.present')).toHaveAttribute(
+    'aria-label',
+    'B',
+  )
+  expect(undo).toBeEnabled()
+  key(root, 'ArrowRight')
+  expect(undo).toBeDisabled()
+  key(root, 'ArrowLeft')
+  expect(undo).toBeEnabled()
+})
 
 test('pen, highlighter, grouped erasing, undo, redo and clear work per slide', async () => {
   const { contexts } = getCanvasMocks()

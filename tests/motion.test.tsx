@@ -59,7 +59,7 @@ test('maps optional motion props to native markup and preserves semantic fragmen
   expect(slide).toHaveAttribute('data-auto-animate-restart', '')
   expect(slide).toHaveAttribute('data-transition', 'zoom')
   expect(slide).toHaveAttribute('data-transition-speed', 'slow')
-  expect(plain.getAttributeNames()).toEqual([])
+  expect(plain.getAttributeNames()).toEqual(['data-ramis-slide'])
   const item = getByText('Client').closest('li')
   expect(item).toHaveClass('fragment', 'fade-in', 'example')
   expect(item).toHaveAttribute('data-fragment-index', '0')

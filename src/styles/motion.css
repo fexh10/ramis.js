@@ -10,7 +10,7 @@
     --ramis-deck-transition-speed: 1200ms;
   }
 
-  > .ramis-canvas > section {
+  > .ramis-canvas > section:where([data-ramis-slide]) {
     --ramis-slide-transition-speed: initial;
     --ramis-effect-duration: 800ms;
     transition-property: transform-origin, transform, visibility, opacity;
@@ -32,43 +32,79 @@
   }
 }
 
-.ramis-viewport.fade > .ramis-canvas > section:not([data-transition]),
-.ramis-viewport > .ramis-canvas > section[data-transition='fade'] {
+.ramis-viewport.fade
+  > .ramis-canvas
+  > section:where([data-ramis-slide]):not([data-transition]),
+.ramis-viewport
+  > .ramis-canvas
+  > section:where([data-ramis-slide])[data-transition='fade'] {
   --ramis-effect-duration: 500ms;
   transition-property: opacity;
   transition-timing-function: ease;
 }
-.ramis-viewport.none > .ramis-canvas > section:not([data-transition]),
-.ramis-viewport > .ramis-canvas > section[data-transition='none'] {
+.ramis-viewport.none
+  > .ramis-canvas
+  > section:where([data-ramis-slide]):not([data-transition]),
+.ramis-viewport
+  > .ramis-canvas
+  > section:where([data-ramis-slide])[data-transition='none'] {
   transition: none;
 }
 
-.ramis-viewport.slide > .ramis-canvas > section.past:not([data-transition]),
-.ramis-viewport > .ramis-canvas > section.past[data-transition='slide'] {
+.ramis-viewport.slide
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).past:not([data-transition]),
+.ramis-viewport
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).past[data-transition='slide'] {
   transform: translate(-150%, 0);
 }
-.ramis-viewport.slide > .ramis-canvas > section.future:not([data-transition]),
-.ramis-viewport > .ramis-canvas > section.future[data-transition='slide'] {
+.ramis-viewport.slide
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).future:not([data-transition]),
+.ramis-viewport
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).future[data-transition='slide'] {
   transform: translate(150%, 0);
 }
-.ramis-viewport.convex > .ramis-canvas > section.past:not([data-transition]),
-.ramis-viewport > .ramis-canvas > section.past[data-transition='convex'] {
+.ramis-viewport.convex
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).past:not([data-transition]),
+.ramis-viewport
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).past[data-transition='convex'] {
   transform: translate3d(-100%, 0, 0) rotateY(-90deg) translate3d(-100%, 0, 0);
 }
-.ramis-viewport.convex > .ramis-canvas > section.future:not([data-transition]),
-.ramis-viewport > .ramis-canvas > section.future[data-transition='convex'] {
+.ramis-viewport.convex
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).future:not([data-transition]),
+.ramis-viewport
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).future[data-transition='convex'] {
   transform: translate3d(100%, 0, 0) rotateY(90deg) translate3d(100%, 0, 0);
 }
-.ramis-viewport.concave > .ramis-canvas > section.past:not([data-transition]),
-.ramis-viewport > .ramis-canvas > section.past[data-transition='concave'] {
+.ramis-viewport.concave
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).past:not([data-transition]),
+.ramis-viewport
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).past[data-transition='concave'] {
   transform: translate3d(-100%, 0, 0) rotateY(90deg) translate3d(-100%, 0, 0);
 }
-.ramis-viewport.concave > .ramis-canvas > section.future:not([data-transition]),
-.ramis-viewport > .ramis-canvas > section.future[data-transition='concave'] {
+.ramis-viewport.concave
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).future:not([data-transition]),
+.ramis-viewport
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).future[data-transition='concave'] {
   transform: translate3d(100%, 0, 0) rotateY(-90deg) translate3d(100%, 0, 0);
 }
-.ramis-viewport.zoom > .ramis-canvas > section:not([data-transition]),
-.ramis-viewport > .ramis-canvas > section[data-transition='zoom'] {
+.ramis-viewport.zoom
+  > .ramis-canvas
+  > section:where([data-ramis-slide]):not([data-transition]),
+.ramis-viewport
+  > .ramis-canvas
+  > section:where([data-ramis-slide])[data-transition='zoom'] {
   transition-timing-function: ease;
 
   &.past {
@@ -81,15 +117,21 @@
   }
 }
 
-.ramis-viewport > .ramis-canvas.no-transition > section,
-.ramis-viewport > .ramis-canvas.disable-slide-transitions > section {
+.ramis-viewport
+  > .ramis-canvas.no-transition
+  > section:where([data-ramis-slide]),
+.ramis-viewport
+  > .ramis-canvas.disable-slide-transitions
+  > section:where([data-ramis-slide]) {
   transition: none !important;
 }
-.ramis-viewport > .ramis-canvas.disable-slide-transitions > section {
+.ramis-viewport
+  > .ramis-canvas.disable-slide-transitions
+  > section:where([data-ramis-slide]) {
   transform: none !important;
 }
 
-.ramis-viewport > .ramis-canvas > section .fragment {
+.ramis-viewport > .ramis-canvas > section:where([data-ramis-slide]) .fragment {
   transition: all 0.2s ease;
 
   &:not(.custom) {
@@ -188,12 +230,17 @@
   }
 }
 
-:is(.ramis-viewport > .ramis-canvas > section, .ramis-panel-content)
+:is(
+    .ramis-viewport > .ramis-canvas > section:where([data-ramis-slide]),
+    .ramis-panel-content
+  )
   .fragment:is(.highlight.visible, .highlight-current.current-fragment) {
   color: var(--ramis-highlight-color, #b42332);
 }
 
-.ramis-viewport > .ramis-canvas > section[data-auto-animate] {
+.ramis-viewport
+  > .ramis-canvas
+  > section:where([data-ramis-slide])[data-auto-animate] {
   & [data-auto-animate-target^='unmatched'] {
     will-change: opacity;
   }
@@ -203,10 +250,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ramis-viewport > .ramis-canvas > section,
+  .ramis-viewport > .ramis-canvas > section:where([data-ramis-slide]),
   .ramis-viewport
     > .ramis-canvas
-    > section
+    > section:where([data-ramis-slide])
     :is(.fragment, [data-auto-animate-target]) {
     transition: none !important;
   }

@@ -21,7 +21,7 @@ test.each([
 
 function setup(
   display: EngineDisplayConfig = { slideNumber: false, progress: false },
-  slides = '<section></section><section></section><section></section>',
+  slides = '<section data-ramis-slide="a"></section><section data-ramis-slide="b"></section><section data-ramis-slide="c"></section>',
 ) {
   const viewport = document.createElement('div')
   viewport.innerHTML = '<div>' + slides + '</div>'
@@ -46,14 +46,16 @@ test('the adapter clamps initialization, emits actual changes and releases the d
   await ready
   expect(viewport.classList.contains('fade')).toBe(true)
   expect(viewport.firstElementChild?.getAttribute('style')).toContain('1440px')
-  expect(listener).toHaveBeenCalledWith({
-    currentIndex: 2,
-    totalSlides: 3,
-    isReady: true,
-    canPrevious: true,
-    canNext: false,
-    fragmentRevision: 0,
-  })
+  expect(listener).toHaveBeenCalledWith(
+    expect.objectContaining({
+      currentIndex: 2,
+      totalSlides: 3,
+      isReady: true,
+      canPrevious: true,
+      canNext: false,
+      fragmentRevision: 0,
+    }),
+  )
   engine.next()
   engine.goTo(-1)
   engine.goTo(1.5)
@@ -82,15 +84,12 @@ test('disposing before the async import resolves prevents startup', async () => 
   expect(viewport.querySelector('.slides')).toBeNull()
 })
 
-test.each([
-  ['h.v', '.'],
-  ['h/v', '/'],
-] as const)(
-  'Reveal applies %s to vertical indices',
-  async (slideNumber, separator) => {
+test.each(['h.v', 'h/v'] as const)(
+  'Reveal renders %s with only horizontal indices for Ramis slides',
+  async (slideNumber) => {
     const { viewport, engine, ready } = setup(
       { slideNumber, progress: false },
-      '<section></section><section><section></section><section></section></section>',
+      '<section data-ramis-slide="a"></section><section data-ramis-slide="b"><section></section><section></section></section>',
     )
 
     try {
@@ -100,10 +99,8 @@ test.each([
       expect(viewport.querySelector('.slide-number-delimiter')).toBeNull()
       engine.goTo(1)
       expect(viewport.querySelector('.slide-number-a')?.textContent).toBe('2')
-      expect(
-        viewport.querySelector('.slide-number-delimiter')?.textContent,
-      ).toBe(separator)
-      expect(viewport.querySelector('.slide-number-b')?.textContent).toBe('1')
+      expect(viewport.querySelector('.slide-number-delimiter')).toBeNull()
+      expect(engine.getState().totalSlides).toBe(2)
     } finally {
       engine.destroy()
     }

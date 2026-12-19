@@ -12,7 +12,7 @@ interface ActivePanel {
   token: symbol
   root: HTMLElement
   trigger: HTMLElement
-  index: number
+  slide: HTMLElement | undefined
   parent?: ActivePanel
   parentTool?: 'pointer' | 'laser'
 }
@@ -27,7 +27,7 @@ export const OverlaySurfaceContext = createContext<symbol | null>(null)
 
 export function useOverlayState(
   root: RefObject<HTMLElement | null>,
-  index: number,
+  slide: HTMLElement | undefined,
   laserActive: boolean,
 ) {
   const registry = useRef(new Map<string, Set<symbol>>())
@@ -66,8 +66,8 @@ export function useOverlayState(
   )
 
   useLayoutEffect(() => {
-    if (active && active.index !== index) actions.closeAll()
-  }, [active, index, actions])
+    if (active && active.slide !== slide) actions.closeAll()
+  }, [active, slide, actions])
 
   const blocked = !!active
   useLayoutEffect(() => {
@@ -112,7 +112,7 @@ export function useOverlayState(
           token,
           root: root.current,
           trigger,
-          index,
+          slide,
           parent: active ?? undefined,
           parentTool: active ? panelTool : undefined,
         })
@@ -127,11 +127,11 @@ export function useOverlayState(
         }
         if (root.current && !active) {
           setPanelTool(laserActive ? 'laser' : 'pointer')
-          setActive({ token, root: root.current, trigger, index })
+          setActive({ token, root: root.current, trigger, slide })
         }
       },
     }),
-    [actions, active, index, root, laserActive, panelTool],
+    [actions, active, slide, root, laserActive, panelTool],
   )
 }
 

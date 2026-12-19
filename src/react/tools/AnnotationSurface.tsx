@@ -10,7 +10,7 @@ export function AnnotationSurface({
   slideCanvas,
   layoutRef,
   slide,
-  slideIndex,
+  slideElement,
   suspended,
   fullscreen,
 }: {
@@ -19,7 +19,7 @@ export function AnnotationSurface({
   slideCanvas: RefObject<HTMLDivElement | null>
   layoutRef: RefObject<(() => void) | null>
   slide: AnnotationSlide
-  slideIndex: number
+  slideElement: HTMLElement
   suspended: boolean
   fullscreen: boolean
 }) {
@@ -58,7 +58,7 @@ export function AnnotationSurface({
   useLayoutEffect(() => {
     renderer.current?.update({
       slide,
-      slideIndex,
+      slideElement,
       tool: activeTool,
       suspended,
       fullscreen,
@@ -69,7 +69,7 @@ export function AnnotationSurface({
     })
   }, [
     slide,
-    slideIndex,
+    slideElement,
     activeTool,
     suspended,
     fullscreen,

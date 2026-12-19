@@ -1,7 +1,4 @@
 import {
-  Children,
-  Fragment,
-  isValidElement,
   useCallback,
   useEffect,
   useId,
@@ -18,7 +15,6 @@ import type {
   EngineSettings,
   EngineSnapshot,
   PresentationEngine,
-  SlideMetadata,
   SlideNumber,
   Transition,
   TransitionSpeed,
@@ -32,9 +28,6 @@ import { AnnotationSurface } from './tools/AnnotationSurface'
 import { ToolsToolbar } from './tools/ToolsToolbar'
 import { ToolsContext, usePresentationTools } from './tools/context'
 import type { PresentationToolsOptions } from '../tools/config.js'
-import { Slide } from './Slide'
-import type { SlideProps } from './Slide'
-import { SlideGroup } from './SlideGroup'
 import { AppearanceContext, resolveAppearance } from './appearance.js'
 import type { PresentationStyle, PresentationTheme } from './appearance.js'
 
@@ -67,17 +60,6 @@ const indicatorProperties = [
   '--ramis-progress-track-color',
   '--ramis-progress-height',
 ]
-
-function metadata(children: ReactNode): SlideMetadata[] {
-  return Children.toArray(children).flatMap((child) => {
-    if (!isValidElement<SlideProps>(child)) return []
-    if (child.type === Fragment || child.type === SlideGroup)
-      return metadata(child.props.children)
-    if (child.type !== Slide) return []
-    const { id, title } = child.props
-    return [{ id, title }]
-  })
-}
 
 export function Presentation({
   children,
@@ -112,7 +94,6 @@ export function Presentation({
     parallaxBackground,
     preloadIframes,
   })
-  const slides = useMemo(() => metadata(children), [children])
   const appearance = useMemo(
     () => resolveAppearance({}, presentationTheme),
     [presentationTheme],
@@ -120,11 +101,18 @@ export function Presentation({
   const [state, setState] = useState<EngineSnapshot>({
     isReady: false,
     currentIndex: 0,
-    totalSlides: slides.length,
+    totalSlides: 0,
+    slides: [],
     canPrevious: false,
     canNext: false,
     fragmentRevision: 0,
   })
+  const slides = useMemo(
+    () => state.slides.map(({ metadata }) => metadata),
+    [state.slides],
+  )
+  const activeSlide = state.slides[state.currentIndex]
+  const activeElement = activeSlide?.element
   const [fullscreen, setFullscreen] = useState({
     active: false,
     navigation: false,
@@ -135,25 +123,22 @@ export function Presentation({
   const theme = useTheme()
 
   const toolState = usePresentationTools(slideCanvas, tools)
+  const toolsAvailable = toolState.enabled && state.isReady && !!activeSlide
   const normalToolsVisible =
-    !isFullscreen && toolState.enabled && toolState.normalExpanded
+    !isFullscreen && toolsAvailable && toolState.normalExpanded
   const overlay = useOverlayState(
     root,
-    state.currentIndex,
+    activeElement,
     toolState.enabled && toolState.activeTool === 'laser',
   )
   const mainVisible = showToolbar && (!isFullscreen || fullscreen.navigation)
   const toolsVisible = isFullscreen
-    ? toolState.enabled && fullscreen.tools
+    ? toolsAvailable && fullscreen.tools
     : normalToolsVisible
   const blockBackgroundInteraction =
     !!overlay.active ||
     (toolState.enabled && toolState.activeTool !== 'pointer')
-  const slideId = slides[state.currentIndex]?.id
-  const annotationSlide =
-    slideId && slides.filter(({ id }) => id === slideId).length === 1
-      ? slideId
-      : state.currentIndex
+  const annotationSlide = activeSlide?.key
 
   function restoreToolbarFocus() {
     if (
@@ -285,7 +270,7 @@ export function Presentation({
       unsubscribe()
       instance.destroy()
     }
-  }, [aspectRatio, initialSlide, slides.length])
+  }, [aspectRatio, initialSlide])
 
   useLayoutEffect(() => {
     engine.current?.layout()
@@ -299,36 +284,48 @@ export function Presentation({
   useLayoutEffect(() => {
     const element = viewport.current
     if (!element || !state.isReady || (!slideNumber && !progress)) return
-    const content = slideCanvas.current?.querySelector(
-      ':scope > section.present > div',
-    )
+    const content = activeElement?.firstElementChild
     if (!content) return
-    const resolved = getComputedStyle(content)
-    const inherited = getComputedStyle(element)
     const applied: string[] = []
-    // Reveal places both indicators beside the canvas. Let their own CSS
-    // declarations override the values inherited from the active slide.
-    for (const property of indicatorProperties) {
-      const value = resolved.getPropertyValue(property)
-      if (!value || value === inherited.getPropertyValue(property)) continue
-      element.style.setProperty(property, value)
-      applied.push(property)
-    }
     const indicator = element.querySelector<HTMLElement>(':scope > .progress')
-    indicator?.style.setProperty(
-      '--ramis-active-slide-accent',
-      resolved.getPropertyValue('--ramis-accent-color'),
-    )
-    indicator?.style.setProperty(
-      '--ramis-active-slide-progress-color',
-      resolved.getPropertyValue('--ramis-progress-color'),
-    )
-    return () => {
+    const clear = () => {
       for (const property of applied) element.style.removeProperty(property)
+      applied.length = 0
       indicator?.style.removeProperty('--ramis-active-slide-accent')
       indicator?.style.removeProperty('--ramis-active-slide-progress-color')
     }
+    const apply = () => {
+      clear()
+      const resolved = getComputedStyle(content)
+      const inherited = getComputedStyle(element)
+      // The native indicators sit beside the canvas and inherit from the viewport.
+      for (const property of indicatorProperties) {
+        const value = resolved.getPropertyValue(property)
+        if (!value || value === inherited.getPropertyValue(property)) continue
+        element.style.setProperty(property, value)
+        applied.push(property)
+      }
+      indicator?.style.setProperty(
+        '--ramis-active-slide-accent',
+        resolved.getPropertyValue('--ramis-accent-color'),
+      )
+      indicator?.style.setProperty(
+        '--ramis-active-slide-progress-color',
+        resolved.getPropertyValue('--ramis-progress-color'),
+      )
+    }
+    apply()
+    const observer = new MutationObserver(apply)
+    observer.observe(content, {
+      attributes: true,
+      attributeFilter: ['class', 'style'],
+    })
+    return () => {
+      observer.disconnect()
+      clear()
+    }
   }, [
+    activeElement,
     children,
     className,
     isFullscreen,
@@ -365,7 +362,12 @@ export function Presentation({
   const value = useMemo(
     () => ({
       ...actions,
-      ...state,
+      isReady: state.isReady,
+      currentIndex: state.currentIndex,
+      totalSlides: state.totalSlides,
+      canPrevious: state.canPrevious,
+      canNext: state.canNext,
+      fragmentRevision: state.fragmentRevision,
       slides,
       currentSlide: slides[state.currentIndex],
       isFullscreen,
@@ -379,6 +381,7 @@ export function Presentation({
         ref={root}
         tabIndex={0}
         aria-busy={!state.isReady}
+        data-ramis-empty={!state.totalSlides || undefined}
         data-fullscreen={isFullscreen || undefined}
         data-ramis-theme={theme.resolved}
         style={{ aspectRatio: aspectRatio.replace(':', ' / '), ...style }}
@@ -405,12 +408,16 @@ export function Presentation({
               : undefined,
             toggleNavigation:
               isFullscreen && showToolbar ? toggleNavigation : undefined,
-            tools: toolState.enabled
+            tools: toolsAvailable
               ? {
                   select: toolState.setActiveTool,
                   toggle: () => toggleTools(true),
-                  undo: () => toolState.history.undo(annotationSlide),
-                  redo: () => toolState.history.redo(annotationSlide),
+                  undo: () =>
+                    annotationSlide !== undefined &&
+                    toolState.history.undo(annotationSlide),
+                  redo: () =>
+                    annotationSlide !== undefined &&
+                    toolState.history.redo(annotationSlide),
                 }
               : undefined,
           })
@@ -424,18 +431,21 @@ export function Presentation({
                   {children}
                 </AppearanceContext.Provider>
               </div>
-              {toolState.enabled && state.isReady && (
-                <AnnotationSurface
-                  root={root}
-                  viewport={viewport}
-                  slideCanvas={slideCanvas}
-                  layoutRef={layoutAnnotations}
-                  slide={annotationSlide}
-                  slideIndex={state.currentIndex}
-                  suspended={!!overlay.active}
-                  fullscreen={isFullscreen}
-                />
-              )}
+              {toolState.enabled &&
+                state.isReady &&
+                activeElement &&
+                annotationSlide !== undefined && (
+                  <AnnotationSurface
+                    root={root}
+                    viewport={viewport}
+                    slideCanvas={slideCanvas}
+                    layoutRef={layoutAnnotations}
+                    slide={annotationSlide}
+                    slideElement={activeElement}
+                    suspended={!!overlay.active}
+                    fullscreen={isFullscreen}
+                  />
+                )}
             </div>
             {showToolbar && (!isFullscreen || !overlay.active) && (
               <Toolbar
@@ -444,7 +454,7 @@ export function Presentation({
                 blocked={!!overlay.active}
                 theme={theme}
                 tools={
-                  toolState.enabled
+                  toolsAvailable
                     ? {
                         id: toolsId,
                         expanded: toolsVisible,
@@ -456,6 +466,7 @@ export function Presentation({
               />
             )}
             {toolState.enabled &&
+              annotationSlide !== undefined &&
               (isFullscreen ? !overlay.active : normalToolsOpened) && (
                 <ToolsToolbar
                   id={toolsId}

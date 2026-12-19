@@ -120,7 +120,10 @@
   transition: background-position var(--ramis-deck-transition-speed, 800ms) ease;
 }
 
-.ramis-viewport:has(> .ramis-canvas > section.present[data-background-video])
+.ramis-viewport:has(
+    > .ramis-canvas
+      > section:where([data-ramis-slide]).present[data-background-video]
+  )
   > .r-media-play-button {
   display: block;
   position: absolute;

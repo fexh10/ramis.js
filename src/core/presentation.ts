@@ -53,7 +53,15 @@ export interface EngineState {
 }
 
 /** @internal */
+export interface MountedSlide {
+  element: HTMLElement
+  metadata: SlideMetadata
+  key: string
+}
+
+/** @internal */
 export interface EngineSnapshot extends EngineState {
+  slides: readonly MountedSlide[]
   canPrevious: boolean
   canNext: boolean
   fragmentRevision: number

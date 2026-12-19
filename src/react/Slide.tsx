@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useRef } from 'react'
+import { useContext, useId, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type {
   SlideMetadata,
@@ -37,6 +37,7 @@ export function Slide({
   ...theme
 }: SlideProps) {
   const inherited = useContext(AppearanceContext)
+  const slideKey = useId()
   const source = useRef<HTMLDivElement>(null)
   const appearance = resolveAppearance(inherited, theme)
   const background = appearance.background ?? undefined
@@ -49,6 +50,7 @@ export function Slide({
   }, [interactive])
   return (
     <section
+      data-ramis-slide={slideKey}
       aria-label={title}
       id={id}
       data-auto-animate={autoAnimate ? '' : undefined}

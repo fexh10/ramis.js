@@ -77,7 +77,7 @@ export function Carousel(props: CarouselProps) {
 
 function StandaloneCarousel(props: CarouselProps) {
   const root = useRef<HTMLDivElement>(null)
-  const overlay = useOverlayState(root, 0, false)
+  const overlay = useOverlayState(root, undefined, false)
   return (
     <div ref={root} className="ramis-carousel-standalone" tabIndex={-1}>
       <OverlayContext.Provider value={overlay}>

@@ -27,7 +27,9 @@ const hiddenFragment = [
 ].join(',')
 
 function isVisibleOnSlide(element: HTMLElement) {
-  const slide = element.closest('.ramis-canvas > section.present')
+  const slide = element.closest(
+    '.ramis-canvas > section[data-ramis-slide].present',
+  )
   const hidden = element.closest(hiddenFragment)
   return !!slide && !slide.contains(hidden)
 }

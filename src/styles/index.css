@@ -15,7 +15,10 @@
 
 :where(
   .ramis-highlight,
-  :is(.ramis-viewport > .ramis-canvas > section, .ramis-panel-content)
+  :is(
+      .ramis-viewport > .ramis-canvas > section:where([data-ramis-slide]),
+      .ramis-panel-content
+    )
     .fragment:is(.highlight.visible, .highlight-current.current-fragment)
 ) {
   background-color: var(--ramis-highlight-background, transparent);

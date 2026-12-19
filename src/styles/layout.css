@@ -79,6 +79,12 @@
   );
   cursor: pointer;
 }
+.ramis-root[data-ramis-empty]
+  > .ramis-viewport
+  > :is(.slide-number, .progress) {
+  visibility: hidden;
+  pointer-events: none;
+}
 .ramis-viewport:has(> .ramis-annotation-surface:not([data-tool='pointer']))
   > .progress {
   pointer-events: none;
@@ -101,26 +107,30 @@
   perspective: 600px;
   perspective-origin: 50% 40%;
 }
-.ramis-canvas > section {
+.ramis-canvas > section:where([data-ramis-slide]) {
   position: absolute;
   inset: 0;
   display: none;
   opacity: 0;
   pointer-events: none;
 }
-.ramis-canvas > section > div {
+.ramis-canvas > section:where([data-ramis-slide]) > div {
   height: 100%;
 }
-.ramis-viewport.ready > .ramis-canvas > section.present {
+.ramis-viewport.ready
+  > .ramis-canvas
+  > section:where([data-ramis-slide]).present {
   z-index: 1;
   opacity: 1;
   pointer-events: auto;
 }
 .ramis-viewport
-  > .ramis-canvas:has(> section.present[data-background-interactive]),
+  > .ramis-canvas:has(
+    > section:where([data-ramis-slide]).present[data-background-interactive]
+  ),
 .ramis-viewport.ready
   > .ramis-canvas
-  > section.present[data-background-interactive] {
+  > section:where([data-ramis-slide]).present[data-background-interactive] {
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {

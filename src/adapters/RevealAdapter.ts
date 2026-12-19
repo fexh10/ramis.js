@@ -4,37 +4,29 @@ import type {
   EngineConfig,
   EngineSettings,
   EngineSnapshot,
+  MountedSlide,
   PresentationEngine,
 } from '../core/presentation'
+import {
+  readSlideChanges,
+  retainedSlideIndex,
+  scopeRevealSlide,
+  scopeRevealViewport,
+  slideAttributes,
+  slideRoot,
+} from './revealSlides'
 
 const initialState: EngineSnapshot = {
   currentIndex: 0,
   totalSlides: 0,
   isReady: false,
+  slides: [],
   canPrevious: false,
   canNext: false,
   fragmentRevision: 0,
 }
 
 let deckCount = 0
-
-const backgroundAttributes = [
-  'data-background',
-  'data-background-color',
-  'data-background-gradient',
-  'data-background-image',
-  'data-background-video',
-  'data-background-video-loop',
-  'data-background-video-muted',
-  'data-background-iframe',
-  'data-background-interactive',
-  'data-background-size',
-  'data-background-position',
-  'data-background-repeat',
-  'data-background-opacity',
-  'data-background-transition',
-  'data-preload',
-]
 
 export class RevealAdapter implements PresentationEngine {
   private deck?: RevealApi
@@ -43,23 +35,53 @@ export class RevealAdapter implements PresentationEngine {
   private motion?: MediaQueryList
   private animationSheet?: HTMLStyleElement
   private progressElement?: HTMLElement
-  private backgroundObserver?: MutationObserver
+  private canvas?: HTMLElement
+  private contentObserver?: MutationObserver
+  private restoreViewportQueries?: () => void
+  private slideQueries = new Map<HTMLElement, () => void>()
+  private queryingSlides = false
+  private starting = false
+  private startupDirty = false
+  private reconciling = false
+  private slides: readonly MountedSlide[] = []
+  private initialIndex = 0
+  private hasActivated = false
+  private nativeFragmentIndices = new WeakMap<HTMLElement, string | null>()
+  private visibleFragments = new Set<HTMLElement>()
   private backgroundInteractionBlocked = false
   private initialNavigation?: (event: Event) => void
   private state = initialState
   private listeners = new Set<(state: EngineSnapshot) => void>()
 
   async initialize(viewport: HTMLElement, config: EngineConfig) {
-    if (this.disposed || this.deck) return
+    if (this.disposed || this.canvas) return
     this.settings = config
     const canvas = viewport.firstElementChild
-    const totalSlides = canvas?.childElementCount ?? 0
-    this.publish({ ...initialState, totalSlides })
-    if (!canvas || !totalSlides) return
+    if (!(canvas instanceof HTMLElement)) return
+    this.canvas = canvas
+    this.initialIndex = Number.isInteger(config.initialSlide)
+      ? config.initialSlide
+      : 0
+    this.refreshSlides()
+    this.publish({
+      ...initialState,
+      slides: this.slides,
+      totalSlides: this.slides.length,
+    })
+    this.contentObserver = new MutationObserver(this.contentChanged)
+    this.contentObserver.observe(canvas, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeOldValue: true,
+      attributeFilter: slideAttributes,
+    })
     const { default: Reveal } = await import('reveal.js')
     if (this.disposed || this.deck) return
 
+    this.refreshSlides()
     canvas.classList.add('slides')
+    this.restoreViewportQueries = scopeRevealViewport(viewport)
     viewport.setAttribute('data-ramis-deck', String(++deckCount))
     this.motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     this.motion?.addEventListener('change', this.configureMotion)
@@ -74,6 +96,8 @@ export class RevealAdapter implements PresentationEngine {
       center: false,
       navigationMode: 'linear',
       fragments: true,
+      sortFragmentsOnSync: false,
+      showHiddenSlides: true,
       fragmentInURL: false,
       controls: false,
       showSlideNumber: 'all',
@@ -93,17 +117,15 @@ export class RevealAdapter implements PresentationEngine {
     }
     const deck = new Reveal(viewport, options)
     this.deck = deck
+    for (const { element } of this.slides) this.sortFragments(deck, element)
     deck.on('sync', this.backgroundsSynced)
-    const initial = Number.isInteger(config.initialSlide)
-      ? config.initialSlide
-      : 0
     this.initialNavigation = (
       event: Event & { indexh?: number; indexv?: number },
     ) => {
       if (event.target !== viewport) return
       deck.off('beforeslidechange', this.initialNavigation!)
       this.initialNavigation = undefined
-      const index = Math.max(0, Math.min(initial, deck.getTotalSlides() - 1))
+      const index = this.clampIndex(this.initialIndex)
       // Start on the requested slide before Reveal can load the first slide's media.
       if (index !== event.indexh || event.indexv) {
         event.preventDefault()
@@ -111,19 +133,12 @@ export class RevealAdapter implements PresentationEngine {
       }
     }
     deck.on('beforeslidechange', this.initialNavigation)
-    this.backgroundObserver = new MutationObserver(
-      this.backgroundAttributesChanged,
-    )
-    this.backgroundObserver.observe(canvas, {
-      subtree: true,
-      attributes: true,
-      attributeOldValue: true,
-      attributeFilter: backgroundAttributes,
-    })
+    this.starting = true
     const ready = deck.initialize()
     // Reveal merges URL parameters during initialize, before its async startup.
     deck.configure(options)
     await ready
+    this.starting = false
     if (this.disposed) return
 
     // Reveal renders a hash link, but Ramis keeps hash navigation disabled.
@@ -144,8 +159,7 @@ export class RevealAdapter implements PresentationEngine {
     deck.on('slidechanged', this.slideChanged)
     deck.on('fragmentshown', this.fragmentChanged)
     deck.on('fragmenthidden', this.fragmentChanged)
-    this.updateBackgroundInteraction()
-    this.sync()
+    this.reconcile(this.contentObserver.takeRecords(), true)
   }
 
   configure(settings: EngineSettings) {
@@ -197,29 +211,206 @@ export class RevealAdapter implements PresentationEngine {
   }
 
   private configureDeck(options: RevealConfig) {
-    if (this.deck?.isReady()) {
-      this.stopBackgroundVideos()
-      this.backgroundObserver?.takeRecords()
-    }
-    this.deck?.configure(options)
+    if (this.state.isReady && this.contentObserver)
+      this.reconcile(this.contentObserver.takeRecords(), false, options)
+    else this.withSlideQueries(() => this.deck?.configure(options))
   }
 
-  private backgroundAttributesChanged: MutationCallback = (mutations) => {
-    const deck = this.deck
-    if (!deck?.isReady()) return
-    const canvas = deck.getSlidesElement()
-    const changed = mutations.some(
-      ({ target, attributeName, oldValue }) =>
-        target instanceof HTMLElement &&
-        target.parentElement === canvas &&
-        target.matches('section') &&
-        attributeName &&
-        target.getAttribute(attributeName) !== oldValue,
+  private withSlideQueries<T>(run: () => T): T {
+    const previous = this.queryingSlides
+    this.queryingSlides = true
+    try {
+      return run()
+    } finally {
+      this.queryingSlides = previous
+    }
+  }
+
+  private refreshSlides() {
+    const previous = new Map(this.slides.map((slide) => [slide.element, slide]))
+    const slides = Array.from(
+      this.canvas?.querySelectorAll<HTMLElement>(`:scope > ${slideRoot}`) ?? [],
+      (element) => {
+        if (!this.slideQueries.has(element)) {
+          this.slideQueries.set(
+            element,
+            scopeRevealSlide(
+              element,
+              () => this.starting || this.queryingSlides,
+            ),
+          )
+        }
+        const id = element.getAttribute('id') ?? undefined
+        const title = element.getAttribute('aria-label') ?? undefined
+        const existing = previous.get(element)
+        previous.delete(element)
+        if (
+          existing &&
+          existing.metadata.id === id &&
+          existing.metadata.title === title
+        )
+          return existing
+        const key = element.getAttribute('data-ramis-slide')!
+        return { element, key, metadata: { id, title } }
+      },
     )
-    if (!changed) return
-    // syncSlide() reuses the active background node and does not start its new media.
-    this.stopBackgroundVideos()
-    deck.sync()
+    for (const element of previous.keys()) {
+      this.slideQueries.get(element)?.()
+      this.slideQueries.delete(element)
+    }
+    if (
+      slides.length !== this.slides.length ||
+      slides.some((slide, index) => slide !== this.slides[index])
+    )
+      this.slides = slides
+  }
+
+  private sortFragments(deck: RevealApi, slide: HTMLElement) {
+    for (const fragment of slide.querySelectorAll<HTMLElement>('.fragment')) {
+      if (!this.nativeFragmentIndices.has(fragment))
+        this.nativeFragmentIndices.set(
+          fragment,
+          fragment.getAttribute('data-fragment-index'),
+        )
+      const index =
+        fragment.getAttribute('data-ramis-fragment') ??
+        this.nativeFragmentIndices.get(fragment)
+      // Reveal renumbers indices in place. Restore the authored input before sorting.
+      if (index) fragment.setAttribute('data-fragment-index', index)
+      else fragment.removeAttribute('data-fragment-index')
+    }
+    return deck.syncFragments(slide)
+  }
+
+  private contentChanged: MutationCallback = (mutations) =>
+    this.reconcile(mutations)
+
+  private flushContent() {
+    const records = this.contentObserver?.takeRecords()
+    if (records?.length) this.reconcile(records)
+  }
+
+  private clampIndex(index: number) {
+    return Math.max(0, Math.min(index, this.slides.length - 1))
+  }
+
+  private reconcile(
+    mutations: MutationRecord[],
+    starting = false,
+    settings?: RevealConfig,
+  ) {
+    const deck = this.deck
+    const previous = this.slides
+    if (!this.canvas) return
+    const { readSlides, backgroundsChanged, fragmentSlides } = readSlideChanges(
+      this.canvas,
+      mutations,
+    )
+    if (readSlides || starting) this.refreshSlides()
+    const structureChanged =
+      this.slides.length !== previous.length ||
+      this.slides.some(
+        (slide, index) => slide.element !== previous[index]?.element,
+      )
+    if (!deck) return
+    if (!starting && !this.state.isReady) {
+      this.startupDirty ||=
+        deck.isReady() &&
+        (structureChanged || backgroundsChanged || fragmentSlides.size > 0)
+      if (structureChanged)
+        for (const slide of this.slides) fragmentSlides.add(slide.element)
+      for (const slide of fragmentSlides) this.sortFragments(deck, slide)
+      return
+    }
+    const changed =
+      starting ||
+      this.slides !== previous ||
+      fragmentSlides.size > 0 ||
+      backgroundsChanged
+    if (!changed && !settings) return
+
+    const oldActive = deck.getCurrentSlide()
+    const retained = retainedSlideIndex(this.slides, previous, oldActive)
+    const index =
+      retained >= 0
+        ? retained
+        : this.clampIndex(
+            this.hasActivated ? this.state.currentIndex : this.initialIndex,
+          )
+    const active = this.slides[index]?.element
+    const reselect =
+      active && (active !== oldActive || deck.getIndices().h !== index)
+    const needsSync =
+      structureChanged ||
+      backgroundsChanged ||
+      reselect ||
+      this.startupDirty ||
+      settings
+    this.startupDirty = false
+    const previousElements = new Set(previous.map(({ element }) => element))
+    for (const { element } of this.slides) {
+      if (!previousElements.has(element)) fragmentSlides.add(element)
+    }
+
+    this.reconciling = true
+    try {
+      this.withSlideQueries(() => {
+        let fragmentIndex: number | undefined
+        for (const slide of fragmentSlides) {
+          const sorted = this.sortFragments(deck, slide)
+          if (slide !== active || slide !== oldActive) continue
+          const indices = new Set<string>()
+          fragmentIndex = -1
+          for (const fragment of sorted) {
+            if (fragment.classList.contains('disabled')) continue
+            indices.add(fragment.getAttribute('data-fragment-index')!)
+            if (this.visibleFragments.has(fragment))
+              fragmentIndex = indices.size - 1
+          }
+          if (!indices.size) slide.removeAttribute('data-fragment')
+        }
+
+        if (needsSync) {
+          // A structural sync recreates the native background layer.
+          this.stopBackgroundVideos()
+          if (reselect) {
+            deck.getBackgroundsElement()?.replaceChildren()
+            const config = deck.getConfig()
+            const autoAnimate = config.autoAnimate
+            config.autoAnimate = false
+            try {
+              deck.slide(index, 0, fragmentIndex)
+            } finally {
+              config.autoAnimate = autoAnimate
+            }
+          }
+          const config = deck.getConfig()
+          const autoPlayMedia = config.autoPlayMedia
+          // Reveal retains its old current node until a new slide can be selected.
+          if (!active) config.autoPlayMedia = false
+          try {
+            if (settings) deck.configure(settings)
+            else deck.sync()
+          } finally {
+            config.autoPlayMedia = autoPlayMedia
+          }
+        }
+        if (fragmentIndex !== undefined && !reselect) {
+          deck.navigateFragment(fragmentIndex)
+          if (
+            !active?.querySelector('.fragment:not(.disabled)') &&
+            this.settings?.progress
+          )
+            deck.layout()
+        }
+        if (changed) {
+          this.updateBackgroundInteraction()
+          this.sync(fragmentSlides.size > 0)
+        }
+      })
+    } finally {
+      this.reconciling = false
+    }
   }
 
   private stopBackgroundVideos() {
@@ -235,7 +426,10 @@ export class RevealAdapter implements PresentationEngine {
 
   private backgroundsSynced = (event: Event) => {
     const deck = this.deck
-    if (!deck || event.target !== deck.getRevealElement()) return
+    const viewport = deck?.getRevealElement()
+    if (!deck || !viewport || event.target !== viewport) return
+    if (!this.slides.length)
+      viewport.querySelector(':scope > .slide-number')?.replaceChildren()
     for (const slide of deck.getSlides()) {
       if (!slide.hasAttribute('data-background-video')) continue
       const background = deck.getSlideBackground(slide)
@@ -301,44 +495,58 @@ export class RevealAdapter implements PresentationEngine {
     const viewport = this.deck?.getRevealElement()
     const progress = this.progressElement
     if (!viewport || !progress || !event.bubbles) return
+    this.flushContent()
     const { left, width } = progress.getBoundingClientRect()
     const layoutWidth = viewport.offsetWidth
-    if (!width || !layoutWidth) return
 
     // Reveal expects the click as a fraction of the full deck width.
-    const clientX = Math.min(
-      layoutWidth - 1,
-      Math.max(0, ((event.clientX - left) * layoutWidth) / width),
-    )
-    if (clientX === event.clientX) return
+    const clientX =
+      width && layoutWidth
+        ? Math.min(
+            layoutWidth - 1,
+            Math.max(0, ((event.clientX - left) * layoutWidth) / width),
+          )
+        : event.clientX
 
     // Replay only at the native controller so it still chooses the target slide.
     event.preventDefault()
     event.stopImmediatePropagation()
-    progress.dispatchEvent(
-      new MouseEvent('click', { clientX, cancelable: true }),
-    )
+    if (this.slides.length)
+      this.withSlideQueries(() =>
+        progress.dispatchEvent(
+          new MouseEvent('click', { clientX, cancelable: true }),
+        ),
+      )
   }
 
   private slideChanged = (event: Event) => {
-    if (event.target === this.deck?.getRevealElement()) {
+    if (!this.reconciling && event.target === this.deck?.getRevealElement()) {
       this.updateBackgroundInteraction()
       this.sync()
     }
   }
 
   private fragmentChanged = (event: Event) => {
-    if (event.target === this.deck?.getRevealElement()) this.sync(true)
+    if (!this.reconciling && event.target === this.deck?.getRevealElement())
+      this.sync(true)
   }
 
   private sync(fragmentChanged = false) {
     if (!this.deck) return
-    const currentIndex = this.deck.getIndices().h
-    const totalSlides = this.deck.getTotalSlides()
-    const fragments = this.deck.availableFragments()
+    const totalSlides = this.slides.length
+    const currentIndex = totalSlides ? this.deck.getIndices().h : 0
+    const active = this.slides[currentIndex]?.element
+    const fragments = active
+      ? this.deck.availableFragments()
+      : { prev: false, next: false }
+    this.hasActivated ||= !!active
+    this.visibleFragments = new Set(
+      active?.querySelectorAll<HTMLElement>('.fragment.visible'),
+    )
     this.publish({
       currentIndex,
       totalSlides,
+      slides: this.slides,
       isReady: true,
       canPrevious: fragments.prev || currentIndex > 0,
       canNext: fragments.next || currentIndex < totalSlides - 1,
@@ -363,12 +571,15 @@ export class RevealAdapter implements PresentationEngine {
   }
 
   next() {
-    if (this.state.canNext) this.deck?.next()
+    this.flushContent()
+    if (this.state.canNext) this.withSlideQueries(() => this.deck?.next())
   }
   previous() {
-    if (this.state.canPrevious) this.deck?.prev()
+    this.flushContent()
+    if (this.state.canPrevious) this.withSlideQueries(() => this.deck?.prev())
   }
   goTo(index: number) {
+    this.flushContent()
     const { isReady, currentIndex, totalSlides } = this.state
     if (
       isReady &&
@@ -377,10 +588,10 @@ export class RevealAdapter implements PresentationEngine {
       index < totalSlides &&
       index !== currentIndex
     )
-      this.deck?.slide(index)
+      this.withSlideQueries(() => this.deck?.slide(index))
   }
   layout() {
-    if (this.state.isReady) this.deck?.layout()
+    if (this.state.isReady) this.withSlideQueries(() => this.deck?.layout())
   }
 
   destroy() {
@@ -393,7 +604,7 @@ export class RevealAdapter implements PresentationEngine {
     )
     this.progressElement = undefined
     this.motion?.removeEventListener('change', this.configureMotion)
-    this.backgroundObserver?.disconnect()
+    this.contentObserver?.disconnect()
     if (this.deck) {
       this.deck.off('autoanimate', this.scopeAutoAnimate)
       this.deck.off('slidechanged', this.slideChanged)
@@ -407,9 +618,11 @@ export class RevealAdapter implements PresentationEngine {
       const transition = this.deck.getConfig().transition
       this.stopBackgroundVideos()
       // Configuring Reveal resets its active animation and removes its sheet.
-      if (this.animationSheet?.isConnected)
-        this.deck.configure({ autoAnimate: false })
-      this.deck.destroy()
+      this.withSlideQueries(() => {
+        if (this.animationSheet?.isConnected)
+          this.deck?.configure({ autoAnimate: false })
+        this.deck?.destroy()
+      })
       if (transition) viewport?.classList.remove(transition)
       viewport?.removeAttribute('data-ramis-deck')
       viewport?.classList.remove(
@@ -419,6 +632,11 @@ export class RevealAdapter implements PresentationEngine {
       )
       canvas?.classList.remove('slides')
     }
+    this.restoreViewportQueries?.()
+    for (const restore of this.slideQueries.values()) restore()
+    this.slideQueries.clear()
+    this.slides = []
+    this.visibleFragments.clear()
     this.animationSheet = undefined
     this.deck = undefined
     this.state = initialState
