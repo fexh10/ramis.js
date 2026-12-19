@@ -3,8 +3,8 @@ import './styles/index.css'
 
 export const version: string = packageVersion
 
-export { Presentation } from './react/Presentation.js'
-export type { PresentationProps } from './react/Presentation.js'
+export { Presentation } from './react/presentation/Presentation.js'
+export type { PresentationProps } from './react/presentation/Presentation.js'
 export type {
   EraserOptions,
   HighlighterOptions,
