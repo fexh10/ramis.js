@@ -14,13 +14,13 @@ function Status() {
 }
 ```
 
-The hook returns PresentationState and must be called within a descendant of Presentation. It throws outside that context.
+For example, render the status with `controls={<Status />}`. The hook returns `PresentationState`. Call it from a component rendered inside `Presentation`, including a component passed via `controls`. It throws outside the presentation context.
 
 ## State
 
 | Field | Type | Description |
 | --- | --- | --- |
-| currentIndex | number | Zero-based slide index |
+| currentIndex | number | Zero-based slide index. Starts at 0, including for an empty deck. |
 | totalSlides | number | Number of slides |
 | isReady | boolean | Engine readiness |
 | slides | readonly SlideMetadata[] | Slide metadata |
@@ -28,8 +28,8 @@ The hook returns PresentationState and must be called within a descendant of Pre
 | canPrevious | boolean | Previous step available |
 | canNext | boolean | Next step available |
 | isFullscreen | boolean | Fullscreen state |
-| fragmentStep | number | Current fragment step |
-| totalFragmentSteps | number | Fragment step count |
+| fragmentStep | number | Number of revealed steps on the active slide. Starts at 0. |
+| totalFragmentSteps | number | Number of distinct fragment steps on the active slide. Shared indices count once. |
 | toolsAvailable | boolean | Tools ready and enabled |
 | activeTool | PresentationTool | Selected tool |
 | canUndo | boolean | Undo available |
@@ -49,4 +49,4 @@ The hook returns PresentationState and must be called within a descendant of Pre
 | redoAnnotation() | boolean |
 | clearAnnotations() | boolean |
 
-Navigation traverses fragments as well as slides. Use goTo for direct slide selection. Annotation history actions operate on the active slide. Invoke fullscreen from a user interaction.
+`next` and `previous` traverse fragments as well as slides. `goTo` selects a slide directly by zero-based index. Annotation history actions operate on the active slide and return `true` when they change history. `selectTool` has no effect when tools are unavailable. Invoke fullscreen from a user interaction and read `isFullscreen` for the browser-confirmed result.

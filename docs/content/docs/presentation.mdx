@@ -24,14 +24,16 @@ export default function App() {
 | Prop | Default | Purpose |
 | --- | --- | --- |
 | aspectRatio | 16:9 | Logical canvas ratio |
-| initialSlide | 0 | Initial zero-based slide index |
+| initialSlide | 0 | Starting zero-based slide index |
 | transition | none | Slide transition |
 | transitionSpeed | default | Transition speed |
 | showToolbar | true | Show the navigation toolbar |
 | slideNumber | false | Slide numbering |
 | progress | false | Progress indicator |
 
-Supported transitions are none, fade, slide, convex, concave and zoom. Transition speeds are default, fast and slow.
+Supported transitions are `none`, `fade`, `slide`, `convex`, `concave` and `zoom`. Transition speeds are `default`, `fast` and `slow`. The presentation reduces transition motion when the browser requests reduced motion.
+
+`initialSlide` takes an integer and clamps it to the available range. Changing it, or changing the aspect ratio, reinitializes the engine. Use `goTo` for navigation after startup. See the [complete prop reference](/docs/api-components#presentation).
 
 ## Custom controls
 

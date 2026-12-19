@@ -34,17 +34,8 @@ function Navigation() {
 }
 ```
 
-Use goTo(index) to jump to a zero-based slide index. The currentIndex and totalSlides fields describe the current slide and deck length.
+Pass `controls={<Navigation />}` to `Presentation` to render these buttons. Use `goTo(index)` to jump directly to a zero-based slide index. Calls to `goTo` have no effect before readiness, for invalid indices or for the current slide. Use `next` and `previous` to step through fragments as well as slides. See [Hooks](/docs/api-hooks) for the complete state and actions.
 
 ## Custom shortcuts
 
-Override individual bindings or disable them with false. Omitted actions retain their defaults.
-
-```tsx
-<Presentation keyboardShortcuts={{ next: 'D', previous: 'A', toggleFullscreen: false }}>
-  <Slide>First</Slide>
-  <Slide>Second</Slide>
-</Presentation>
-```
-
-Set keyboardShortcuts to false to disable all presentation shortcuts. Shortcuts respect focused text inputs and other interactive controls.
+See [Keyboard shortcuts](/docs/keyboard-shortcuts) for binding names, remapping and behavior while editing or using a dialog.

@@ -6,17 +6,21 @@ description: Use colors, gradients, images, videos and iframe backgrounds.
 Set background on Slide, SlideGroup or the presentationTheme object. Choose exactly one background source per object.
 
 ```tsx
-<Slide background={{ color: '#101827' }}>Solid color</Slide>
-<Slide background={{ gradient: 'linear-gradient(135deg, #0f172a, #164e63)' }}>
-  Gradient
-</Slide>
-<Slide background={{ image: '/images/landscape.jpg', size: 'cover', opacity: 0.5 }}>
-  Image
-</Slide>
-<Slide background={{ video: '/videos/demo.mp4', loop: true, muted: true }}>
-  Video
-</Slide>
-<Slide background={{ iframe: 'https://example.com', interactive: true }} />
+import { Presentation, Slide } from 'ramisjs';
+
+<Presentation>
+  <Slide background={{ color: '#101827' }}>Solid color</Slide>
+  <Slide background={{ gradient: 'linear-gradient(135deg, #0f172a, #164e63)' }}>
+    Gradient
+  </Slide>
+  <Slide background={{ image: '/images/landscape.jpg', size: 'cover', opacity: 0.5 }}>
+    Image
+  </Slide>
+  <Slide background={{ video: '/videos/demo.mp4', loop: true, muted: true }}>
+    Video
+  </Slide>
+  <Slide background={{ iframe: '/background-preview.html', interactive: true }} />
+</Presentation>
 ```
 
 Replace the example media paths with your own assets.
@@ -29,11 +33,15 @@ Replace the example media paths with your own assets.
 | video | opacity, size (cover or contain), loop, muted |
 | iframe | opacity, interactive, preload |
 
-Video sources accept a string or an array of strings. Interactive iframe backgrounds make the foreground slide content inert so the iframe can receive interaction. External sites may prohibit embedding.
+Media opacity is a number from 0 to 1. Video sources accept a URL or a readonly array of URLs for alternate formats. Video looping and muting are opt-in. Interactive iframe backgrounds make the foreground slide content inert so the iframe can receive interaction. When a dialog or drawing tool is active, iframe interaction is suspended. External sites may prohibit embedding.
 
-Use backgroundTransition on Presentation or Slide to customize background transitions. Presentation also supports preloadIframes and parallaxBackground.
+Use `backgroundTransition` on `Presentation` or `Slide` to customize background transitions. The deck defaults to `fade`. For iframe loading, leave `preloadIframes` unset to use Reveal.js’s per-iframe behavior, with `preload: true` opting an iframe background into preloading. Set `preloadIframes` on the deck to override that policy.
+
+`parallaxBackground` takes an `image` URL and a CSS `size` string. Optional `horizontal` and `vertical` specify movement in pixels per slide step. Omitted offsets are left to the engine.
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <Presentation
   parallaxBackground={{
     image: '/images/panorama.jpg',
@@ -46,4 +54,4 @@ Use backgroundTransition on Presentation or Slide to customize background transi
 </Presentation>
 ```
 
-Set a slide background to null to remove an inherited background.
+Set a slide or group background to `null` to remove its inherited slide background.

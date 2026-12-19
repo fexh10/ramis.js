@@ -13,9 +13,11 @@ import { Highlight } from 'ramisjs';
 
 ## Customization
 
-Highlight follows the presentation's highlight color. Customize that color at the presentation or slide appearance level.
+`Highlight` uses the resolved `highlightColor` for its text. Set it on the presentation theme, slide group or slide. Use `--ramis-highlight-background` for the mark background, which is transparent by default.
 
 ```tsx
+import { Presentation, Slide, Highlight } from 'ramisjs';
+
 <Presentation presentationTheme={{ highlightColor: '#fde047' }}>
   <Slide>
     <p>Remember the <Highlight>key idea</Highlight>.</p>

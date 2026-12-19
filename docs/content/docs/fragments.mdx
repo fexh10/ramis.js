@@ -27,22 +27,28 @@ export default function Deck() {
 Use effect to change how a fragment appears or emphasizes content. Examples include fade-in, fade-up, fade-out, grow, shrink, strike, highlight and highlight-current.
 
 ```tsx
-<Fragment effect="fade-up">Reveal this text</Fragment>
-<Fragment effect="highlight">Emphasize this text</Fragment>
+import { Slide, Fragment } from 'ramisjs';
+
+<Slide>
+  <Fragment effect="fade-up">Reveal this text</Fragment>
+  <Fragment effect="highlight">Emphasize this text</Fragment>
+</Slide>
 ```
 
 ## Ordering and markup
 
-Use index to specify the fragment order. Fragments sharing an index advance together. The as prop selects the HTML element; it defaults to div.
+Use a nonnegative integer for `index` to specify the fragment order. Fragments sharing an index advance together. Explicitly indexed steps come first, and unindexed steps follow in document order. The `as` prop selects the HTML element and defaults to `div`.
 
 ```tsx
+import { Fragment } from 'ramisjs';
+
 <ul>
   <Fragment as="li" index={0}>First</Fragment>
   <Fragment as="li" index={1}>Second</Fragment>
 </ul>
 ```
 
-Fragments also accept className and style. Forward and backward navigation traverse fragment steps before moving between slides.
+Fragments also accept `className` and `style`. Forward and backward navigation traverse fragment steps before moving between slides. Visually hidden fragment content is unavailable to keyboard focus. Effects such as `highlight`, `grow` and `strike` keep their content visible before the effect applies. Inactive slides are inert. See [Types](/docs/api-types#fragmenteffect) for all effects.
 
 ## Interactive example
 

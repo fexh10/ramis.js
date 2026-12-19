@@ -3,7 +3,7 @@ title: Components
 description: Public React component reference.
 ---
 
-Import all components from ramisjs and load ramisjs/styles.css once.
+Import all components from `ramisjs` and load `ramisjs/styles.css` once. Props are optional unless marked required. A dash indicates no value is supplied by the component.
 
 ## Presentation
 
@@ -15,17 +15,19 @@ Import all components from ramisjs and load ramisjs/styles.css once.
 | initialSlide | number | 0 |
 | transition | Transition | none |
 | transitionSpeed | TransitionSpeed | default |
-| backgroundTransition | Transition | — |
+| backgroundTransition | Transition | `fade` |
 | parallaxBackground | ParallaxBackground | — |
-| preloadIframes | boolean | — |
+| preloadIframes | boolean | Per-iframe behavior |
 | showToolbar | boolean | true |
 | slideNumber | SlideNumber | false |
 | progress | boolean | false |
 | tools | PresentationToolsOptions | — |
-| keyboardShortcuts | PresentationKeyboardShortcuts or false | — |
-| className | string | — |
+| keyboardShortcuts | PresentationKeyboardShortcuts or false | [Default bindings](/docs/keyboard-shortcuts) |
+| className | string | Empty string |
 | style | PresentationStyle | — |
 | presentationTheme | PresentationTheme | — |
+
+`slideNumber={true}` uses `c` (current slide). Use `c/t` for current and total. The `h.v` and `h/v` formats are also accepted, and reduce to a single horizontal number in a Ramis.js deck. `progress` enables a progress indicator that you can click to jump to a slide. Use the slide picker or [navigation shortcuts](/docs/keyboard-shortcuts) for keyboard navigation.
 
 See [Presentation](/docs/presentation) and [Presenter tools](/docs/presenter-tools).
 
@@ -47,16 +49,18 @@ SlideProps extends SlideMetadata and PresentationTheme.
 | style | PresentationStyle |
 | background | SlideBackground or null |
 
-SlideGroupProps accepts children and all PresentationTheme properties.
+## SlideGroup
+
+`SlideGroupProps` accepts optional `children` (`ReactNode`) and all [PresentationTheme](/docs/themes#custom-appearance) fields. See [Slides](/docs/slides#slide-groups).
 
 ## Fragment
 
 | Prop | Type | Default |
 | --- | --- | --- |
 | children | ReactNode | — |
-| effect | FragmentEffect | — |
-| index | number | — |
-| as | HTML element name | div |
+| effect | FragmentEffect | Basic reveal |
+| index | number | Automatic order |
+| as | `keyof HTMLElementTagNameMap` | `div` |
 | className | string | — |
 | style | PresentationStyle | — |
 

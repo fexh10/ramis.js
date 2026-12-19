@@ -3,9 +3,11 @@ title: Pen and highlighter
 description: Draw persistent annotations on slides.
 ---
 
-Press P for Pen or H for Highlighter. Press and drag to draw. Annotations belong to the slide and can be revisited during the current presentation session.
+Press P for Pen or H for Highlighter. Press and drag to draw. Annotations belong to their mounted slide and can be revisited while the presentation remains mounted. They are kept in memory.
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <Presentation
   tools={{
     pen: { color: '#183d9b', thickness: 5 },
@@ -26,6 +28,6 @@ Press P for Pen or H for Highlighter. Press and drag to draw. Annotations belong
 
 Pen thickness ranges from 1 to 20, highlighter thickness from 8 to 60, and highlighter opacity from 0 to 1. Colors accept three- or six-digit hexadecimal values. Thickness uses logical units relative to a 1000-unit slide height.
 
-These settings initialize the tools when the presentation mounts. The tools bar allows the presenter to adjust settings during use.
+These settings initialize the tools when the presentation mounts. The tools bar lets presenters adjust color and thickness during use. Set highlighter opacity through `tools.highlighter.opacity`.
 
 For static inline emphasis instead of drawing, use [Highlight](/docs/highlight).

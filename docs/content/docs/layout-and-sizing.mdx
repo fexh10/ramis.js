@@ -19,6 +19,8 @@ Ramis.js scales a logical slide canvas to fit the available viewport. Design sli
 Let the surrounding application control the available width. Use the aspectRatio prop to select the canvas.
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <div style={{ width: '100%', maxWidth: 960, margin: '0 auto' }}>
   <Presentation aspectRatio="16:9">
     <Slide>
@@ -31,8 +33,8 @@ Let the surrounding application control the available width. Use the aspectRatio
 </div>
 ```
 
-The example sizes are illustrative, not library defaults.
+The logical ratio applies to the slide canvas. The embedded presentation also needs room for its navigation toolbar and any custom controls or expanded presenter tools. Use a wrapper to constrain the available width.
 
 ## Fullscreen
 
-Use the fullscreen toolbar button or F when the presentation has focus. Browser fullscreen support is required. Press Escape to exit fullscreen. The logical canvas retains its selected aspect ratio.
+In [fullscreen](/docs/fullscreen), the canvas scales to the available space and keeps its selected aspect ratio.

@@ -3,9 +3,13 @@ title: Slides
 description: Compose slide content and share appearance across slides.
 ---
 
-A Slide contains ordinary React content, including interactive components. Give slides descriptive titles and optional identifiers.
+A `Slide` contains ordinary React content, including interactive components. Give slides descriptive titles for their accessible names and the slide picker. The optional `id` is also the slide's HTML ID.
+
+Slides are rendered in a single sequence. Custom React components may return slides, as long as they render them without a DOM wrapper between the presentation canvas and each slide. Place layout wrappers inside the slide. Keep slides mounted with stable React keys to preserve their state across navigation and reordering.
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <Presentation>
   <Slide id="intro" title="Introduction">
     <h1>Introduction</h1>
@@ -18,9 +22,11 @@ A Slide contains ordinary React content, including interactive components. Give 
 
 ## Slide appearance
 
-Set a background, text color or other appearance properties directly on a slide.
+Set a background, text color or other appearance properties directly on a slide. A slide’s `className` and `style` apply to its content wrapper.
 
 ```tsx
+import { Slide } from 'ramisjs';
+
 <Slide title="Dark slide" background={{ color: '#101827' }} color="#ffffff">
   <h1>Dark slide</h1>
 </Slide>
@@ -28,9 +34,11 @@ Set a background, text color or other appearance properties directly on a slide.
 
 ## Slide groups
 
-SlideGroup shares appearance settings across its descendants. It does not create an additional slide or a separate navigation level.
+`SlideGroup` shares appearance settings across its descendants without adding a DOM wrapper or a navigation level. Groups can nest. See [Themes](/docs/themes) for inheritance rules.
 
 ```tsx
+import { Presentation, SlideGroup, Slide } from 'ramisjs';
+
 <Presentation>
   <SlideGroup background={{ color: '#101827' }} color="#ffffff">
     <Slide title="First">First</Slide>
@@ -44,4 +52,4 @@ Import SlideGroup from ramisjs alongside Presentation and Slide.
 
 ## Transitions
 
-Override the deck transition on individual slides with transition and transitionSpeed. Slides also expose autoAnimate, autoAnimateDuration, autoAnimateEasing, autoAnimateId and autoAnimateRestart for Reveal.js auto-animation.
+Override the deck transition on individual slides with transition and transitionSpeed. Set `autoAnimate` on both adjacent slides to animate matching elements across the transition. Use a shared `data-id` on content elements to match them explicitly. `autoAnimateDuration` is in seconds. Use `autoAnimateEasing`, `autoAnimateId` and `autoAnimateRestart` to configure the easing, group matching slides and start a new sequence, respectively. See [Component reference](/docs/api-components#slide) for the prop types.

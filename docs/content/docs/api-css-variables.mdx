@@ -3,10 +3,18 @@ title: CSS variables
 description: Customize presentation appearance and controls with CSS custom properties.
 ---
 
-Use PresentationTheme.style for slide appearance and Presentation.style for the outer interface. Component style props can also provide local overrides.
+Use `Presentation.style` for the shell, toolbar and presentation-wide CSS defaults. Use `presentationTheme.style`, `SlideGroup.style` and `Slide.style` for slide appearance. Values declared closer to the content override inherited values in the normal CSS cascade. Components with a `style` prop can provide local overrides.
+
+The slide number and progress bar use the active slide’s resolved indicator variables. Progress fill uses `--ramis-progress-color` when supplied, then falls back to the active slide’s accent. The horizontal and vertical number offsets can override the shared offset independently.
+
+Dialog backdrops, borders and headers use variables inherited from the dialog container. The content also carries authored slide text color, font and custom properties into the dialog. With authored text color and a solid theme background, that background is carried into the dialog body too. Expanded carousels also carry local inherited custom properties, and their two expanded size properties accept CSS length strings.
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <Presentation
+  slideNumber="c/t"
+  progress
   style={{ '--ramis-toolbar-radius': '12px' }}
   presentationTheme={{
     style: {
@@ -50,6 +58,7 @@ Use PresentationTheme.style for slide appearance and Presentation.style for the 
 | --ramis-toolbar-active | Active background |
 | --ramis-toolbar-focus | Focus color |
 | --ramis-toolbar-disabled | Disabled foreground |
+| --ramis-toolbar-invalid | Invalid slide-number field outline |
 | --ramis-toolbar-radius | Corner radius |
 | --ramis-toolbar-height | Toolbar height |
 | --ramis-toolbar-gap | Control spacing |
@@ -100,4 +109,4 @@ Use PresentationTheme.style for slide appearance and Presentation.style for the 
 | --ramis-info-trigger-background | Trigger background |
 | --ramis-info-trigger-border-color | Trigger border |
 
-These are customization variables identified in the current stylesheet. Internal layout and animation state variables are intentionally omitted. Defaults can depend on the selected theme.
+Fallback values depend on the selected interface theme and presentation preset.

@@ -5,28 +5,36 @@ description: Default bindings and custom keyboard configuration.
 
 Focus the presentation before using shortcuts.
 
-| Action | Default |
-| --- | --- |
-| Previous | Left arrow, Page Up |
-| Next | Right arrow, Page Down |
-| First slide | Home |
-| Last slide | End |
-| Fullscreen | F |
-| Navigation bar in fullscreen | N |
-| Tools bar | T |
-| Pointer | V |
-| Laser | L |
-| Pen | P |
-| Highlighter | H |
-| Eraser | E |
-| Undo | Ctrl+Z, Cmd+Z |
-| Redo | Ctrl+Shift+Z, Cmd+Shift+Z |
+| Action | Configuration key | Default |
+| --- | --- | --- |
+| Previous step | `previous` | Left arrow, Page Up |
+| Next step | `next` | Right arrow, Page Down |
+| First slide | `first` | Home |
+| Last slide | `last` | End |
+| Fullscreen | `toggleFullscreen` | F |
+| Navigation toolbar in fullscreen | `toggleNavigation` | N |
+| Presenter tools | `toggleTools` | T |
+| Pointer | `pointer` | V |
+| Laser | `laser` | L |
+| Pen | `pen` | P |
+| Highlighter | `highlighter` | H |
+| Eraser | `eraser` | E |
+| Undo | `undoAnnotation` | Ctrl+Z, Cmd+Z, Ctrl+Cmd+Z |
+| Redo | `redoAnnotation` | Ctrl+Shift+Z, Cmd+Shift+Z, Ctrl+Cmd+Shift+Z |
 
-Escape exits browser fullscreen.
+Default bindings without modifiers also accept Shift. N requires fullscreen and a built-in navigation toolbar. T and the tool and history shortcuts require available presenter tools.
+
+## Focus and dialogs
+
+Presentation shortcuts are scoped to the focused deck. They are skipped for inputs, textareas, textboxes, editable content and selects, and during text composition or AltGraph input. Widgets such as menus and tab lists reserve their own navigation keys. Ramis.js tab triggers inside slides leave Left and Right available to deck navigation. A control can consume a key by calling `preventDefault()` before it reaches the deck.
+
+While a DetailPanel or carousel expansion is open, fullscreen and the dialog’s Pointer and Laser bindings are the only presentation shortcuts available. Pointer and Laser require enabled tools and change the dialog tool independently of the slide tool. Editing controls still suppress these shortcuts. Escape dismisses the active dialog unless a control consumes it, and browser fullscreen exit is handled separately by the browser.
 
 ## Remapping
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <Presentation
   keyboardShortcuts={{
     next: ['D', 'ArrowRight'],
@@ -39,6 +47,8 @@ Escape exits browser fullscreen.
 </Presentation>
 ```
 
-Bindings accept a string, an array of alternatives or false. Omitted actions retain defaults. Custom modifier chords match exactly, and keys are case-insensitive. Invalid or reserved bindings are ignored. Default bindings of omitted actions take priority over conflicting custom bindings; remaining conflicts follow the action order in PresentationKeyboardShortcuts.
+Each binding in `PresentationKeyboardShortcuts` accepts a string, a readonly array of alternatives or `false`. Use a single printable character other than whitespace or `+`, a named key such as `ArrowRight`, `PageDown`, `Home`, `End`, `Insert`, `Delete` or `Backspace`, or a function key from F1 through F24. F6 and F11 are reserved. Escape and Space are unavailable as bindings.
+
+Keys are case-insensitive. Join a key and its modifiers with `+`. Supported modifiers are Ctrl (or Control), Alt, Meta (Cmd on macOS) and Shift. Custom chords require exactly the listed modifiers. Omitted actions keep their defaults and claim them before custom bindings. Remaining collisions go to the first action in the table above. A supplied action with no valid, unclaimed alternatives has no binding.
 
 Use `keyboardShortcuts={false}` in JSX to disable all presentation shortcuts. Browser-native shortcuts remain outside this configuration.

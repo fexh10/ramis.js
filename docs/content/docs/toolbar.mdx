@@ -3,29 +3,20 @@ title: Toolbar
 description: Configure navigation and custom presentation controls.
 ---
 
-The built-in navigation toolbar is visible in embedded mode by default. It provides navigation and access to presentation controls.
+The built-in navigation toolbar is visible in embedded mode by default. The previous and next buttons step through fragments and slides. Use the slide picker to jump by title, or click the current slide number and enter a one-based number. Enter confirms the jump, Escape cancels the edit and invalid entries keep the field open.
+
+The toolbar also provides the interface theme menu, fullscreen and access to presenter tools.
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <Presentation showToolbar={false} slideNumber="c/t" progress>
   <Slide>Custom interface</Slide>
 </Presentation>
 ```
 
-showToolbar hides the native navigation toolbar. Slide numbering and progress are independent options.
+`showToolbar={false}` hides the built-in navigation toolbar in embedded mode and fullscreen. The slide number, progress bar, custom controls and presenter tools can be used independently.
 
 Use controls to add your own React controls inside the presentation context.
 
-```tsx
-import { usePresentation } from 'ramisjs';
-
-function FullscreenButton() {
-  const { toggleFullscreen, isFullscreen } = usePresentation();
-  return (
-    <button onClick={() => void toggleFullscreen()}>
-      {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-    </button>
-  );
-}
-```
-
-Pass `controls={<FullscreenButton />}` to `Presentation`. See [Navigation](/docs/navigation) for additional actions.
+See [Presentation](/docs/presentation#custom-controls) for a custom navigation button or [Fullscreen](/docs/fullscreen#programmatic-control) for a fullscreen button.

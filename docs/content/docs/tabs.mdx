@@ -45,9 +45,11 @@ function ControlledTabs() {
 }
 ```
 
-Without a valid selected value, Tabs falls back to the first enabled trigger. Inactive panels remain mounted but are hidden and inert, preserving their React state.
+With no valid selected value, `Tabs` displays the first enabled trigger’s panel. This fallback does not call `onValueChange`. Inactive panels remain mounted but are hidden and inert, preserving their React state.
 
-Outside presentations, arrow keys and Home/End navigate tabs. Inside presentations, navigation shortcuts remain available to the deck.
+Outside the slide canvas, Left and Right cycle through enabled triggers and Home and End select the first and last enabled triggers. Within slides, Tab reaches each enabled trigger and Enter or Space selects it. Left and Right remain available to the deck when bound to navigation. Home and End stay outside deck navigation while a tab trigger has focus. Tabs inside a slide’s detail dialog use the same Tab and activation behavior.
+
+Give each list an accessible name with `aria-label` or `aria-labelledby`. Use a unique value for each trigger and content pair within a tab set.
 
 ## Tabs props
 

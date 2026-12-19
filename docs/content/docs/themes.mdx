@@ -23,9 +23,13 @@ import { Presentation, Slide, presentationThemes } from 'ramisjs';
 | editorial | #f5f0e7 | #78716c |
 | minimal | #ffffff | #737373 |
 
+The presets are read-only. Pass one explicitly to apply its palette, typography and component styling. Omitting `presentationTheme` leaves the library’s built-in appearance in place.
+
 ## Custom appearance
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <Presentation
   presentationTheme={{
     background: { color: '#101827' },
@@ -43,13 +47,15 @@ import { Presentation, Slide, presentationThemes } from 'ramisjs';
 </Presentation>
 ```
 
-PresentationTheme accepts accentColor, highlightColor, color, fontFamily, style and background. SlideGroup and Slide can override inherited appearance. Explicit style properties take precedence within the same scope; nearer scopes override inherited values.
+All `PresentationTheme` fields are optional: `accentColor`, `highlightColor`, `color`, `fontFamily`, `style` and `background`. A presentation theme provides the baseline, nested `SlideGroup` values apply in nesting order and `Slide` applies last. At each scope, entries in `style` override the corresponding named appearance fields. An omitted or undefined entry inherits its previous value. A background object replaces the inherited background as a unit. Set `background: null` to clear it.
 
-The interface theme follows the system by default. The toolbar theme preference can be saved locally in the browser under ramis-theme. It does not replace the authored slide theme.
+To customize a preset, spread the preset and, if overriding custom properties, also spread its `style` before setting your overrides. See [CSS variables](/docs/api-css-variables) for styles that apply to controls, indicators and dialogs.
+
+The toolbar Theme menu offers System, Light and Dark. System follows the browser’s color-scheme preference. The selection is shared by presentations on the same origin when local storage is available. The interface preference controls the shell and controls independently of the authored slide theme.
 
 ## Interactive example
 
-Select a preset above the slide to compare its typography, background, accent and highlight colors. The presentation theme changes independently of the interface theme.
+Select a preset above the slide to compare its typography, background, accent and highlight colors. The presentation theme changes independently of the interface theme. The selector styles use the documentation site’s color variables. If you reuse the code elsewhere, use your application’s colors for the selector.
 
 <ComponentPreview name="themes">
 

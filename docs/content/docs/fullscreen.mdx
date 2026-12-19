@@ -5,7 +5,9 @@ description: Present slides using the browser fullscreen API.
 
 Enter fullscreen using the toolbar button or F while the presentation has focus. Browser fullscreen support is required.
 
-In fullscreen, the navigation and tools bars can be toggled independently using N and T. Escape exits fullscreen through the browser.
+Both built-in bars start hidden when you enter fullscreen. Use N to toggle the navigation toolbar when `showToolbar` is enabled, and T to toggle presenter tools when available. The browser handles Escape for fullscreen. If a dialog is open, Escape also dismisses the active dialog when its content lets the event reach it.
+
+An open [DetailPanel](/docs/detail-panel) or [expanded carousel](/docs/carousel#expansion) stays open across fullscreen changes. Its content and edit state stay mounted. Use F from a non-editing focus target to toggle fullscreen while the dialog is open.
 
 ## Programmatic control
 
@@ -22,6 +24,6 @@ function FullscreenControl() {
 }
 ```
 
-Call toggleFullscreen from a user interaction because browsers restrict fullscreen requests. The slide canvas retains its logical aspect ratio and scales to the available space.
+Use `controls={<FullscreenControl />}` to render this button inside the presentation. Call `toggleFullscreen` from a user interaction. Browsers can deny the request, so use `isFullscreen` to read the confirmed state. The canvas scales to the available space and keeps its logical aspect ratio.
 
 If your presentation is embedded in an iframe, its host must permit fullscreen. See [Keyboard shortcuts](/docs/keyboard-shortcuts) for custom bindings.

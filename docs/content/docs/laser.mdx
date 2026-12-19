@@ -8,6 +8,8 @@ Select Laser with L, then press and drag with the primary mouse button. Released
 ## Configuration
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <Presentation
   tools={{
     laser: {
@@ -29,4 +31,4 @@ Select Laser with L, then press and drag with the primary mouse button. Released
 | lingerDuration | 1000 ms | Nonnegative |
 | fadeDuration | 350 ms | Nonnegative |
 
-Thickness is expressed in logical units relative to a slide height of 1000 units. Durations are milliseconds. Laser strokes are temporary and do not enter annotation history.
+Thickness is expressed in logical units relative to a slide height of 1000 units. Durations are milliseconds. Laser strokes are temporary and do not enter annotation history. Laser can also draw inside the active detail or carousel dialog. Text fields and their labels stay interactive in that dialog.

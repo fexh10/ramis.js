@@ -1,5 +1,5 @@
 ---
-title: Overview
+title: Core concepts
 description: Understand slides, fragments, navigation and the presentation canvas.
 ---
 
@@ -8,6 +8,8 @@ description: Understand slides, fragments, navigation and the presentation canva
 Presentation is the root component of a deck. Each Slide contains React content and can have an optional title and identifier.
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <Presentation aspectRatio="16:9">
   <Slide id="intro" title="Introduction">
     <h1>Introduction</h1>
@@ -23,6 +25,8 @@ Presentation is the root component of a deck. Each Slide contains React content 
 Fragments introduce steps within a slide. They support effects such as fade-in, fade-up and highlight. Use the optional index to control fragment ordering.
 
 ```tsx
+import { Slide, Fragment } from 'ramisjs';
+
 <Slide>
   <Fragment effect="fade-up" index={0}>First idea</Fragment>
   <Fragment effect="fade-up" index={1}>Second idea</Fragment>
@@ -46,17 +50,8 @@ function NextButton() {
 }
 ```
 
+Pass `controls={<NextButton />}` to `Presentation` to render this button inside the deck.
+
 ## Layout and sizing
 
-Slides use a logical canvas that scales to fit the presentation viewport. Supported aspect ratios and their canvas dimensions are:
-
-| Aspect ratio | Width | Height |
-| --- | ---: | ---: |
-| 16:9 | 1920 | 1080 |
-| 4:3 | 1440 | 1080 |
-| 16:10 | 1728 | 1080 |
-| 21:9 | 2520 | 1080 |
-| 1:1 | 1080 | 1080 |
-| 9:16 | 1080 | 1920 |
-
-The default is 16:9. Choose text sizes and spacing relative to the logical canvas, and allow the surrounding application to determine the available display width.
+Slides use a logical canvas that scales to fit the presentation viewport. The default canvas is 1920 × 1080 (16:9). See [Layout and sizing](/docs/layout-and-sizing) for the other ratios and an embedded example.

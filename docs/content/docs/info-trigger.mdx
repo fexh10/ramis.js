@@ -3,7 +3,7 @@ title: InfoTrigger
 description: Open contextual information from slide content.
 ---
 
-InfoTrigger opens a DetailPanel with a matching identifier inside a presentation.
+Both `InfoTrigger` and `DetailPanel` require a parent `Presentation`. A trigger opens the panel with the matching ID in that presentation.
 
 ```tsx
 import { Presentation, Slide, InfoTrigger, DetailPanel } from 'ramisjs';
@@ -22,19 +22,21 @@ import { Presentation, Slide, InfoTrigger, DetailPanel } from 'ramisjs';
 
 ## Custom triggers
 
-By default, the trigger renders a button with an upward-right arrow icon. Supply text, a custom icon or a React element.
+By default, the trigger renders a button with an upward-right arrow icon and the accessible label “More information”. Supply text, a custom decorative icon or a React element. Children take precedence over the icon. Here are three ways to open the panel from the first example:
 
 ```tsx
-<InfoTrigger target="context">Read more</InfoTrigger>
+import { InfoTrigger } from 'ramisjs';
 
-<InfoTrigger target="context" icon={<span>i</span>} aria-label="More context" />
-
-<InfoTrigger target="context">
-  <button type="button">Open details</button>
-</InfoTrigger>
+<>
+  <InfoTrigger target="context">Read more</InfoTrigger>
+  <InfoTrigger target="context" icon={<span>i</span>} aria-label="More context" />
+  <InfoTrigger target="context">
+    <button type="button">Open details</button>
+  </InfoTrigger>
+</>
 ```
 
-When a React element is supplied, InfoTrigger clones it and adds activation behavior. An existing click handler can prevent opening by calling preventDefault. Prefer native buttons for custom interactive triggers.
+When a React element is supplied, `InfoTrigger` clones it and adds dialog activation. An existing click handler can call `preventDefault()` to cancel opening. Prefer a native button. A custom component should forward the injected event handler, class and accessibility props to its interactive DOM element.
 
 ## Props
 

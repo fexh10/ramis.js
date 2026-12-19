@@ -1,5 +1,5 @@
 ---
-title: Overview
+title: Presenter tools
 description: Use interactive presentation and annotation tools.
 ---
 
@@ -13,17 +13,29 @@ Presenter tools are enabled by default. Open the tools bar with T or the tools b
 | Highlighter | H | Translucent annotations |
 | Eraser | E | Remove annotations |
 
-Only one tool is active at a time. Return to Pointer to interact normally with slide content.
+Only one slide tool is active at a time. Return to Pointer to interact normally with slide content. A detail dialog or expanded carousel has its own temporary Pointer or Laser selection. See [Keyboard shortcuts](/docs/keyboard-shortcuts#focus-and-dialogs).
 
 ## Configuration
 
 ```tsx
+import { Presentation, Slide } from 'ramisjs';
+
 <Presentation tools={{ enabled: false }}>
   <Slide>Tools are disabled.</Slide>
 </Presentation>
 ```
 
-Configure initial tool settings through the tools prop. See [Laser](/docs/laser), [Pen and highlighter](/docs/pen-and-highlighter) and [Eraser and history](/docs/eraser-and-history).
+All properties in `PresentationToolsOptions` are optional.
+
+| Property | Type | Behavior |
+| --- | --- | --- |
+| `enabled` | `boolean` | Defaults to `true`. Controls availability as the prop changes. |
+| `laser` | `LaserPointerOptions` | Initial [laser settings](/docs/laser). |
+| `pen` | `PenOptions` | Initial [pen settings](/docs/pen-and-highlighter). |
+| `highlighter` | `HighlighterOptions` | Initial [highlighter settings](/docs/pen-and-highlighter). |
+| `eraser` | `EraserOptions` | Initial [eraser size](/docs/eraser-and-history). |
+
+The drawing settings initialize when the presentation mounts. Presenters can adjust color, thickness and eraser size in the tools panel. Numeric settings are clamped to their documented ranges. Non-finite numbers and invalid colors use their defaults.
 
 ## Custom controls
 

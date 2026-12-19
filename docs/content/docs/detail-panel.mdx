@@ -31,12 +31,18 @@ Dialog content mounts the first time the panel opens. Closing the panel hides th
 
 Set `keepMounted={false}` to unmount the content on close and start fresh on each opening.
 
+## Focus and dismissal
+
+Focus moves into the dialog on open. Tab and Shift+Tab cycle through its available controls, and the slide and presentation controls behind it become inert. Text inputs, labels, text selection and editing keys work inside the dialog. Presentation shortcuts are suppressed while editing.
+
+Close with the close button, the backdrop or Escape, unless a control consumes Escape first. Focus returns to the opening trigger when it is still usable. The dialog also closes if the active slide changes or the trigger becomes hidden, such as when a fragment or tab is deactivated. For a carousel expanded from inside a panel, the first dismissal returns to the parent dialog and its expand button. See [Keyboard shortcuts](/docs/keyboard-shortcuts#focus-and-dialogs) for the commands available in a dialog.
+
 ## Props
 
 | Prop | Type | Purpose |
 | --- | --- | --- |
 | id (required) | string | Identifier used by InfoTrigger |
-| title | string | Dialog heading |
+| title | string | Dialog heading and accessible name. The fallback name is “Details”. |
 | children | ReactNode | Dialog content |
 | className | string | Custom CSS class |
 | keepMounted | boolean | Keep content mounted after the first opening. Defaults to `true`. |
@@ -44,6 +50,8 @@ Set `keepMounted={false}` to unmount the content on close and start fresh on eac
 Use distinct IDs for different panels within a presentation. See [InfoTrigger](/docs/info-trigger) for trigger customization.
 
 ## Interactive example
+
+Open the panel, type a note, then close and reopen it. The note stays in the input. While typing, the presentation leaves editing keys alone.
 
 <ComponentPreview name="details">
 

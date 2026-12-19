@@ -34,7 +34,7 @@ Built on top of [Reveal.js](https://revealjs.com/), Ramis.js provides a declarat
 
 ## Getting started
 
-Ramis.js is currently in pre-release development (v0.2.0) and has not yet been published to npm.
+Ramis.js is in pre-release development. Once the first npm release is available, install it with `npm install ramisjs`.
 
 To try the library locally, clone this repository and run:
 
@@ -44,10 +44,10 @@ npm run build
 npm pack
 ```
 
-Install the generated `.tgz` package in an existing React project:
+Install the generated `.tgz` package in an existing React project. Replace `VERSION` with the version printed by `npm pack`.
 
 ```bash
-npm install /path/to/ramisjs-0.2.0.tgz
+npm install /path/to/ramisjs-VERSION.tgz
 ```
 
 Ramis.js supports React and React DOM 18 and 19.
@@ -96,7 +96,7 @@ export default function App() {
       <Slide>
         <h2>Interactive content</h2>
         <Tabs defaultValue="overview">
-          <TabsList>
+          <TabsList aria-label="Presentation information">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="details">Details</TabsTrigger>
           </TabsList>
@@ -168,7 +168,7 @@ export default function App() {
 
 ## Documentation
 
-A dedicated documentation website is planned. In the meantime, the [playground](./playground) contains examples of the available components and presentation features.
+The documentation site source and local development instructions are in [docs](./docs). The [playground](./playground) contains additional examples.
 
 ## Development
 
@@ -188,7 +188,7 @@ npm test
 
 ## Project status
 
-Ramis.js is under active development. The public API may change before v1.0.0. Known upstream limitations include Reveal.js lifecycle cleanup and fragment handling in nested presentations.
+Ramis.js is under active development. The public API may change before v1.0.0.
 
 ## License
 

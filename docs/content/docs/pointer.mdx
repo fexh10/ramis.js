@@ -8,8 +8,21 @@ Pointer is the initial tool. Press V or select Pointer in the tools bar to retur
 Pointer does not create persistent annotations. Unlike drawing tools, it allows interaction with the underlying slide content.
 
 ```tsx
-const { selectTool } = usePresentation();
-selectTool('pointer');
+import { usePresentation } from 'ramisjs';
+
+function PointerButton() {
+  const { activeTool, selectTool, toolsAvailable } = usePresentation();
+
+  return (
+    <button
+      disabled={!toolsAvailable}
+      aria-pressed={activeTool === 'pointer'}
+      onClick={() => selectTool('pointer')}
+    >
+      Pointer
+    </button>
+  );
+}
 ```
 
-Call the action from an event handler inside a component rendered within Presentation.
+Pass `controls={<PointerButton />}` to `Presentation`.

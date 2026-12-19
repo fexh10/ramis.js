@@ -3,7 +3,7 @@ title: Carousel
 description: Display interactive collections of content inside or outside slides.
 ---
 
-Import Carousel and CarouselItem from ramisjs. Each item can contain arbitrary React content.
+Import `Carousel` and `CarouselItem` from `ramisjs`. Pass `CarouselItem` elements directly, in arrays or inside React fragments. Each item can contain arbitrary React content.
 
 ```tsx
 import { Carousel, CarouselItem } from 'ramisjs';
@@ -33,13 +33,21 @@ Override individual controls independently of the selected variant.
 
 ## Autoplay and interaction
 
-Autoplay is enabled by default with a five-second interval. Playback pauses during interactions such as hovering, focusing or dragging, and when the carousel is not visible. Annotation tools suspend playback inside presentations. Presentation navigation retains its keyboard shortcuts.
+Autoplay is enabled by default for multiple items, with a five-second interval. It pauses while the carousel is hovered or focused (except on the playback button), while dragging, outside the visible viewport, in a hidden browser tab or when its slide, fragment, tab panel or dialog is inactive. With `loop={false}`, autoplay stops at the last item.
+
+With reduced motion enabled, autoplay starts paused. The playback button can start it explicitly, and item changes then occur without the scroll animation. The button appears when autoplay and playback controls are enabled and there is more than one item.
+
+Drawing tools suspend carousel playback and block dragging. Inline carousel buttons and dots leave the deck’s Left and Right navigation shortcuts available. Use the carousel controls to change items.
 
 ## Expansion
 
-Enable expandable to open the live carousel in a larger dialog. The mounted content and selection are preserved when moving between inline and expanded views.
+Enable `expandable` to open the live carousel in a larger dialog. The overlay variant enables expansion by default. Item selection, playback preference and child state survive expansion, collapse and presentation fullscreen changes.
+
+The dialog traps focus, and deck navigation shortcuts are suspended while it is open. Close it with the close button, backdrop or Escape to return focus to the expand button if it is still available. If the originating slide or tab becomes inactive, the dialog closes. A carousel expanded from a [DetailPanel](/docs/detail-panel) returns to that dialog when closed. In standalone use, the dialog belongs to the carousel’s own container.
 
 ```tsx
+import { Carousel, CarouselItem } from 'ramisjs';
+
 <Carousel
   variant="overlay"
   aria-label="Gallery"
@@ -70,9 +78,9 @@ Enable expandable to open the live carousel in a larger dialog. The mounted cont
 | draggable | boolean | true |
 | aria-label | string | Carousel |
 | className | string | — |
-| style | PresentationStyle | — |
+| style | PresentationStyle with optional string values for the two expanded size variables | — |
 
-The interval must be finite and between 1 and 2147483647 milliseconds. Invalid values fall back to 5000.
+The interval must be finite and between 1 and 2147483647 milliseconds. Fractional values within range are rounded down. Invalid values fall back to 5000. Inactive items are inert and hidden from assistive technologies.
 
 ## CarouselItem props
 

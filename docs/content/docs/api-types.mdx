@@ -59,4 +59,8 @@ type FragmentEffect =
 | EraserOptions | [Eraser and history](/docs/eraser-and-history) |
 | PresentationState | [Hooks](/docs/api-hooks) |
 
-PresentationStyle extends React CSSProperties with custom CSS properties. The package also exports the runtime values presentationThemes and version.
+`PresentationStyle` combines React’s `CSSProperties` with `--*` custom properties whose values may be strings, numbers or `undefined`.
+
+## Runtime exports
+
+The package also exports `presentationThemes`, a read-only object of the [named presets](/docs/themes#presets), and `version`, a string containing the installed package version.
