@@ -67,7 +67,148 @@ async function mount() {
   return { ...view, root, icon: screen.getByLabelText('More information') }
 }
 const dialog = () => screen.getByRole('dialog', { name: 'Architecture' })
-const close = () => screen.getByLabelText('Close details')
+const close = () => screen.getByRole('button', { name: 'Close details' })
+
+test.each(['embedded', 'fullscreen'])(
+  'mounts on first open and keeps closed content inert in %s mode',
+  async (mode) => {
+    const mounted = vi.fn()
+    const unmounted = vi.fn()
+    function Content() {
+      const [value, setValue] = useState('')
+      useLayoutEffect(() => {
+        mounted()
+        return unmounted
+      }, [])
+      return (
+        <>
+          <input
+            aria-label="Controlled notes"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+          />
+          <input aria-label="Uncontrolled notes" defaultValue="Initial" />
+        </>
+      )
+    }
+
+    const { container, unmount } = render(
+      <Presentation>
+        <Slide title="First">
+          <InfoTrigger target="notes">Open notes</InfoTrigger>
+          <DetailPanel id="notes" title="Notes">
+            <Content />
+          </DetailPanel>
+        </Slide>
+        <Slide title="Second" />
+      </Presentation>,
+    )
+    const root = container.firstElementChild as HTMLElement
+    await waitFor(() => expect(root).toHaveAttribute('aria-busy', 'false'))
+    const open = screen.getByRole('button', { name: 'Open notes' })
+    expect(mounted).not.toHaveBeenCalled()
+    expect(root.querySelector('.ramis-overlay')).toBeNull()
+    fireEvent.click(open)
+    const controlled = screen.getByRole('textbox', { name: 'Controlled notes' })
+    const uncontrolled = screen.getByRole('textbox', {
+      name: 'Uncontrolled notes',
+    })
+    const overlay = controlled.closest('.ramis-overlay')!
+    expect(overlay.parentElement).toBe(root)
+    expect(mounted).toHaveBeenCalledOnce()
+    fireEvent.change(controlled, { target: { value: 'Controlled draft' } })
+    fireEvent.change(uncontrolled, { target: { value: 'Uncontrolled draft' } })
+    uncontrolled.focus()
+    fireEvent.keyDown(uncontrolled, { key: 'Escape' })
+    expect(open).toHaveFocus()
+    expect(overlay).toHaveAttribute('hidden')
+    expect(overlay).toHaveAttribute('inert')
+    expect(overlay).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(unmounted).not.toHaveBeenCalled()
+    expect(overlay).toContainElement(uncontrolled)
+    fireEvent.keyDown(overlay.querySelector('button')!, { key: 'ArrowRight' })
+    expect(screen.getByLabelText('First')).toHaveClass('present')
+
+    if (mode === 'fullscreen') {
+      screen.getByRole('button', { name: 'Next slide' }).focus()
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        value: root,
+      })
+      fireEvent(document, new Event('fullscreenchange'))
+      expect(root).toHaveFocus()
+      expect(root).toHaveAttribute('data-fullscreen')
+    }
+    expect(fireEvent.keyDown(root, { key: 'ArrowRight' })).toBe(false)
+    expect(screen.getByLabelText('Second')).toHaveClass('present')
+    expect(fireEvent.keyDown(root, { key: 'ArrowLeft' })).toBe(false)
+    fireEvent.click(open)
+    expect(close()).toHaveFocus()
+    expect(overlay).not.toHaveAttribute('inert')
+    expect(overlay).not.toHaveAttribute('aria-hidden')
+    expect(screen.getByRole('textbox', { name: 'Controlled notes' })).toBe(
+      controlled,
+    )
+    expect(screen.getByRole('textbox', { name: 'Uncontrolled notes' })).toBe(
+      uncontrolled,
+    )
+    expect(controlled).toHaveValue('Controlled draft')
+    expect(uncontrolled).toHaveValue('Uncontrolled draft')
+    expect(mounted).toHaveBeenCalledOnce()
+    fireEvent.click(close())
+    unmount()
+    expect(unmounted).toHaveBeenCalledOnce()
+    expect(overlay).not.toBeInTheDocument()
+  },
+)
+
+test('keeps independent panel state and supports unmounting on close', async () => {
+  render(
+    <Presentation>
+      <Slide>
+        <InfoTrigger target="first">Open first</InfoTrigger>
+        <InfoTrigger target="second">Open second</InfoTrigger>
+        <InfoTrigger target="reset">Open reset</InfoTrigger>
+        <DetailPanel id="first" title="First">
+          <input defaultValue="First" />
+        </DetailPanel>
+        <DetailPanel id="second" title="Second">
+          <input defaultValue="Second" />
+        </DetailPanel>
+        <DetailPanel id="reset" title="Reset" keepMounted={false}>
+          <input defaultValue="Reset" />
+        </DetailPanel>
+      </Slide>
+    </Presentation>,
+  )
+  const first = await screen.findByRole('button', { name: 'Open first' })
+  const second = screen.getByRole('button', { name: 'Open second' })
+  const reset = screen.getByRole('button', { name: 'Open reset' })
+  for (const [trigger, name] of [
+    [first, 'First'],
+    [second, 'Second'],
+    [reset, 'Reset'],
+  ] as const) {
+    fireEvent.click(trigger)
+    const panel = screen.getByRole('dialog', { name })
+    const input = within(panel).getByRole('textbox')
+    expect(input).toHaveValue(name)
+    fireEvent.change(input, { target: { value: `${name} draft` } })
+    fireEvent.click(close())
+    if (trigger === reset) expect(panel).not.toBeInTheDocument()
+  }
+  for (const [trigger, value] of [
+    [second, 'Second draft'],
+    [first, 'First draft'],
+    [reset, 'Reset'],
+  ] as const) {
+    fireEvent.click(trigger)
+    expect(screen.getByRole('textbox')).toHaveValue(value)
+    fireEvent.click(close())
+  }
+})
 
 test('Strict Mode registration, root portal, focus cycle and dismissal', async () => {
   const { root, icon } = await mount()
@@ -201,6 +342,10 @@ test('editable content and slide shortcuts, Escape and external navigation', asy
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.getByLabelText('Second')).toHaveClass('present')
   expect(root).toHaveFocus()
+  fireEvent.keyDown(root, { key: 'ArrowLeft' })
+  fireEvent.click(icon)
+  expect(screen.getByRole('textbox')).toBe(input)
+  expect(input).toHaveValue('abc')
 })
 
 test.each(['embedded', 'fullscreen'])(

@@ -16,7 +16,7 @@ export function useFullscreen(
       const active = document.fullscreenElement === element
       if (
         (active &&
-          !element.querySelector(':scope > .ramis-overlay') &&
+          !element.querySelector(':scope > .ramis-overlay:not([hidden])') &&
           !viewport.current?.contains(document.activeElement)) ||
         (!active &&
           element.hasAttribute('data-fullscreen') &&

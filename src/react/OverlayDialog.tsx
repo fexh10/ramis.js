@@ -34,6 +34,7 @@ export function OverlayDialog({
   className,
   style,
   appearanceSource,
+  open = true,
   current,
   laser,
   close,
@@ -47,17 +48,24 @@ export function OverlayDialog({
   className?: string
   style?: CSSProperties
   appearanceSource?: RefObject<HTMLElement | null>
+  open?: boolean
   current: boolean
   laser: boolean
   close(): void
   children: ReactNode
 }) {
   const titleId = useId()
+  const overlay = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDivElement>(null)
   const appearance = useContext(AppearanceContext)
 
   useIsomorphicLayoutEffect(() => {
+    overlay.current!.toggleAttribute('inert', !current)
+  }, [current])
+
+  useIsomorphicLayoutEffect(() => {
+    if (!open) return
     const destination = content.current!
     const slide = appearance.source?.current
     const inline = appearanceSource?.current
@@ -108,8 +116,8 @@ export function OverlayDialog({
   })
 
   useIsomorphicLayoutEffect(() => {
-    return registerModal(dialog.current!)
-  }, [])
+    if (open) return registerModal(dialog.current!)
+  }, [open])
 
   const handleKey = useCallback(
     (
@@ -143,6 +151,7 @@ export function OverlayDialog({
   )
 
   useIsomorphicLayoutEffect(() => {
+    if (!current) return
     const element = dialog.current!
     function handleMovedCarouselKey(event: KeyboardEvent) {
       if (
@@ -159,15 +168,17 @@ export function OverlayDialog({
     return () => {
       element.removeEventListener('keydown', handleMovedCarouselKey)
     }
-  }, [handleKey])
+  }, [current, handleKey])
 
   return createPortal(
     <div
+      ref={overlay}
       className="ramis-overlay"
       hidden={!current}
+      aria-hidden={!current || undefined}
       onClick={(event) => {
         event.stopPropagation()
-        if (event.target === event.currentTarget) close()
+        if (current && event.target === event.currentTarget) close()
       }}
     >
       <div
@@ -194,7 +205,7 @@ export function OverlayDialog({
             ref={content}
             className="ramis-panel-content"
             data-laser={(current && laser) || undefined}
-            tabIndex={0}
+            tabIndex={current ? 0 : -1}
           >
             <OverlaySurfaceContext.Provider value={token}>
               {children}

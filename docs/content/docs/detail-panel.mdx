@@ -27,7 +27,9 @@ import { Presentation, Slide, InfoTrigger, DetailPanel } from 'ramisjs';
 
 A panel can contain ordinary React content, including interactive controls, tabs and carousels. It is not a separate slide and does not increase the slide count.
 
-The panel renders its dialog content when opened and unmounts that content when closed. Keep state outside the panel if it must survive closing and reopening.
+Dialog content mounts the first time the panel opens. Closing the panel hides the content and removes it from keyboard navigation and assistive technologies. React state and input values are preserved when you reopen the panel, including after navigating away from the slide and back. The content unmounts when the panel or its presentation unmounts.
+
+Set `keepMounted={false}` to unmount the content on close and start fresh on each opening.
 
 ## Props
 
@@ -37,6 +39,7 @@ The panel renders its dialog content when opened and unmounts that content when 
 | title | string | Dialog heading |
 | children | ReactNode | Dialog content |
 | className | string | Custom CSS class |
+| keepMounted | boolean | Keep content mounted after the first opening. Defaults to `true`. |
 
 Use distinct IDs for different panels within a presentation. See [InfoTrigger](/docs/info-trigger) for trigger customization.
 

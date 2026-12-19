@@ -10,6 +10,8 @@ export interface DetailPanelProps {
   title?: string
   children?: ReactNode
   className?: string
+  /** Keep content mounted after the first opening. Defaults to true. */
+  keepMounted?: boolean
 }
 
 export function DetailPanel({
@@ -17,22 +19,31 @@ export function DetailPanel({
   title,
   children,
   className,
+  keepMounted = true,
 }: DetailPanelProps): ReactElement | null {
   const { active, register, close, panelTool } = useOverlay()
   const { enabled } = useTools()
   const [token] = useState(() => Symbol())
+  const [retainedRoot, setRetainedRoot] = useState<HTMLElement>()
   useIsomorphicLayoutEffect(() => register(id, token), [register, id, token])
-  if (!active || !isOverlayOpen(active, token)) return null
+  const openRoot =
+    active && isOverlayOpen(active, token) ? active.root : undefined
+  // Keep the portal in the same container for the lifetime of its content.
+  const nextRetainedRoot = keepMounted ? (openRoot ?? retainedRoot) : undefined
+  if (nextRetainedRoot !== retainedRoot) setRetainedRoot(nextRetainedRoot)
+  const root = openRoot ?? nextRetainedRoot
+  if (!root) return null
 
   return (
     <OverlayDialog
-      root={active.root}
+      root={root}
       token={token}
       title={title}
       label="Details"
       closeLabel="Close details"
       className={className}
-      current={active.token === token}
+      open={!!openRoot}
+      current={active?.token === token}
       laser={enabled && panelTool === 'laser'}
       close={close}
     >

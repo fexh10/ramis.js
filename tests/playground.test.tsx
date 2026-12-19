@@ -57,7 +57,7 @@ test('static, icon, full-card and text examples expose distinct actions', async 
     expect(screen.getByRole('dialog')).toHaveAccessibleName(
       trigger === card || trigger === custom ? 'Order lookup' : 'Request flow',
     )
-    fireEvent.click(screen.getByLabelText('Close details'))
+    fireEvent.click(screen.getByRole('button', { name: 'Close details' }))
     expect(trigger).toHaveFocus()
   }
 })

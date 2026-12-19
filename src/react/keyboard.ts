@@ -141,6 +141,7 @@ export function handleKey(
     (fullscreenElement &&
       !fullscreenElement.contains(target ?? currentTarget)) ||
     (target && target.closest('.ramis-root') !== currentTarget) ||
+    target?.closest('.ramis-overlay[hidden]') ||
     target?.closest('select') ||
     event.nativeEvent.composedPath().some(isTextEditor) ||
     (document.activeElement?.closest('.ramis-root') === currentTarget &&

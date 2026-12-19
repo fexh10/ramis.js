@@ -292,7 +292,7 @@ test('leaves native button activation and focus intact and reserves only horizon
   expect(response).toHaveAttribute('aria-selected', 'true')
 })
 
-test('tabs inside DetailPanel preserve modal keyboard filtering and reset on close', async () => {
+test('tabs inside DetailPanel preserve modal keyboard filtering and selection across close', async () => {
   await deck(
     <>
       <InfoTrigger target="detail">Details</InfoTrigger>
@@ -319,8 +319,10 @@ test('tabs inside DetailPanel preserve modal keyboard filtering and reset on clo
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(open).toHaveFocus()
   fireEvent.click(open)
-  expect(tab('Request')).toHaveAttribute('aria-selected', 'true')
-  expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveValue('')
+  expect(tab('Response')).toHaveAttribute('aria-selected', 'true')
+  fireEvent.click(tab('Request'))
+  expect(screen.getByRole('textbox', { name: 'Notes' })).toBe(notes)
+  expect(notes).toHaveValue('Draft')
 })
 
 test('disconnects trigger observation when unmounted', () => {
