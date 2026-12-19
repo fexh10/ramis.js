@@ -1,0 +1,49 @@
+---
+title: InfoTrigger
+description: Open contextual information from slide content.
+---
+
+InfoTrigger opens a DetailPanel with a matching identifier inside a presentation.
+
+```tsx
+import { Presentation, Slide, InfoTrigger, DetailPanel } from 'ramisjs';
+
+<Presentation>
+  <Slide>
+    <p>
+      Additional context <InfoTrigger target="context" />
+    </p>
+    <DetailPanel id="context" title="Additional context">
+      <p>More information about this topic.</p>
+    </DetailPanel>
+  </Slide>
+</Presentation>
+```
+
+## Custom triggers
+
+By default, the trigger renders a button with an upward-right arrow icon. Supply text, a custom icon or a React element.
+
+```tsx
+<InfoTrigger target="context">Read more</InfoTrigger>
+
+<InfoTrigger target="context" icon={<span>i</span>} aria-label="More context" />
+
+<InfoTrigger target="context">
+  <button type="button">Open details</button>
+</InfoTrigger>
+```
+
+When a React element is supplied, InfoTrigger clones it and adds activation behavior. An existing click handler can prevent opening by calling preventDefault. Prefer native buttons for custom interactive triggers.
+
+## Props
+
+| Prop | Type | Purpose |
+| --- | --- | --- |
+| target (required) | string | Matching panel ID |
+| icon | ReactNode | Custom icon when children are absent |
+| children | ReactElement, string, number | Custom trigger content |
+| className | string | Custom CSS class |
+| aria-label | string | Accessible label |
+
+See [DetailPanel](/docs/detail-panel) for the corresponding dialog component.

@@ -11,6 +11,12 @@
     "slides",
     "fragments",
     "navigation",
-    "layout-and-sizing"
+    "layout-and-sizing",
+    "---Components---",
+    "carousel",
+    "tabs",
+    "info-trigger",
+    "detail-panel",
+    "highlight"
   ]
 }

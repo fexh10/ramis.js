@@ -1,0 +1,84 @@
+---
+title: Carousel
+description: Display interactive collections of content inside or outside slides.
+---
+
+Import Carousel and CarouselItem from ramisjs. Each item can contain arbitrary React content.
+
+```tsx
+import { Carousel, CarouselItem } from 'ramisjs';
+
+<Carousel aria-label="Project stages" variant="classic" autoplay={false}>
+  <CarouselItem caption="Planning">
+    <h2>Planning</h2>
+  </CarouselItem>
+  <CarouselItem caption="Execution">
+    <h2>Execution</h2>
+  </CarouselItem>
+  <CarouselItem caption="Delivery">
+    <h2>Delivery</h2>
+  </CarouselItem>
+</Carousel>
+```
+
+## Variants
+
+| Variant | Arrows | Dots | Counter | Expandable |
+| --- | --- | --- | --- | --- |
+| classic (default) | Yes | Yes | No | No |
+| overlay | Yes | No | Yes | Yes |
+| minimal | No | Yes | No | No |
+
+Override individual controls independently of the selected variant.
+
+## Autoplay and interaction
+
+Autoplay is enabled by default with a five-second interval. Playback pauses during interactions such as hovering, focusing or dragging, and when the carousel is not visible. Annotation tools suspend playback inside presentations. Presentation navigation retains its keyboard shortcuts.
+
+## Expansion
+
+Enable expandable to open the live carousel in a larger dialog. The mounted content and selection are preserved when moving between inline and expanded views.
+
+```tsx
+<Carousel
+  variant="overlay"
+  aria-label="Gallery"
+  style={{
+    '--ramis-carousel-expanded-max-width': '90vw',
+    '--ramis-carousel-expanded-max-height': '80vh',
+  }}
+>
+  <CarouselItem>First item</CarouselItem>
+  <CarouselItem>Second item</CarouselItem>
+</Carousel>
+```
+
+## Carousel props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| children | ReactNode | — |
+| variant | classic, overlay, minimal | classic |
+| autoplay | boolean | true |
+| interval | number (ms) | 5000 |
+| loop | boolean | true |
+| arrows | boolean | Variant dependent |
+| dots | boolean | Variant dependent |
+| counter | boolean | Variant dependent |
+| playbackControls | boolean | true |
+| expandable | boolean | Variant dependent |
+| draggable | boolean | true |
+| aria-label | string | Carousel |
+| className | string | — |
+| style | PresentationStyle | — |
+
+The interval must be finite and between 1 and 2147483647 milliseconds. Invalid values fall back to 5000.
+
+## CarouselItem props
+
+| Prop | Type | Purpose |
+| --- | --- | --- |
+| children | ReactNode | Item content |
+| caption | ReactNode | Optional caption |
+| className | string | Custom CSS class |
+| style | PresentationStyle | Custom styles |

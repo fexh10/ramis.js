@@ -1,0 +1,82 @@
+---
+title: Tabs
+description: Organize related content into selectable panels.
+---
+
+Tabs can be used inside a slide or independently. Match each TabsTrigger value with a TabsContent value.
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from 'ramisjs';
+
+<Tabs defaultValue="overview" variant="underline">
+  <TabsList aria-label="Project information">
+    <TabsTrigger value="overview">Overview</TabsTrigger>
+    <TabsTrigger value="details">Details</TabsTrigger>
+  </TabsList>
+  <TabsContent value="overview">Project overview</TabsContent>
+  <TabsContent value="details">Additional information</TabsContent>
+</Tabs>
+```
+
+## Variants
+
+Choose underline (default), pills or bordered using the variant prop.
+
+## Controlled selection
+
+Provide value and onValueChange to manage selection in your application.
+
+```tsx
+import { useState } from 'react';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from 'ramisjs';
+
+function ControlledTabs() {
+  const [value, setValue] = useState('first');
+  return (
+    <Tabs value={value} onValueChange={setValue} variant="pills">
+      <TabsList aria-label="Sections">
+        <TabsTrigger value="first">First</TabsTrigger>
+        <TabsTrigger value="second">Second</TabsTrigger>
+      </TabsList>
+      <TabsContent value="first">First section</TabsContent>
+      <TabsContent value="second">Second section</TabsContent>
+    </Tabs>
+  );
+}
+```
+
+Without a valid selected value, Tabs falls back to the first enabled trigger. Inactive panels remain mounted but are hidden and inert, preserving their React state.
+
+Outside presentations, arrow keys and Home/End navigate tabs. Inside presentations, navigation shortcuts remain available to the deck.
+
+## Tabs props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| defaultValue | string | — |
+| value | string | — |
+| onValueChange | (value: string) => void | — |
+| variant | underline, pills, bordered | underline |
+
+## TabsList props
+
+| Prop | Type |
+| --- | --- |
+| aria-label | string |
+| aria-labelledby | string |
+
+## TabsTrigger props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| value (required) | string | — |
+| disabled | boolean | false |
+| aria-label | string | — |
+
+## TabsContent props
+
+| Prop | Type |
+| --- | --- |
+| value (required) | string |
+
+All four components also accept children, className and style.

@@ -1,0 +1,41 @@
+---
+title: DetailPanel
+description: Present additional content without adding a slide.
+---
+
+DetailPanel displays contextual information in an overlay. Its ID must match the target of an InfoTrigger within the presentation.
+
+```tsx
+import { Presentation, Slide, InfoTrigger, DetailPanel } from 'ramisjs';
+
+<Presentation>
+  <Slide title="Results">
+    <h1>Results</h1>
+    <InfoTrigger target="methodology">View methodology</InfoTrigger>
+    <DetailPanel id="methodology" title="Methodology">
+      <p>Explain how the results were obtained.</p>
+      <label>
+        Notes
+        <input type="text" />
+      </label>
+    </DetailPanel>
+  </Slide>
+</Presentation>
+```
+
+## Content and lifecycle
+
+A panel can contain ordinary React content, including interactive controls, tabs and carousels. It is not a separate slide and does not increase the slide count.
+
+The panel renders its dialog content when opened and unmounts that content when closed. Keep state outside the panel if it must survive closing and reopening.
+
+## Props
+
+| Prop | Type | Purpose |
+| --- | --- | --- |
+| id (required) | string | Identifier used by InfoTrigger |
+| title | string | Dialog heading |
+| children | ReactNode | Dialog content |
+| className | string | Custom CSS class |
+
+Use distinct IDs for different panels within a presentation. See [InfoTrigger](/docs/info-trigger) for trigger customization.

@@ -1,0 +1,36 @@
+---
+title: Highlight
+description: Emphasize inline content with the presentation theme.
+---
+
+Highlight renders a semantic HTML mark element. Use it to emphasize important words or phrases in a slide.
+
+```tsx
+import { Highlight } from 'ramisjs';
+
+<p>Build presentations with <Highlight>React components</Highlight>.</p>
+```
+
+## Customization
+
+Highlight follows the presentation's highlight color. Customize that color at the presentation or slide appearance level.
+
+```tsx
+<Presentation highlightColor="#fde047">
+  <Slide>
+    <p>Remember the <Highlight>key idea</Highlight>.</p>
+  </Slide>
+</Presentation>
+```
+
+For individual elements, pass className or style.
+
+## Props
+
+| Prop | Type | Purpose |
+| --- | --- | --- |
+| children | ReactNode | Highlighted content |
+| className | string | Custom CSS class |
+| style | PresentationStyle | Custom styles |
+
+Highlight is static markup. For progressive emphasis during navigation, use a [Fragment](/docs/fragments) with a highlight effect. For freehand annotations, use the presenter highlighter tool.
