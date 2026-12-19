@@ -51,6 +51,10 @@
   },
   "description": "Build interactive presentations with React.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fexh10/ramis.js.git"
+  },
   "files": [
     "dist",
     "LICENSE",
