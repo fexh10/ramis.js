@@ -44,8 +44,8 @@ export function ComponentPreview({ name, children }: { name: keyof typeof demos;
         </div>
         {tab === 'preview' && <button type="button" onClick={() => setRevision((value) => value + 1)} className="cursor-pointer rounded px-2 py-1 text-xs text-fd-muted-foreground hover:bg-fd-muted">Reset</button>}
       </div>
-      <div role="tabpanel" id={id + '-preview-panel'} aria-labelledby={id + '-preview'} hidden={tab !== 'preview'} className="min-w-0 p-4 sm:p-6">
-        {tab === 'preview' && <Demo key={revision} />}
+      <div role="tabpanel" id={id + '-preview-panel'} aria-labelledby={id + '-preview'} hidden={tab !== 'preview'} className="min-w-0 p-4 sm:p-6" style={{ lineHeight: 1.5 }}>
+        {tab === 'preview' && <div className="ramis-docs-preview"><Demo key={revision} /></div>}
       </div>
       <div role="tabpanel" id={id + '-code-panel'} aria-labelledby={id + '-code'} hidden={tab !== 'code'} className="min-w-0 overflow-auto px-3">
         {children}
