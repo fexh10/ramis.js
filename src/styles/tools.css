@@ -6,13 +6,49 @@
   overflow: hidden;
   pointer-events: none;
 }
-.ramis-annotation-surface:not([data-tool='pointer']) {
-  pointer-events: auto;
-  touch-action: none;
-  user-select: none;
+:is(
+  .ramis-viewport:has(
+      > .ramis-annotation-surface:not(
+          [data-tool='pointer'],
+          [data-slide-transition]
+        )
+    )
+    > .ramis-canvas,
+  .ramis-panel-content[data-laser]
+) {
   cursor: crosshair;
+
+  /* Do not disable touch gestures on any ancestor of an editor. */
+  :is(&, & *):where(
+    :not(
+      :is(input, textarea, [contenteditable], [role='textbox'], label),
+      :is(input, textarea, [contenteditable], [role='textbox'], label) *,
+      :has(input, textarea, [contenteditable], [role='textbox'], label)
+    )
+  ) {
+    touch-action: none;
+    user-select: none;
+  }
+
+  :where(input, textarea, [contenteditable], [role='textbox']) {
+    cursor: text;
+    user-select: text;
+  }
 }
-.ramis-annotation-surface[data-tool='eraser'] {
+.ramis-viewport:has(
+    > .ramis-annotation-surface:not(
+        [data-tool='pointer'],
+        [data-slide-transition]
+      )
+  )
+  > .ramis-canvas
+  iframe {
+  pointer-events: none;
+}
+.ramis-viewport:has(
+    > .ramis-annotation-surface[data-tool='eraser']:not([data-slide-transition])
+  )
+  > .ramis-canvas {
   cursor: none;
 }
 .ramis-annotation-surface[data-slide-transition] {

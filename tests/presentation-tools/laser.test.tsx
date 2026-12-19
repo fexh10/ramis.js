@@ -2,7 +2,15 @@
 import { act, fireEvent, render, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { Deck } from './fixtures'
-import { button, draw, key, pointer, ready, surfaceOf } from './helpers'
+import {
+  button,
+  changeFullscreen,
+  draw,
+  key,
+  pointer,
+  ready,
+  surfaceOf,
+} from './helpers'
 import { setupPresentationTools } from './setup'
 
 const getCanvasMocks = setupPresentationTools()
@@ -193,3 +201,60 @@ test('panel laser thickness follows the scaled slide even while the panel stays 
   act(() => vi.advanceTimersByTime(20))
   expect(panelStrokes.at(-2)).toEqual(slideStrokes.at(-2))
 })
+
+test.each(['embedded', 'fullscreen'])(
+  'drawing tools leave editor pointer events and focus intact in %s mode',
+  async (mode) => {
+    const { container } = render(<Deck />)
+    const root = await ready(container)
+    if (mode === 'fullscreen') changeFullscreen(root)
+    const surface = surfaceOf(root)
+    key(root, 'l')
+
+    function expectNativePointer(editor: HTMLElement, target = editor) {
+      editor.focus()
+      expect(editor).toHaveFocus()
+      expect(
+        fireEvent.pointerDown(target, {
+          clientX: 400,
+          clientY: 200,
+          pointerId: 1,
+          button: 0,
+          buttons: 1,
+        }),
+      ).toBe(true)
+      expect(
+        fireEvent.click(target, { clientX: 400, clientY: 200, detail: 1 }),
+      ).toBe(true)
+      expect(editor).toHaveFocus()
+    }
+
+    const notes = within(root).getByLabelText('Slide notes')
+    expectNativePointer(notes)
+    // A real pointer gesture on ordinary slide content can still draw.
+    const copy = within(root).getByText('Slide copy')
+    draw(copy)
+    expect(root).toHaveFocus()
+    expect(surface).toHaveAttribute('data-tool', 'laser')
+
+    fireEvent.click(within(root).getByLabelText('More information'))
+    const panel = within(root).getByRole('dialog')
+    const content = panel.querySelector<HTMLElement>('.ramis-panel-content')!
+    Object.defineProperties(content, {
+      clientWidth: { value: 800 },
+      clientHeight: { value: 400 },
+    })
+    expect(content).toHaveAttribute('data-laser')
+    const panelNotes =
+      within(panel).getByLabelText<HTMLInputElement>('Panel notes')
+    expectNativePointer(panelNotes)
+    expectNativePointer(panelNotes, panelNotes.labels![0])
+    expectNativePointer(within(panel).getByLabelText('Panel textarea'))
+    const editable = within(panel).getByLabelText('Panel editor')
+    expectNativePointer(editable, editable.firstElementChild as HTMLElement)
+    draw(content)
+    expect(content).toHaveFocus()
+    key(content, 'Escape')
+    expect(within(root).getByLabelText('More information')).toHaveFocus()
+  },
+)

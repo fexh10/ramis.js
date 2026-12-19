@@ -1,7 +1,7 @@
 import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js'
 import { createContext, useContext, useMemo, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { keepModalFocus } from './modalFocus'
+import { keepModalFocus, scheduleModalFocus } from './modalFocus'
 import { isAvailable } from './visibility'
 
 interface ActivePanel {
@@ -112,7 +112,7 @@ export function useOverlayState(
       }
       if (remaining !== active)
         setActive((current) => (current === active ? remaining : current))
-      else keepModalFocus(root.ownerDocument)
+      else scheduleModalFocus(root.ownerDocument)
     }
     validate()
     const observer = new MutationObserver(validate)

@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react'
+import { focusedElement, isTextEditor } from '../core/editable'
 import type { PresentationState } from './context'
 import type { PresentationKeyboardShortcuts } from './presentation/Presentation.js'
 
@@ -134,15 +135,16 @@ export function handleKey(
   if (!action) return
 
   const target = event.target instanceof Element ? event.target : null
-  const fullscreenElement = currentTarget.ownerDocument.fullscreenElement
+  const document = currentTarget.ownerDocument
+  const fullscreenElement = document.fullscreenElement
   if (
     (fullscreenElement &&
       !fullscreenElement.contains(target ?? currentTarget)) ||
-    (target &&
-      (target.closest('.ramis-root') !== currentTarget ||
-        target.closest(
-          'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]',
-        )))
+    (target && target.closest('.ramis-root') !== currentTarget) ||
+    target?.closest('select') ||
+    event.nativeEvent.composedPath().some(isTextEditor) ||
+    (document.activeElement?.closest('.ramis-root') === currentTarget &&
+      isTextEditor(focusedElement(document)))
   )
     return
 

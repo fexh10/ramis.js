@@ -1,3 +1,4 @@
+import { isEditorPointer } from '../core/editable'
 import { createCanvasLayer, paintStroke } from './canvas'
 import type { CanvasSize } from './canvas'
 import type { LaserPointerOptions, PresentationTool } from './config'
@@ -276,23 +277,30 @@ export function createAnnotationSurface(
     }
   }
 
-  function start(event: PointerEvent) {
+  function drawBounds(event: MouseEvent) {
     if (
       !options ||
       options.suspended ||
       stopWatchingTransition ||
-      options.tool === 'pointer'
+      options.tool === 'pointer' ||
+      isEditorPointer(event)
     )
-      return false
+      return
     const bounds = surface.getBoundingClientRect()
-    const point = toSlidePoint(event.clientX, event.clientY, bounds)
     if (
-      !bounds.width ||
-      !bounds.height ||
-      !isOnSlide(point) ||
-      overControls(event.clientX, event.clientY)
+      bounds.width > 0 &&
+      bounds.height > 0 &&
+      isOnSlide(toSlidePoint(event.clientX, event.clientY, bounds)) &&
+      !overControls(event.clientX, event.clientY)
     )
-      return false
+      return bounds
+  }
+
+  function start(event: PointerEvent) {
+    const bounds = drawBounds(event)
+    if (!bounds || !options || options.tool === 'pointer') return false
+    const point = toSlidePoint(event.clientX, event.clientY, bounds)
+    event.stopPropagation()
     root.focus({ preventScroll: true })
     const { tool } = options
     if (tool === 'laser') {
@@ -342,26 +350,40 @@ export function createAnnotationSurface(
     }
   }
 
-  const input = bindPointerGesture(surface, {
-    start,
-    move,
-    finish,
-    cancel: cancelGesture,
-    hover(event) {
-      if (
-        options?.tool !== 'eraser' ||
-        options.suspended ||
-        stopWatchingTransition
-      )
-        return
-      sample(event, surface.getBoundingClientRect())
-      schedule()
+  // Keep the visual layer above the slide, with hit testing on the slide
+  // itself so editors can receive the original pointer event.
+  const input = bindPointerGesture(
+    viewport,
+    {
+      start,
+      move,
+      finish,
+      cancel: cancelGesture,
+      hover(event) {
+        if (
+          options?.tool !== 'eraser' ||
+          options.suspended ||
+          stopWatchingTransition
+        )
+          return
+        if (isEditorPointer(event)) cursor = undefined
+        else sample(event, surface.getBoundingClientRect())
+        schedule()
+      },
+      leave() {
+        cursor = undefined
+        if (!gesture) preview.clear(size)
+      },
     },
-    leave() {
-      cursor = undefined
-      if (!gesture) preview.clear(size)
-    },
-  })
+    surface,
+  )
+
+  function preventDrawClick(event: MouseEvent) {
+    if (event.detail === 0 || !drawBounds(event)) return
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  viewport.addEventListener('click', preventDrawClick, true)
 
   const unsubscribe = history.subscribe(() => {
     if (gesture && !('laser' in gesture)) input.cancel()
@@ -426,6 +448,7 @@ export function createAnnotationSurface(
       motionObserver.disconnect()
       resolution?.removeEventListener('change', watchResolution)
       window.removeEventListener('resize', layout)
+      viewport.removeEventListener('click', preventDrawClick, true)
       input.destroy()
       resetInput()
     },

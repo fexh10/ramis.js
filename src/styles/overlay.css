@@ -144,14 +144,6 @@
   overscroll-behavior: contain;
   padding: min(5%, 28px);
 }
-.ramis-panel-content[data-laser] {
-  touch-action: none;
-  user-select: none;
-  cursor: crosshair;
-}
-.ramis-panel-content[data-laser] * {
-  cursor: inherit;
-}
 .ramis-panel-laser {
   position: absolute;
   inset: 0 auto auto 0;

@@ -4,12 +4,7 @@ import { useCallback, useContext, useId, useRef } from 'react'
 import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { AppearanceContext } from './appearance'
-import {
-  isTopModal,
-  keepModalFocus,
-  moveModalFocus,
-  registerModal,
-} from './modalFocus'
+import { isTopModal, moveModalFocus, registerModal } from './modalFocus'
 import { OverlaySurfaceContext } from './overlay'
 import { PanelLaser } from './tools/PanelLaser'
 
@@ -159,19 +154,12 @@ export function OverlayDialog({
         return
       handleKey(event)
     }
-    function restoreClickFocus() {
-      // Safari may leave focus on the document after a pointer click.
-      if (root.ownerDocument.activeElement === root.ownerDocument.body)
-        keepModalFocus(root.ownerDocument)
-    }
     // A carousel can move its inline DOM into this dialog.
     element.addEventListener('keydown', handleMovedCarouselKey)
-    element.addEventListener('click', restoreClickFocus, true)
     return () => {
       element.removeEventListener('keydown', handleMovedCarouselKey)
-      element.removeEventListener('click', restoreClickFocus, true)
     }
-  }, [handleKey, root])
+  }, [handleKey])
 
   return createPortal(
     <div

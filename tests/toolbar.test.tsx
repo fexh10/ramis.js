@@ -32,7 +32,7 @@ async function mount() {
   await waitFor(() => expect(button('Next slide')).toBeEnabled())
   return {
     ...view,
-    root: view.container.firstElementChild!,
+    root: view.container.querySelector<HTMLElement>('.ramis-root')!,
     trigger: button('Go to slide'),
   }
 }
@@ -263,7 +263,7 @@ test('invalid input keeps the editor open without changing slides', async () => 
   expect(button('Edit slide number, current slide 1')).toHaveFocus()
 })
 
-test('editing leaves shortcuts to the input, blur cancels and external navigation resets the editor', async () => {
+test('editing leaves shortcuts to the input and presentation shortcuts resume after blur', async () => {
   const { root } = await mount()
   const enter = vi.fn()
   Object.assign(root, { requestFullscreen: enter })
@@ -275,6 +275,7 @@ test('editing leaves shortcuts to the input, blur cancels and external navigatio
   fireEvent.blur(input)
   expect(screen.queryByRole('textbox')).toBeNull()
   editNumber()
+  root.focus()
   fireEvent.keyDown(root, { key: 'ArrowRight' })
   expect(screen.queryByRole('textbox')).toBeNull()
   expect(button('Edit slide number, current slide 2')).toBeEnabled()

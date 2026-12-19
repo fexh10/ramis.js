@@ -265,3 +265,102 @@ test('navigation works after clear, undo, redo, and tool selection while inputs 
   expect(key(pen, 'ArrowRight')).toBe(false)
   expect(button(root, 'Edit slide number, current slide 2')).toBeInTheDocument()
 })
+
+test.each(['embedded', 'fullscreen'])(
+  'keeps native editing keys and custom shortcuts out of presentation handling in %s mode',
+  async (mode) => {
+    const { container } = render(
+      <Deck
+        keyboardShortcuts={{
+          next: ['ArrowRight', 'Backspace', 'Delete', 'Ctrl+A', 'Meta+V'],
+          laser: ['L', 'Ctrl+X', 'Meta+C'],
+          toggleFullscreen: 'F',
+        }}
+      />,
+    )
+    const root = await ready(container)
+    root.requestFullscreen = vi.fn()
+    const exitFullscreen = vi.fn()
+    const restoreExitFullscreen = Object.getOwnPropertyDescriptor(
+      document,
+      'exitFullscreen',
+    )
+    Object.defineProperty(document, 'exitFullscreen', {
+      configurable: true,
+      value: exitFullscreen,
+    })
+    try {
+      if (mode === 'fullscreen') changeFullscreen(root)
+      const surface = surfaceOf(root)
+      key(root, 'p')
+      draw(surface)
+      const notes = within(root).getByLabelText('Slide notes')
+      const editorHost = document.createElement('div')
+      notes.after(editorHost)
+      const shadow = editorHost.attachShadow({ mode: 'open' })
+      const shadowInput = document.createElement('input')
+      shadow.append(shadowInput)
+      shadowInput.focus()
+      expect(root.ownerDocument.activeElement).toBe(editorHost)
+      expect(key(shadowInput, 'ArrowRight', { composed: true })).toBe(true)
+      expect(surface).toHaveAttribute('data-tool', 'pen')
+      const nativeKeys: Array<[string, KeyboardEventInit?]> = [
+        ['l'],
+        ['f'],
+        ['ArrowLeft'],
+        ['ArrowRight', { shiftKey: true }],
+        ['Home'],
+        ['End'],
+        ['Backspace'],
+        ['Delete'],
+        ['a', { ctrlKey: true }],
+        ['c', { metaKey: true }],
+        ['v', { metaKey: true }],
+        ['x', { ctrlKey: true }],
+        ['z', { ctrlKey: true }],
+        ['z', { metaKey: true, shiftKey: true }],
+      ]
+
+      function expectNativeKeys(editor: HTMLElement) {
+        editor.focus()
+        expect(editor).toHaveFocus()
+        for (const [letter, modifiers] of nativeKeys)
+          expect(key(editor, letter, modifiers)).toBe(true)
+        // A retargeted key still must not start a shortcut while focus is
+        // inside an editor belonging to this presentation.
+        expect(key(root, 'f')).toBe(true)
+        expect(editor).toHaveFocus()
+      }
+
+      expectNativeKeys(notes)
+      expectNativeKeys(within(root).getByLabelText('Slide textarea'))
+      expectNativeKeys(within(root).getByLabelText('Slide editor'))
+      expect(surface).toHaveAttribute('data-tool', 'pen')
+      const trigger = within(root).getByLabelText('More information')
+      fireEvent.click(trigger)
+      const panel = within(root).getByRole('dialog')
+      expectNativeKeys(within(panel).getByLabelText('Panel notes'))
+      expectNativeKeys(within(panel).getByLabelText('Panel textarea'))
+      const editable = within(panel).getByLabelText('Panel editor')
+      expectNativeKeys(editable)
+      expect(key(editable.firstElementChild!, 'l')).toBe(true)
+      expect(panel.querySelector('[data-laser]')).toBeNull()
+      expect(root.requestFullscreen).not.toHaveBeenCalled()
+      expect(exitFullscreen).not.toHaveBeenCalled()
+
+      const action = within(panel).getByText('Panel action')
+      action.focus()
+      expect(key(action, 'x', { ctrlKey: true })).toBe(false)
+      expect(panel.querySelector('[data-laser]')).toBeInTheDocument()
+      key(action, 'Escape')
+      expect(trigger).toHaveFocus()
+      expect(surface).toHaveAttribute('data-tool', 'pen')
+      expect(key(trigger, 'Delete')).toBe(false)
+      expect(root.querySelector('#two')).toHaveClass('present')
+    } finally {
+      if (restoreExitFullscreen)
+        Object.defineProperty(document, 'exitFullscreen', restoreExitFullscreen)
+      else Reflect.deleteProperty(document, 'exitFullscreen')
+    }
+  },
+)

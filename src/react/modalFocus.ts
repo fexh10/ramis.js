@@ -2,6 +2,7 @@ import { isAvailable } from './visibility'
 
 // Focus is shared by all presentations in a document.
 const modalStacks = new WeakMap<Document, HTMLElement[]>()
+const pendingRecovery = new WeakMap<Document, ReturnType<typeof setTimeout>>()
 
 function topModal(document: Document) {
   return modalStacks
@@ -61,6 +62,19 @@ export function keepModalFocus(document: Document) {
   moveModalFocus(dialog, false, true)
 }
 
+export function scheduleModalFocus(document: Document) {
+  if (pendingRecovery.has(document)) return
+  // Safari can run microtasks between blur and the next control receiving
+  // focus. Let pointer and label activation finish before recovering focus.
+  pendingRecovery.set(
+    document,
+    setTimeout(() => {
+      pendingRecovery.delete(document)
+      keepModalFocus(document)
+    }, 0),
+  )
+}
+
 export function moveModalFocus(
   dialog: HTMLElement,
   backwards: boolean,
@@ -84,15 +98,23 @@ export function registerModal(dialog: HTMLElement) {
   modalStacks.set(document, stack)
   stack.push(dialog)
   const restore = () => keepModalFocus(document)
-  const afterBlur = () => queueMicrotask(restore)
+  const afterBlur = () => scheduleModalFocus(document)
+  function afterClick() {
+    if (document.activeElement === document.body) afterBlur()
+  }
   document.addEventListener('focusin', restore, true)
   document.addEventListener('focusout', afterBlur, true)
+  dialog.addEventListener('click', afterClick, true)
   restore()
   return () => {
     document.removeEventListener('focusin', restore, true)
     document.removeEventListener('focusout', afterBlur, true)
+    dialog.removeEventListener('click', afterClick, true)
     stack.splice(stack.indexOf(dialog), 1)
-    if (!stack.length) modalStacks.delete(document)
-    else afterBlur()
+    if (!stack.length) {
+      modalStacks.delete(document)
+      clearTimeout(pendingRecovery.get(document))
+      pendingRecovery.delete(document)
+    } else queueMicrotask(restore)
   }
 }

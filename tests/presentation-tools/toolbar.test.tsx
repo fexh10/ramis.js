@@ -149,6 +149,7 @@ test('the labeled native color wheel tracks custom colors separately for each to
     ['h', 'Highlighter', 'Yellow', '#ff52a0'],
   ] as const
   for (const [shortcut, name, preset, color] of colors) {
+    act(() => root.focus())
     key(root, shortcut)
     const palette = within(root).getByRole('group', { name: name + ' colors' })
     const native = within(palette).getByLabelText<HTMLInputElement>(
@@ -173,6 +174,7 @@ test('the labeled native color wheel tracks custom colors separately for each to
     expect(selectedPreset).toHaveAttribute('aria-pressed', 'false')
   }
   for (const [shortcut, name, preset, color] of colors) {
+    act(() => root.focus())
     key(root, shortcut)
     const native = within(root).getByLabelText<HTMLInputElement>(
       name + ' custom color',

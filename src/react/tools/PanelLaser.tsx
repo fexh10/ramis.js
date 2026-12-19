@@ -1,6 +1,7 @@
 import { useIsomorphicLayoutEffect } from '../useIsomorphicLayoutEffect.js'
 import { useRef } from 'react'
 import type { RefObject } from 'react'
+import { isEditorPointer } from '../../core/editable'
 import { bindPointerGesture } from '../../tools/pointerGesture'
 import { isOnSlide, toSlidePoint } from '../../tools/geometry'
 import { createLaser } from '../../tools/laser'
@@ -56,6 +57,7 @@ export function PanelLaser({
 
     const input = bindPointerGesture(content, {
       start(event) {
+        if (isEditorPointer(event)) return false
         const bounds = measure()
         if (!bounds.width || !bounds.height) return false
         const point = toSlidePoint(event.clientX, event.clientY, bounds)
@@ -82,6 +84,7 @@ export function PanelLaser({
       // A mouse or touch drawing gesture must not activate a control underneath.
       if (
         event.detail === 0 ||
+        isEditorPointer(event) ||
         !isOnSlide(toSlidePoint(event.clientX, event.clientY, measure()))
       )
         return

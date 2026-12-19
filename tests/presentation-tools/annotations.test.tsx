@@ -213,6 +213,7 @@ test('Strict Mode surface cleanup releases input listeners, DPR subscriptions an
   )
   const root = await ready(container)
   const surface = surfaceOf(root)
+  const viewport = surface.parentElement
   vi.useFakeTimers()
   const request = vi.spyOn(window, 'requestAnimationFrame')
   const cancel = vi.spyOn(window, 'cancelAnimationFrame')
@@ -225,7 +226,7 @@ test('Strict Mode surface cleanup releases input listeners, DPR subscriptions an
   expect(
     remove.mock.calls.some(
       ([name], index) =>
-        name === 'pointermove' && remove.mock.contexts[index] === surface,
+        name === 'pointermove' && remove.mock.contexts[index] === viewport,
     ),
   ).toBe(true)
   for (const [type, listener] of media.addEventListener.mock.calls)

@@ -203,6 +203,50 @@ test('editable content and slide shortcuts, Escape and external navigation', asy
   expect(root).toHaveFocus()
 })
 
+test.each(['embedded', 'fullscreen'])(
+  'allows a pointer focus handoff to a panel input in %s mode',
+  async (mode) => {
+    const { root, icon } = await mount()
+    if (mode === 'fullscreen') {
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        value: root,
+      })
+      fireEvent(document, new Event('fullscreenchange'))
+    }
+    fireEvent.click(icon)
+    const input = screen.getByRole<HTMLInputElement>('textbox')
+    expect(close()).toHaveFocus()
+
+    // Safari can run microtasks between blurring the old control and
+    // focusing the pointer target. Focus recovery must wait for the handoff.
+    await act(async () => {
+      close().blur()
+      await Promise.resolve()
+      expect(document.body).toHaveFocus()
+      input.focus()
+    })
+    fireEvent.click(input)
+    expect(input).toHaveFocus()
+    fireEvent.input(input, { target: { value: 'editing' } })
+    input.setSelectionRange(1, 4)
+    expect(input).toHaveValue('editing')
+    expect(input.selectionStart).toBe(1)
+    expect(input.selectionEnd).toBe(4)
+    expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
+    expect(screen.getByText('Continue')).toHaveFocus()
+    expect(
+      fireEvent.keyDown(document.activeElement!, {
+        key: 'Tab',
+        shiftKey: true,
+      }),
+    ).toBe(false)
+    expect(input).toHaveFocus()
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(icon).toHaveFocus()
+  },
+)
+
 test('fullscreen changes keep the portal, input and focus intact', async () => {
   const { root, icon } = await mount()
   fireEvent.click(icon)

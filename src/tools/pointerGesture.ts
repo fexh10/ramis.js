@@ -10,6 +10,7 @@ interface GestureHandlers {
 export function bindPointerGesture(
   surface: HTMLElement,
   handlers: GestureHandlers,
+  captureTarget = surface,
 ) {
   let pointer: number | undefined
   let observedPrimaryButton = false
@@ -21,7 +22,8 @@ export function bindPointerGesture(
     window.removeEventListener('pointerup', pointerUp, true)
     window.removeEventListener('pointercancel', pointerCancel, true)
     window.removeEventListener('blur', cancel)
-    if (surface.hasPointerCapture?.(id)) surface.releasePointerCapture(id)
+    if (captureTarget.hasPointerCapture?.(id))
+      captureTarget.releasePointerCapture(id)
     return true
   }
 
@@ -49,7 +51,7 @@ export function bindPointerGesture(
     window.addEventListener('pointercancel', pointerCancel, true)
     window.addEventListener('blur', cancel)
     try {
-      surface.setPointerCapture?.(pointer)
+      captureTarget.setPointerCapture?.(pointer)
     } catch (error) {
       // The pointer can become inactive as the browser changes surfaces.
       if (!(error instanceof DOMException) || error.name !== 'NotFoundError')
