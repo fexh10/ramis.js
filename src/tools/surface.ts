@@ -277,7 +277,7 @@ export function createAnnotationSurface(
     }
   }
 
-  function drawBounds(event: MouseEvent) {
+  function drawBounds(event: Event, x: number, y: number) {
     if (
       !options ||
       options.suspended ||
@@ -290,14 +290,14 @@ export function createAnnotationSurface(
     if (
       bounds.width > 0 &&
       bounds.height > 0 &&
-      isOnSlide(toSlidePoint(event.clientX, event.clientY, bounds)) &&
-      !overControls(event.clientX, event.clientY)
+      isOnSlide(toSlidePoint(x, y, bounds)) &&
+      !overControls(x, y)
     )
       return bounds
   }
 
   function start(event: PointerEvent) {
-    const bounds = drawBounds(event)
+    const bounds = drawBounds(event, event.clientX, event.clientY)
     if (!bounds || !options || options.tool === 'pointer') return false
     const point = toSlidePoint(event.clientX, event.clientY, bounds)
     event.stopPropagation()
@@ -379,11 +379,25 @@ export function createAnnotationSurface(
   )
 
   function preventDrawClick(event: MouseEvent) {
-    if (event.detail === 0 || !drawBounds(event)) return
+    if (event.detail === 0 || !drawBounds(event, event.clientX, event.clientY))
+      return
     event.preventDefault()
     event.stopPropagation()
   }
   viewport.addEventListener('click', preventDrawClick, true)
+
+  // Changing touch-action or user-select on fullscreen slide descendants can
+  // make Gecko drop their text. Pointer down already prevents selection on
+  // drawing gestures. Cancel the corresponding touch default to prevent pan.
+  function preventTouchScroll(event: TouchEvent) {
+    if (
+      event.cancelable &&
+      Array.from(event.changedTouches).some(({ clientX, clientY }) =>
+        drawBounds(event, clientX, clientY),
+      )
+    )
+      event.preventDefault()
+  }
 
   const unsubscribe = history.subscribe(() => {
     if (gesture && !('laser' in gesture)) input.cancel()
@@ -415,6 +429,15 @@ export function createAnnotationSurface(
   return {
     layout,
     update(next: SurfaceOptions) {
+      if (next.fullscreen !== options?.fullscreen) {
+        if (next.fullscreen)
+          viewport.addEventListener('touchstart', preventTouchScroll, {
+            capture: true,
+            passive: false,
+          })
+        else
+          viewport.removeEventListener('touchstart', preventTouchScroll, true)
+      }
       const slideChanged =
         !options ||
         next.slide !== options.slide ||
@@ -449,6 +472,7 @@ export function createAnnotationSurface(
       resolution?.removeEventListener('change', watchResolution)
       window.removeEventListener('resize', layout)
       viewport.removeEventListener('click', preventDrawClick, true)
+      viewport.removeEventListener('touchstart', preventTouchScroll, true)
       input.destroy()
       resetInput()
     },

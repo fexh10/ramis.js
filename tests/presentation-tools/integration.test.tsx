@@ -123,6 +123,48 @@ test('fullscreen entry and exit release in-flight gestures without discarding hi
   expect(button(root, 'Highlighter')).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('fullscreen suppresses touch scrolling only where an active tool can draw', async () => {
+  const { container } = render(<Deck />)
+  const root = await ready(container)
+  const slideText = within(root).getByText('Slide copy')
+  const notes = within(root).getByRole('textbox', { name: 'Slide notes' })
+  const touch = (element: HTMLElement, clientX = 300) =>
+    fireEvent.touchStart(element, {
+      changedTouches: [{ clientX, clientY: 200 }],
+    })
+
+  key(root, 'p')
+  expect(touch(slideText)).toBe(true)
+  changeFullscreen(root)
+  expect(touch(slideText)).toBe(false)
+  expect(touch(notes)).toBe(true)
+  expect(touch(slideText, -10)).toBe(true)
+
+  expect(
+    fireEvent.pointerDown(slideText, {
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 0,
+      buttons: 1,
+      clientX: 300,
+      clientY: 200,
+    }),
+  ).toBe(false)
+  pointer(slideText, 'pointerCancel', 300, 200, 'mouse')
+
+  pointer(slideText, 'pointerDown', 300, 200, 'touch')
+  pointer(slideText, 'pointerMove', 500, 200, 'touch')
+  pointer(slideText, 'pointerUp', 700, 200, 'touch')
+  key(root, 't')
+  expect(button(root, 'Undo annotation')).toBeEnabled()
+  key(root, 'v')
+  expect(touch(slideText)).toBe(true)
+  key(root, 'h')
+  expect(touch(slideText)).toBe(false)
+  changeFullscreen(null)
+  expect(touch(slideText)).toBe(true)
+})
+
 function CustomControls() {
   const state = usePresentation()
   const [count, setCount] = useState(0)

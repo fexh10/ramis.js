@@ -18,6 +18,22 @@
 ) {
   cursor: crosshair;
 
+  :where(input, textarea, [contenteditable], [role='textbox']) {
+    cursor: text;
+  }
+}
+
+:is(
+  :where(.ramis-root:not([data-fullscreen]))
+    > .ramis-viewport:has(
+      > .ramis-annotation-surface:not(
+          [data-tool='pointer'],
+          [data-slide-transition]
+        )
+    )
+    > .ramis-canvas,
+  .ramis-panel-content[data-laser]
+) {
   /* Do not disable touch gestures on any ancestor of an editor. */
   :is(&, & *):where(
     :not(
@@ -31,7 +47,6 @@
   }
 
   :where(input, textarea, [contenteditable], [role='textbox']) {
-    cursor: text;
     user-select: text;
   }
 }
