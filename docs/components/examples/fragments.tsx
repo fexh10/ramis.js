@@ -2,7 +2,8 @@ import { Presentation, Slide, Fragment, presentationThemes } from 'ramisjs';
 
 export default function Example() {
   return (
-    <div style={{ aspectRatio: '16 / 9', minHeight: 280 }}>
+    <div style={{ containerType: 'inline-size' }}>
+    <div style={{ height: 'calc(100cqw * 9 / 16 + 88px)', minHeight: 280 }}>
       <Presentation presentationTheme={presentationThemes.midnight}>
         <Slide>
           <div style={{ padding: 100, fontSize: 76, lineHeight: 1.3, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 32 }}>
@@ -13,6 +14,7 @@ export default function Example() {
           </div>
         </Slide>
       </Presentation>
+    </div>
     </div>
   );
 }
