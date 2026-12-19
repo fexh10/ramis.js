@@ -21,16 +21,16 @@ Built on top of [Reveal.js](https://revealjs.com/), Ramis.js provides a declarat
 
 ## Features
 
-| Feature | Description |
-| --- | --- |
-| Declarative slides | Compose presentations with React components and JSX. |
-| Interactive content | Carousels, tabs, and contextual detail panels. |
-| Presenter tools | Laser pointer, pen, highlighter, eraser, and annotation history. |
-| Animations | Fragments, slide transitions, and Auto-Animate. |
-| Theming | Built-in themes, custom backgrounds, and scoped styles. |
-| Navigation | Fullscreen, slide selection, progress indicators, and keyboard shortcuts. |
-| Extensibility | Custom controls and the `usePresentation` hook. |
-| TypeScript | Fully typed public API and bundled type declarations. |
+| Feature             | Description                                                               |
+| ------------------- | ------------------------------------------------------------------------- |
+| Declarative slides  | Compose presentations with React components and JSX.                      |
+| Interactive content | Carousels, tabs, and contextual detail panels.                            |
+| Presenter tools     | Laser pointer, pen, highlighter, eraser, and annotation history.          |
+| Animations          | Fragments, slide transitions, and Auto-Animate.                           |
+| Theming             | Built-in themes, custom backgrounds, and scoped styles.                   |
+| Navigation          | Fullscreen, slide selection, progress indicators, and keyboard shortcuts. |
+| Extensibility       | Custom controls and the `usePresentation` hook.                           |
+| TypeScript          | Fully typed public API and bundled type declarations.                     |
 
 ## Getting started
 
@@ -55,8 +55,8 @@ Ramis.js supports React and React DOM 18 and 19.
 ### Your first presentation
 
 ```tsx
-import { Presentation, Slide } from "ramisjs";
-import "ramisjs/styles.css";
+import { Presentation, Slide } from 'ramisjs'
+import 'ramisjs/styles.css'
 
 export default function App() {
   return (
@@ -71,7 +71,7 @@ export default function App() {
         <p>Compose your presentation with React components.</p>
       </Slide>
     </Presentation>
-  );
+  )
 }
 ```
 
@@ -87,8 +87,8 @@ import {
   TabsList,
   TabsTrigger,
   TabsContent,
-} from "ramisjs";
-import "ramisjs/styles.css";
+} from 'ramisjs'
+import 'ramisjs/styles.css'
 
 export default function App() {
   return (
@@ -105,7 +105,7 @@ export default function App() {
         </Tabs>
       </Slide>
     </Presentation>
-  );
+  )
 }
 ```
 
@@ -114,8 +114,8 @@ export default function App() {
 Choose a built-in theme or customize the appearance of your presentation.
 
 ```tsx
-import { Presentation, Slide, presentationThemes } from "ramisjs";
-import "ramisjs/styles.css";
+import { Presentation, Slide, presentationThemes } from 'ramisjs'
+import 'ramisjs/styles.css'
 
 export default function App() {
   return (
@@ -127,7 +127,7 @@ export default function App() {
         <h1>Academic presentation</h1>
       </Slide>
     </Presentation>
-  );
+  )
 }
 ```
 
@@ -138,11 +138,11 @@ Available presets: `default`, `academic`, `midnight`, `editorial`, and `minimal`
 Build your own navigation interface using the public presentation hook.
 
 ```tsx
-import { Presentation, Slide, usePresentation } from "ramisjs";
-import "ramisjs/styles.css";
+import { Presentation, Slide, usePresentation } from 'ramisjs'
+import 'ramisjs/styles.css'
 
 function Navigation() {
-  const { previous, next, canPrevious, canNext } = usePresentation();
+  const { previous, next, canPrevious, canNext } = usePresentation()
 
   return (
     <nav aria-label="Presentation navigation">
@@ -153,7 +153,7 @@ function Navigation() {
         Next
       </button>
     </nav>
-  );
+  )
 }
 
 export default function App() {
@@ -162,7 +162,7 @@ export default function App() {
       <Slide>First slide</Slide>
       <Slide>Second slide</Slide>
     </Presentation>
-  );
+  )
 }
 ```
 
@@ -183,4 +183,3 @@ The project uses React, TypeScript, Vite, Reveal.js, Embla Carousel, and Vitest.
 ## Project status
 
 Ramis.js is under active development. The public API may change before v1.0.0. Known upstream limitations include Reveal.js lifecycle cleanup and fragment handling in nested presentations.
-
