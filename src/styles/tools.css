@@ -24,11 +24,11 @@
 }
 
 :is(
-  :where(.ramis-root:not([data-fullscreen]))
-    > .ramis-viewport:has(
+  .ramis-viewport:has(
       > .ramis-annotation-surface:not(
           [data-tool='pointer'],
-          [data-slide-transition]
+          [data-slide-transition],
+          [data-ramis-touch-handler]
         )
     )
     > .ramis-canvas,

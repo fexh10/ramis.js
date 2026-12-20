@@ -57,6 +57,7 @@ export function createAnnotationSurface(
   const annotations = createCanvasLayer(canvases.annotations)
   const preview = createCanvasLayer(canvases.preview)
   const laser = createLaser(canvases.effects)
+  const isGecko = window.CSS?.supports('-moz-appearance', 'none') ?? false
   let options: SurfaceOptions | undefined
   let size: CanvasSize = { width: 0, height: 0, pixelRatio: 1 }
   let gesture: Gesture | undefined
@@ -386,9 +387,9 @@ export function createAnnotationSurface(
   }
   viewport.addEventListener('click', preventDrawClick, true)
 
-  // Changing touch-action or user-select on fullscreen slide descendants can
-  // make Gecko drop their text. Pointer down already prevents selection on
-  // drawing gestures. Cancel the corresponding touch default to prevent pan.
+  // Changing touch-action or user-select on slide descendants can make Gecko
+  // drop their text. Pointer down already prevents selection on drawing
+  // gestures. Cancel the corresponding touch default to prevent pan.
   function preventTouchScroll(event: TouchEvent) {
     if (
       event.cancelable &&
@@ -429,8 +430,11 @@ export function createAnnotationSurface(
   return {
     layout,
     update(next: SurfaceOptions) {
-      if (next.fullscreen !== options?.fullscreen) {
-        if (next.fullscreen)
+      const needsTouchHandler = isGecko || next.fullscreen
+      const hadTouchHandler = !!options && (isGecko || options.fullscreen)
+      if (needsTouchHandler !== hadTouchHandler) {
+        surface.toggleAttribute('data-ramis-touch-handler', needsTouchHandler)
+        if (needsTouchHandler)
           viewport.addEventListener('touchstart', preventTouchScroll, {
             capture: true,
             passive: false,
@@ -473,6 +477,7 @@ export function createAnnotationSurface(
       window.removeEventListener('resize', layout)
       viewport.removeEventListener('click', preventDrawClick, true)
       viewport.removeEventListener('touchstart', preventTouchScroll, true)
+      surface.removeAttribute('data-ramis-touch-handler')
       input.destroy()
       resetInput()
     },

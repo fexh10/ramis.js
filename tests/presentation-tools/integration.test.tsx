@@ -134,8 +134,10 @@ test('fullscreen suppresses touch scrolling only where an active tool can draw',
     })
 
   key(root, 'p')
+  expect(surfaceOf(root)).not.toHaveAttribute('data-ramis-touch-handler')
   expect(touch(slideText)).toBe(true)
   changeFullscreen(root)
+  expect(surfaceOf(root)).toHaveAttribute('data-ramis-touch-handler')
   expect(touch(slideText)).toBe(false)
   expect(touch(notes)).toBe(true)
   expect(touch(slideText, -10)).toBe(true)
@@ -163,6 +165,34 @@ test('fullscreen suppresses touch scrolling only where an active tool can draw',
   expect(touch(slideText)).toBe(false)
   changeFullscreen(null)
   expect(touch(slideText)).toBe(true)
+})
+
+test('Gecko uses the touch handler in embedded presentations', async () => {
+  vi.stubGlobal('CSS', {
+    supports: (property: string, value: string) =>
+      property === '-moz-appearance' && value === 'none',
+  })
+  try {
+    const { container } = render(<Deck />)
+    const root = await ready(container)
+    const text = within(root).getByText('Slide copy')
+    const touch = () =>
+      fireEvent.touchStart(text, {
+        changedTouches: [{ clientX: 300, clientY: 200 }],
+      })
+
+    expect(touch()).toBe(true)
+    expect(surfaceOf(root)).toHaveAttribute('data-ramis-touch-handler')
+    key(root, 'p')
+    expect(touch()).toBe(false)
+    changeFullscreen(root)
+    changeFullscreen(null)
+    expect(touch()).toBe(false)
+    key(root, 'v')
+    expect(touch()).toBe(true)
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
 
 function CustomControls() {
