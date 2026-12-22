@@ -1,10 +1,15 @@
 import type { ReactElement } from 'react'
 import * as React from 'react'
 import {
+  Box,
   Carousel,
   CarouselItem,
+  Column,
+  Grid,
   Presentation,
+  Row,
   Slide,
+  Spacer,
   Tabs,
   TabsContent,
   TabsList,
@@ -14,11 +19,17 @@ import {
 } from 'ramisjs'
 import type * as Ramis from 'ramisjs'
 import type {
+  BoxProps,
+  ColumnProps,
+  GridProps,
+  LayoutProps,
   PresentationKeyboardShortcuts,
   PresentationStyle,
   PresentationTheme,
   PresentationToolsOptions,
+  RowProps,
   SlideBackground,
+  SpacerProps,
 } from 'ramisjs'
 import 'ramisjs/styles.css'
 
@@ -40,6 +51,12 @@ export type ConfigurationIsTyped = ExpectNever<
     theme: PresentationTheme
     tools: PresentationToolsOptions
     keyboardShortcuts: PresentationKeyboardShortcuts
+    layout: LayoutProps
+    box: BoxProps
+    row: RowProps
+    column: ColumnProps
+    grid: GridProps
+    spacer: SpacerProps
   }>
 >
 type Expect<T extends true> = T
@@ -119,7 +136,24 @@ export const deck = (
       gap="1em"
       textAlign="left"
     >
-      <SlideControls />
+      <Row valign="center" gap={24}>
+        <Box textAlign="left">
+          <SlideControls />
+        </Box>
+        <Spacer grow={2} />
+        <Grid columns="minmax(0, 1fr) 120px">
+          <Column
+            width="auto"
+            valign="space-around"
+            ref={React.createRef<HTMLDivElement>()}
+          >
+            <Box padding={24} style={{ '--box-color': '#345678' }}>
+              Status
+            </Box>
+          </Column>
+          <Box maxWidth={120}>Week 4</Box>
+        </Grid>
+      </Row>
       <Tabs defaultValue="images" style={{ margin: 4, '--panel-gap': 8 }}>
         <TabsList
           aria-label="Media"
@@ -154,6 +188,10 @@ export const invalidDeck = (
   // @ts-expect-error Aspect ratios are restricted to the supported values.
   <Presentation aspectRatio="square">Demo</Presentation>
 )
+// @ts-expect-error Row distributes vertically only through item alignment.
+export const invalidRow = <Row valign="space-between" />
+// @ts-expect-error Grid columns accept a count or CSS track string.
+export const invalidGrid = <Grid columns={[1, 2]} />
 // @ts-expect-error Carousel intervals are numbers.
 export const invalidCarousel = <Carousel interval="fast" />
 export const invalidItemStyle = (

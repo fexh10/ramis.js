@@ -17,12 +17,17 @@ function Counter() {
 
 function scene(ramis) {
   const {
+    Box,
     Carousel,
     CarouselItem,
+    Column,
     DetailPanel,
+    Grid,
     InfoTrigger,
     Presentation,
+    Row,
     Slide,
+    Spacer,
     Tabs,
     TabsContent,
     TabsList,
@@ -59,17 +64,31 @@ function scene(ramis) {
           padding: 80,
           gap: '1em',
         },
-        h(InfoTrigger, { target: 'details' }, 'Open details'),
-        h(DetailPanel, { id: 'details', title: 'Details' }, 'Detail content'),
         h(
-          Tabs,
-          { defaultValue: 'current' },
+          Column,
+          { 'data-layout-column': '', grow: 1, gap: '1em' },
           h(
-            TabsList,
-            { 'aria-label': 'Example' },
-            h(TabsTrigger, { value: 'current' }, 'Current'),
+            Row,
+            { valign: 'center' },
+            h(Box, { padding: 8 }, 'Review status'),
+            h(Spacer, { size: 16 }),
+            h(InfoTrigger, { target: 'details' }, 'Open details'),
           ),
-          h(TabsContent, { value: 'current' }, 'Active tab content'),
+          h(DetailPanel, { id: 'details', title: 'Details' }, 'Detail content'),
+          h(
+            Grid,
+            { columns: 2 },
+            h(
+              Tabs,
+              { defaultValue: 'current' },
+              h(
+                TabsList,
+                { 'aria-label': 'Example' },
+                h(TabsTrigger, { value: 'current' }, 'Current'),
+              ),
+              h(TabsContent, { value: 'current' }, 'Active tab content'),
+            ),
+          ),
         ),
       ),
       h(
@@ -157,11 +176,17 @@ if (argv.includes('--server')) {
   const container = window.document.getElementById('root')
   const viewport = container.querySelector('.ramis-viewport')
   const slideContent = container.querySelector('[data-ramis-layout]')
+  const layoutColumn = slideContent.querySelector('[data-layout-column]')
   assert.equal(
     viewport.parentElement.hasAttribute('data-ramis-full-page'),
     true,
   )
   assert.equal(slideContent.getAttribute('data-ramis-layout'), 'left')
+  assert.equal(layoutColumn.style.gap, '1em')
+  assert.equal(
+    layoutColumn.querySelector('[data-ramis-spacer]').style.flexBasis,
+    '16px',
+  )
   assert.equal(
     slideContent.style.getPropertyValue('--ramis-slide-layout-padding'),
     '80px',
@@ -194,6 +219,10 @@ if (argv.includes('--server')) {
     assert.equal(
       viewport.querySelector('.present > [data-ramis-layout]'),
       slideContent,
+    )
+    assert.equal(
+      slideContent.querySelector('[data-layout-column]'),
+      layoutColumn,
     )
     assert.equal(
       container.querySelector('[aria-label="Packed gallery"]'),

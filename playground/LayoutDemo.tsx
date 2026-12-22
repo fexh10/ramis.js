@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Fragment, Presentation, Slide } from '../src'
+import { LayoutComponentsSlide } from './LayoutComponentsSlide'
 
 const alignments = ['left', 'center', 'right', 'stretch'] as const
 const verticalAlignments = [
@@ -113,6 +114,7 @@ export function LayoutDemo({ fullPage }: { fullPage: boolean }) {
         <h2>Existing custom CSS</h2>
         <p>This slide uses the same class as the main playground deck.</p>
       </Slide>
+      <LayoutComponentsSlide />
     </Presentation>
   )
 

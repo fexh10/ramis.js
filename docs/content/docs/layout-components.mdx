@@ -1,0 +1,82 @@
+---
+title: Layout components
+description: Arrange slide content with Box, Row, Column, Grid and Spacer.
+---
+
+Use the layout components inside `Slide` or inside interactive content such as a tab or detail panel. Each component renders one `div`, accepts its standard HTML attributes and forwards its ref. Direct children participate in the container's flex or grid layout. Wrap related content in a `Box` to place it as a single item.
+
+| Component | Layout and defaults |
+| --- | --- |
+| `Box` | Block container. Supplying `gap`, `align` or `valign` enables the same vertical flex layout as `Column`. |
+| `Row` | Single horizontal flex row. Children start at the inline start and stretch vertically by default. |
+| `Column` | Vertical flex column. Children start at the top and stretch horizontally by default. |
+| `Grid` | One column by default. Use `columns={3}` for equal-width tracks or `columns="minmax(0, 2fr) minmax(0, 1fr)"` for CSS track definitions. Items stretch within their cells by default. |
+| `Spacer` | Fills available space on its flex parent's main axis. Give it a `size` to reserve a fixed amount of space on that axis. |
+
+Positive integer grid counts generate `repeat(n, minmax(0, 1fr))`. Other numeric counts use one column. Use `style` for additional grid settings such as `gridTemplateRows` or child placement.
+
+## Shared container props
+
+| Props | Values and defaults |
+| --- | --- |
+| `width`, `height`, `minWidth`, `minHeight`, `maxWidth`, `maxHeight` | Numbers in logical slide pixels or CSS strings. Width and height are automatic by default. Minimum width and height default to zero so a flex item can shrink. Maximum dimensions use CSS defaults. |
+| `padding`, `margin`, `gap` | Numbers or CSS strings. No spacing is added by default. |
+| `align` | Horizontal alignment. `left`, `center`, `right` or `stretch`. |
+| `valign` | Vertical alignment. `top`, `center`, `bottom` or `stretch`. `Column`, `Box` and `Grid` also accept `space-between`, `space-around` and `space-evenly`. |
+| `textAlign` | Independent CSS text alignment. Inherited by default. |
+| `grow`, `shrink` | Flex growth and shrink factors when the container is a flex item. CSS defaults are `0` and `1`. A parent that stretches items on its main axis gives them a default growth factor of `1`. |
+| `background` | CSS `background` value, such as a color or gradient. Transparent by default. |
+| `className`, `style` | Apply to the same element. Use a class to override stylesheet defaults and `style` to override a matching prop. |
+
+Containers use border-box sizing. In normal block flow, they fill the available width with auto sizing. Inside flex or grid, the parent's alignment rules determine the item's width. Height stays content-driven unless you give the element a height or its parent distributes extra space. CSS strings retain their usual behavior. For example, `padding="24px 48px"` sets two axes and `width="50%"` resolves against the containing block.
+
+In `Row`, `align` positions the group along the row and `valign` aligns items vertically. In `Column`, `align` positions the child boxes and `valign` positions or distributes them along the column. Main-axis `stretch` lets element children grow into spare space. Set `grow={0}` on a child to keep its normal size. In `Grid`, the alignment props position items within their cells. The `space-*` settings distribute the rows when the grid has extra height.
+
+## Fixed and flexible spacers
+
+A `Spacer` works inside `Row`, `Column` and ordinary CSS flex containers. `size={32}` reserves 32 logical pixels along the main axis. Strings such as `size="2em"` use CSS sizing rules. If `size` is omitted, `grow` defaults to `1`. Use different growth factors to split leftover space proportionally. A flexible spacer needs available space, so give an auto-height column a height or let it grow into the slide. Spacers participate in the parent's `gap` like other flex items.
+
+## Complete slide
+
+This slide uses the layout props with ordinary HTML and requires only the Ramis.js stylesheet.
+
+```tsx
+import { Box, Column, Grid, Presentation, Row, Slide, Spacer } from 'ramisjs';
+import 'ramisjs/styles.css';
+
+export default function PilotReview() {
+  return (
+    <Presentation fullPage>
+      <Slide title="Pilot rollout review" padding={80} background={{ color: '#f5f8fc' }}>
+        <Column grow={1} gap={24}>
+          <Row valign="center" gap={24}>
+            <h1>Pilot rollout review</h1>
+            <Spacer />
+            <p>Week 4</p>
+          </Row>
+          <Grid columns="minmax(0, 2fr) minmax(0, 1fr)" gap={24}>
+            <Box background="#d9e7fa" padding={32}>
+              <h2>12 teams onboarded</h2>
+              <p>Median setup time fell to two days.</p>
+            </Box>
+            <Box background="#e6edf6" padding={32}>
+              <h2>Next step</h2>
+              <p>Invite the next five teams on Monday.</p>
+            </Box>
+          </Grid>
+          <Spacer />
+          <Row align="right">
+            <p>Data through Friday</p>
+          </Row>
+        </Column>
+      </Slide>
+    </Presentation>
+  );
+}
+```
+
+## Nesting interactive content
+
+Keep the interactive component's own sizing requirements in mind. A carousel in a row can use a growing `Column` for space. A `Fragment` rendered as a layout child occupies space while it waits to reveal. To reveal one item inside a card without changing its grid placement, put the fragment inside the `Box`.
+
+Use the `className` or `style` escape hatch for wrapping a `Row`, changing overflow behavior or applying a custom layout. The layout components leave typography, child margins and overflow at their normal CSS settings.

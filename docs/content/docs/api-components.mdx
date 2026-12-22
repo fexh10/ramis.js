@@ -56,6 +56,10 @@ SlideProps extends SlideMetadata and PresentationTheme.
 
 See [Native slide layout](/docs/slides#native-slide-layout) for opt-in behavior and defaults.
 
+## Layout components
+
+`Box`, `Row`, `Column` and `Grid` accept shared [container props](/docs/layout-components#shared-container-props) and standard `div` attributes. `Grid` adds `columns` (`number` or CSS track string). `Spacer` accepts `size` (`number` or CSS length string), `grow` (`number`, default `1` for flexible spacers), `className`, `style` and standard `div` attributes. The package exports `LayoutProps`, `BoxProps`, `RowProps`, `ColumnProps`, `GridProps` and `SpacerProps`.
+
 ## SlideGroup
 
 `SlideGroupProps` accepts optional `children` (`ReactNode`) and all [PresentationTheme](/docs/themes#custom-appearance) fields. See [Slides](/docs/slides#slide-groups).

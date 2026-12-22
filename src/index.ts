@@ -18,6 +18,15 @@ export type {
 } from './tools/config.js'
 export { Slide } from './react/Slide.js'
 export type { SlideProps } from './react/Slide.js'
+export { Box, Row, Column, Grid, Spacer } from './react/Layout.js'
+export type {
+  LayoutProps,
+  BoxProps,
+  RowProps,
+  ColumnProps,
+  GridProps,
+  SpacerProps,
+} from './react/Layout.js'
 export { SlideGroup, type SlideGroupProps } from './react/SlideGroup.js'
 export { Highlight, type HighlightProps } from './react/Highlight.js'
 export type {
