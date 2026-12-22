@@ -54,15 +54,20 @@ function scene(ramis) {
         showToolbar: false,
         controls: h(Navigation),
         keyboardShortcuts: { next: 'J' },
+        slideDefaults: {
+          align: 'left',
+          valign: 'center',
+          padding: 80,
+          gap: '1em',
+          background: { color: 'white' },
+        },
+        typography: { fontSize: 42, p: { margin: 0 }, h2: { fontSize: 72 } },
       },
       h(
         Slide,
         {
           title: 'First slide',
-          align: 'left',
-          valign: 'center',
-          padding: 80,
-          gap: '1em',
+          typography: { h2: { color: 'navy' } },
         },
         h(
           Column,
@@ -70,7 +75,7 @@ function scene(ramis) {
           h(
             Row,
             { valign: 'center' },
-            h(Box, { padding: 8 }, 'Review status'),
+            h(Box, { padding: 8 }, h('h2', null, 'Review status')),
             h(Spacer, { size: 16 }),
             h(InfoTrigger, { target: 'details' }, 'Open details'),
           ),
@@ -182,6 +187,19 @@ if (argv.includes('--server')) {
     true,
   )
   assert.equal(slideContent.getAttribute('data-ramis-layout'), 'left')
+  assert.equal(slideContent.hasAttribute('data-ramis-typography'), true)
+  assert.equal(
+    slideContent.parentElement.getAttribute('data-background-color'),
+    'white',
+  )
+  assert.equal(
+    slideContent.style.getPropertyValue('--ramis-typography-h2-font-size'),
+    '72px',
+  )
+  assert.equal(
+    slideContent.style.getPropertyValue('--ramis-typography-h2-color'),
+    'navy',
+  )
   assert.equal(layoutColumn.style.gap, '1em')
   assert.equal(
     layoutColumn.querySelector('[data-ramis-spacer]').style.flexBasis,

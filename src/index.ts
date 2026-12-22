@@ -18,6 +18,12 @@ export type {
 } from './tools/config.js'
 export { Slide } from './react/Slide.js'
 export type { SlideProps } from './react/Slide.js'
+export type {
+  PresentationTypography,
+  SlideDefaults,
+  TypographyElementStyle,
+  TypographyStyle,
+} from './react/slideStyling.js'
 export { Box, Row, Column, Grid, Spacer } from './react/Layout.js'
 export type {
   LayoutProps,

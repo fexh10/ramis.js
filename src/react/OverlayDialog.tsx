@@ -8,6 +8,8 @@ import { isTopModal, moveModalFocus, registerModal } from './modalFocus'
 import { OverlaySurfaceContext } from './overlay'
 import { PanelLaser } from './tools/PanelLaser'
 
+const textProperties = ['color', 'font-family'] as const
+
 function copyCustomProperties(
   values: Map<string, string>,
   source: CSSStyleDeclaration,
@@ -17,8 +19,13 @@ function copyCustomProperties(
     ...Array.from(source),
     ...Array.from(inherited),
   ])) {
-    // Reveal's dimensions and scale apply only inside the canvas.
-    if (!property.startsWith('--') || property.startsWith('--slide-')) continue
+    // Reveal geometry and authored typography tokens apply inside the canvas.
+    if (
+      !property.startsWith('--') ||
+      property.startsWith('--slide-') ||
+      property.startsWith('--ramis-typography-')
+    )
+      continue
     const value = source.getPropertyValue(property)
     if (value !== inherited.getPropertyValue(property))
       values.set(property, value || 'initial')
@@ -73,9 +80,16 @@ export function OverlayDialog({
     const slideStyle = slide && getComputedStyle(slide)
     const values = new Map<string, string>()
 
-    // Keep themed text on a matching surface, even over slide media.
-    if (appearance.style?.color && appearance.solidBackground)
-      values.set('background-color', appearance.solidBackground)
+    const authoredColor = slideStyle?.getPropertyValue(
+      '--ramis-typography-color',
+    )
+    if (slideStyle && slide?.hasAttribute('data-ramis-typography')) {
+      // These styles can follow content into the viewport without slide scaling.
+      for (const property of textProperties) {
+        if (slideStyle.getPropertyValue(`--ramis-typography-${property}`))
+          values.set(property, slideStyle.getPropertyValue(property))
+      }
+    }
 
     for (const [property, value] of Object.entries(appearance.style ?? {})) {
       const cssProperty = property === 'fontFamily' ? 'font-family' : property
@@ -90,6 +104,12 @@ export function OverlayDialog({
         )
       }
     }
+    // Keep authored text on a matching surface, even over slide media.
+    if (
+      (authoredColor || appearance.style?.color) &&
+      appearance.solidBackground
+    )
+      values.set('background-color', appearance.solidBackground)
     if (slideStyle) copyCustomProperties(values, slideStyle, rootStyle)
     if (inline) {
       // When expanding inside a panel, the slide supplies current appearance.
@@ -100,7 +120,7 @@ export function OverlayDialog({
         : (slideStyle ?? rootStyle)
       const inlineStyle = getComputedStyle(inline)
       copyCustomProperties(values, inlineStyle, inherited)
-      for (const property of ['color', 'font-family']) {
+      for (const property of textProperties) {
         const value = inlineStyle.getPropertyValue(property)
         if (
           values.has(property) &&

@@ -27,9 +27,13 @@ import type {
   PresentationStyle,
   PresentationTheme,
   PresentationToolsOptions,
+  PresentationTypography,
   RowProps,
   SlideBackground,
+  SlideDefaults,
   SpacerProps,
+  TypographyElementStyle,
+  TypographyStyle,
 } from 'ramisjs'
 import 'ramisjs/styles.css'
 
@@ -57,6 +61,10 @@ export type ConfigurationIsTyped = ExpectNever<
     column: ColumnProps
     grid: GridProps
     spacer: SpacerProps
+    slideDefaults: SlideDefaults
+    typography: PresentationTypography
+    typographyStyle: TypographyStyle
+    typographyElement: TypographyElementStyle
   }>
 >
 type Expect<T extends true> = T
@@ -124,17 +132,27 @@ export const deck = (
     aspectRatio="16:9"
     fullPage
     presentationTheme={theme}
+    slideDefaults={{
+      padding: 80,
+      gap: '1em',
+      align: 'stretch',
+      background: { color: '#ffffff' },
+    }}
+    typography={{
+      fontFamily: 'system-ui',
+      fontSize: 44,
+      h2: { margin: 0, fontSize: 72 },
+      p: { lineHeight: 1.4 },
+    }}
     tools={tools}
     keyboardShortcuts={keyboardShortcuts}
   >
     <Slide
       id="demo"
       title="Demo"
-      align="stretch"
       valign="center"
-      padding={80}
-      gap="1em"
       textAlign="left"
+      typography={{ h2: { color: 'navy' }, p: null }}
     >
       <Row valign="center" gap={24}>
         <Box textAlign="left">

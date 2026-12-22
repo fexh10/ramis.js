@@ -27,6 +27,8 @@ Import all components from `ramisjs` and load `ramisjs/styles.css` once. Props a
 | className | string | Empty string |
 | style | PresentationStyle | — |
 | presentationTheme | PresentationTheme | — |
+| slideDefaults | SlideDefaults | — |
+| typography | PresentationTypography | — |
 
 `slideNumber={true}` uses `c` (current slide). Use `c/t` for current and total. The `h.v` and `h/v` formats are also accepted, and reduce to a single horizontal number in a Ramis.js deck. `progress` enables the [slide progress control](/docs/navigation#slide-progress), which supports pointer and keyboard navigation.
 
@@ -34,7 +36,7 @@ See [Presentation](/docs/presentation) and [Presenter tools](/docs/presenter-too
 
 ## Slide
 
-SlideProps extends SlideMetadata and PresentationTheme.
+SlideProps extends SlideMetadata, PresentationTheme and SlideDefaults.
 
 | Prop | Type |
 | --- | --- |
@@ -44,6 +46,7 @@ SlideProps extends SlideMetadata and PresentationTheme.
 | valign | `top`, `center`, `bottom`, `space-between`, `space-around`, `space-evenly` |
 | padding, gap | number or CSS string |
 | textAlign | CSS text alignment |
+| typography | PresentationTypography or null |
 | autoAnimate, autoAnimateRestart | boolean |
 | autoAnimateDuration | number |
 | autoAnimateEasing, autoAnimateId | string |

@@ -1,6 +1,6 @@
 import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js'
 import { useContext, useId, useRef } from 'react'
-import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type {
   SlideMetadata,
   Transition,
@@ -9,21 +9,14 @@ import type {
 import { AppearanceContext, resolveAppearance } from './appearance.js'
 import type { PresentationStyle, PresentationTheme } from './appearance.js'
 import { SlideActivity } from './slideActivity.js'
+import { cssTokenValue, resolveTypography } from './slideStyling.js'
+import type { PresentationTypography, SlideDefaults } from './slideStyling.js'
 
-export interface SlideProps extends SlideMetadata, PresentationTheme {
+export interface SlideProps
+  extends SlideMetadata, PresentationTheme, SlideDefaults {
   children?: ReactNode
   className?: string
-  align?: 'left' | 'center' | 'right' | 'stretch'
-  valign?:
-    | 'top'
-    | 'center'
-    | 'bottom'
-    | 'space-between'
-    | 'space-around'
-    | 'space-evenly'
-  padding?: number | string
-  gap?: number | string
-  textAlign?: CSSProperties['textAlign']
+  typography?: PresentationTypography | null
   autoAnimate?: boolean
   autoAnimateDuration?: number
   autoAnimateEasing?: string
@@ -53,6 +46,7 @@ export function Slide({
   padding,
   gap,
   textAlign,
+  typography,
   autoAnimate,
   autoAnimateDuration,
   autoAnimateEasing,
@@ -64,6 +58,7 @@ export function Slide({
   ...theme
 }: SlideProps): ReactElement {
   const inherited = useContext(AppearanceContext)
+  const defaults = inherited.slideDefaults
   const slideKey = useId()
   const source = useRef<HTMLDivElement>(null)
   const appearance = resolveAppearance(
@@ -72,21 +67,27 @@ export function Slide({
       ? theme
       : { ...theme, style: { textAlign, ...theme.style } },
   )
-  const hasLayout =
-    align !== undefined ||
-    valign !== undefined ||
-    padding !== undefined ||
-    gap !== undefined
-  const style: PresentationStyle | undefined = hasLayout
-    ? {
-        '--ramis-slide-layout-justify': verticalAlignment[valign ?? 'top'],
-        '--ramis-slide-layout-padding':
-          typeof padding === 'number' ? `${padding}px` : (padding ?? '0px'),
-        '--ramis-slide-layout-gap':
-          typeof gap === 'number' ? `${gap}px` : (gap ?? '0px'),
-        ...appearance.style,
-      }
-    : appearance.style
+  const horizontal = align ?? defaults?.align
+  const vertical = valign ?? defaults?.valign
+  const inset = padding ?? defaults?.padding
+  const spacing = gap ?? defaults?.gap
+  const hasLayout = [horizontal, vertical, inset, spacing].some(
+    (value) => value !== undefined,
+  )
+  const typographyStyle = resolveTypography(inherited.typography, typography)
+  const style: PresentationStyle = {
+    ...typographyStyle,
+    '--ramis-slide-default-text-align':
+      defaults?.textAlign === undefined
+        ? undefined
+        : cssTokenValue(defaults.textAlign),
+    ...(hasLayout && {
+      '--ramis-slide-layout-justify': verticalAlignment[vertical ?? 'top'],
+      '--ramis-slide-layout-padding': cssTokenValue(inset ?? 0, true),
+      '--ramis-slide-layout-gap': cssTokenValue(spacing ?? 0, true),
+    }),
+    ...appearance.style,
+  }
   const background = appearance.background ?? undefined
   const image = background?.image !== undefined ? background : undefined
   const video = background?.video !== undefined ? background : undefined
@@ -129,7 +130,11 @@ export function Slide({
       <div
         ref={source}
         className={className}
-        data-ramis-layout={hasLayout ? (align ?? 'stretch') : undefined}
+        data-ramis-layout={hasLayout ? (horizontal ?? 'stretch') : undefined}
+        data-ramis-typography={typographyStyle ? '' : undefined}
+        data-ramis-default-text-align={
+          defaults?.textAlign !== undefined || undefined
+        }
         style={style}
       >
         <AppearanceContext.Provider value={{ ...appearance, source }}>

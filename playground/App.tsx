@@ -270,6 +270,7 @@ export function App() {
             Compare presentation themes
           </button>
           <a href="?layout=embedded">Explore layout foundations</a>
+          <a href="?styling">Explore slide styling</a>
         </Slide>
         <Slide title="Layout" className="demo">
           <h2>One canvas</h2>

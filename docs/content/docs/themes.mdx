@@ -49,6 +49,8 @@ import { Presentation, Slide } from 'ramisjs';
 
 All `PresentationTheme` fields are optional: `accentColor`, `highlightColor`, `color`, `fontFamily`, `style` and `background`. A presentation theme provides the baseline, nested `SlideGroup` values apply in nesting order and `Slide` applies last. At each scope, entries in `style` override the corresponding named appearance fields. An omitted or undefined entry inherits its previous value. A background object replaces the inherited background as a unit. Set `background: null` to clear it.
 
+Use [Slide styling and defaults](/docs/slide-styling) for shared layout and element typography. A background supplied through `slideDefaults` takes precedence over the presentation theme's background before group and slide overrides apply.
+
 To customize a preset, spread the preset and, if overriding custom properties, also spread its `style` before setting your overrides. See [CSS variables](/docs/api-css-variables) for styles that apply to controls, indicators and dialogs.
 
 The toolbar Theme menu offers System, Light and Dark. System follows the browser’s color-scheme preference. The selection is shared by presentations on the same origin when local storage is available. The interface preference controls the shell and controls independently of the authored slide theme.

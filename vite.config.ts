@@ -15,7 +15,7 @@ export default defineConfig({
         'src/index.ts',
         'src/styles.d.ts',
         'src/core/{background,presentation}.ts',
-        'src/react/{appearance,context,presentationThemes}.ts',
+        'src/react/{appearance,context,presentationThemes,slideStyling}.ts',
         'src/react/{DetailPanel,Fragment,Highlight,InfoTrigger,Layout,Slide,SlideGroup}.tsx',
         'src/react/carousel/{Carousel,CarouselItem}.tsx',
         'src/react/carousel/carouselConfig.ts',

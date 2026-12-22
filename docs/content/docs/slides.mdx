@@ -34,7 +34,7 @@ import { Slide } from 'ramisjs';
 
 ## Native slide layout
 
-Each slide section fills the logical canvas. Provide any of `align`, `valign`, `padding` or `gap` to make the existing slide content wrapper a full-size, border-box flex column. Its direct children are flex items.
+Each slide section fills the logical canvas. Provide or inherit any of `align`, `valign`, `padding` or `gap` to make the existing slide content wrapper a full-size, border-box flex column. Its direct children are flex items. See [Slide styling and defaults](/docs/slide-styling) for deck-wide settings and per-slide typography.
 
 | Prop | Values | Default with native layout |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ export default function ProjectReview() {
 }
 ```
 
-Existing slides with none of the four layout props keep their current block flow or custom layout. `className` and `style` still target the same content wrapper. Class rules can override the native flex styles, and inline `style` takes precedence over the native props. Fragments still participate in navigation and generally keep their space in the layout while hidden.
+Slides with none of the four layout settings keep their current block flow or custom layout. `className` and `style` still target the same content wrapper. Class rules can override the native flex styles, and inline `style` takes precedence over the native props. Fragments still participate in navigation and generally keep their space in the layout while hidden.
 
 ## Slide groups
 

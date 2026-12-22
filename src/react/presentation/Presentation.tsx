@@ -39,6 +39,7 @@ import type {
 } from '../../tools/config.js'
 import { AppearanceContext, resolveAppearance } from '../appearance.js'
 import type { PresentationStyle, PresentationTheme } from '../appearance.js'
+import type { PresentationTypography, SlideDefaults } from '../slideStyling.js'
 
 const undoAvailable = 1
 const redoAvailable = 2
@@ -94,6 +95,8 @@ export interface PresentationProps {
   className?: string
   style?: PresentationStyle
   presentationTheme?: PresentationTheme
+  slideDefaults?: SlideDefaults
+  typography?: PresentationTypography
 }
 
 export function Presentation({
@@ -115,6 +118,8 @@ export function Presentation({
   className = '',
   style,
   presentationTheme,
+  slideDefaults,
+  typography,
 }: PresentationProps): ReactElement {
   const root = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -137,10 +142,15 @@ export function Presentation({
     preloadIframes,
     toggleFullscreen,
   })
-  const appearance = useMemo(
-    () => resolveAppearance({}, presentationTheme),
-    [presentationTheme],
-  )
+  const appearance = useMemo(() => {
+    const themed = resolveAppearance(
+      { slideDefaults, typography },
+      presentationTheme,
+    )
+    return slideDefaults?.background === undefined
+      ? themed
+      : resolveAppearance(themed, { background: slideDefaults.background })
+  }, [presentationTheme, slideDefaults, typography])
   const slides = useMemo(
     () => state.slides.map(({ metadata }) => metadata),
     [state.slides],

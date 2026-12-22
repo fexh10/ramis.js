@@ -1,0 +1,100 @@
+---
+title: Slide styling and defaults
+description: Set shared slide layout, backgrounds and typography for a deck.
+---
+
+Set `slideDefaults` on `Presentation` to give its slides shared layout and a background. Set `typography` to style the deck's written content. Both props are optional. Omitting them preserves the slide's existing layout and appearance.
+
+## Slide defaults
+
+| Field | Values |
+| --- | --- |
+| `align` | `left`, `center`, `right`, `stretch` |
+| `valign` | `top`, `center`, `bottom`, `space-between`, `space-around`, `space-evenly` |
+| `padding`, `gap` | Logical pixels as a number, or a CSS length string |
+| `textAlign` | CSS `text-align` |
+| `background` | A [slide background](/docs/slide-backgrounds), or `null` to clear it |
+
+Individual slide props override the corresponding defaults. Use `padding={0}` or `gap={0}` to remove that spacing on one slide. Providing any inherited or local `align`, `valign`, `padding`, or `gap` enables the [native column layout](/docs/slides#native-slide-layout). Its defaults are `align="stretch"`, `valign="top"`, zero padding and zero gap. Setting just `textAlign` or `background` preserves the current layout.
+
+The background starts with `presentationTheme.background`, then takes `slideDefaults.background`, any enclosing `SlideGroup` background in nesting order, and finally `Slide.background`. Each supplied background replaces the prior object as a unit. Set `background={null}` on a slide to clear its inherited background. CSS `background` on the slide content wrapper paints over Reveal's separate background layer.
+
+## Typography
+
+`PresentationTypography` has optional `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, and `color` fields. These set the base typography on each slide's content wrapper. Set an individual element's style using `h1` through `h6`, `p`, `ul`, `ol`, or `li`. Each element accepts the same five fields plus `margin` and `padding`.
+
+Numeric font sizes, margins and padding are logical slide pixels. Numeric line heights are unitless multipliers. CSS strings retain their usual behavior. Omitted fields leave the browser and the application's CSS in control, including heading weights and default element margins.
+
+Pass `typography` to a `Slide` to override fields for that slide. A partial element style merges with the deck's style for that element. For example, `typography={{ h2: { color: 'teal' } }}` keeps the deck's heading size. Set an element to `null` to clear its element-specific deck settings, or pass `typography={null}` to clear all declarative typography on that slide.
+
+## CSS precedence and scope
+
+1. A slide prop replaces the associated `slideDefaults` value. Slide typography overrides deck typography field by field.
+2. Consumer CSS classes can override the native layout declarations, default `textAlign`, and the typography rules. Element selectors can target individual headings or paragraphs. The existing named slide `textAlign`, `color`, and `fontFamily` are inline appearance settings and keep their usual precedence on the content wrapper.
+3. Use `Slide.style` or an element's inline `style` for the final CSS override on that element. Setting `display` in a class or inline style lets a slide keep a custom layout while sharing other defaults.
+
+Typography rules apply to slide content. A slide's authored color and font family also follow content into its detail panels and expanded carousels. Panel typography sizes and element spacing continue to use viewport styling. The toolbar's System, Light and Dark options control the UI independently. Each deck resolves its own defaults. Element-specific typography uses CSS `@scope` and stops at nested presentation roots. Ordinary CSS inheritance still applies to nested content.
+
+## Complete presentation
+
+```tsx
+import { Box, Column, Grid, Presentation, Row, Slide, Spacer } from 'ramisjs';
+import 'ramisjs/styles.css';
+
+export default function ReadinessReview() {
+  return (
+    <Presentation
+      fullPage
+      slideNumber="c/t"
+      slideDefaults={{ padding: 88, gap: 32, valign: 'center', background: { color: '#f5f8fc' } }}
+      typography={{
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: 44,
+        lineHeight: 1.35,
+        color: '#182336',
+        h1: { fontSize: 100, lineHeight: 1.05, margin: 0 },
+        h2: { fontSize: 72, margin: 0 },
+        h3: { fontSize: 48, margin: 0 },
+        p: { fontSize: 40, margin: 0 },
+        ul: { margin: 0, padding: '0 0 0 1.25em' },
+      }}
+    >
+      <Slide title="Service readiness review">
+        <Column gap={24} maxWidth={1320}>
+          <h1>Service readiness review</h1>
+          <p>What the pilot established and how we’ll open access to the next five teams.</p>
+        </Column>
+      </Slide>
+      <Slide title="Pilot results" valign="top" padding={72}>
+        <Column grow={1} gap={32}>
+          <h2>Pilot results</h2>
+          <Grid columns={2} gap={24}>
+            <Box padding={36} gap={16} background="#d9e7fa">
+              <h3>12 teams onboarded</h3>
+              <p>Median setup took two days.</p>
+            </Box>
+            <Box padding={36} gap={16} background="#e6edf6">
+              <h3>Zero critical incidents</h3>
+              <p>All support requests met the response target.</p>
+            </Box>
+          </Grid>
+          <Spacer />
+          <Row align="right"><p>Data through Friday</p></Row>
+        </Column>
+      </Slide>
+      <Slide
+        title="Next steps"
+        background={{ color: '#182d42' }}
+        typography={{ color: '#f3f7fc', h2: { color: '#aadcf1' } }}
+      >
+        <h2>Next steps</h2>
+        <ul>
+          <li>Invite five teams on Monday.</li>
+          <li>Review onboarding time on Wednesday.</li>
+          <li>Decide whether to expand access on Friday.</li>
+        </ul>
+      </Slide>
+    </Presentation>
+  );
+}
+```
