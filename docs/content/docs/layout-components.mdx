@@ -80,3 +80,5 @@ export default function PilotReview() {
 Keep the interactive component's own sizing requirements in mind. A carousel in a row can use a growing `Column` for space. A `Fragment` rendered as a layout child occupies space while it waits to reveal. To reveal one item inside a card without changing its grid placement, put the fragment inside the `Box`.
 
 Use the `className` or `style` escape hatch for wrapping a `Row`, changing overflow behavior or applying a custom layout. The layout components leave typography, child margins and overflow at their normal CSS settings.
+
+An item can shrink while its contents still overflow. For example, an unbroken word can extend past a narrow grid track, and a tall column can extend below the logical canvas. Use `style={{ overflowWrap: 'anywhere' }}` for long text, constrain media to its container, or give a bounded item `style={{ overflow: 'auto' }}` when you want scrolling. A percentage height needs a definite height on its containing block.

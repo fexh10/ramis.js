@@ -18,6 +18,7 @@ export interface PresentationTheme {
 
 interface Appearance {
   style?: PresentationStyle
+  themeStyle?: PresentationStyle
   background?: SlideBackground | null
   solidBackground?: string
   source?: RefObject<HTMLElement | null>

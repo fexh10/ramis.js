@@ -1,7 +1,7 @@
 import { forwardRef } from 'react'
 import type { CSSProperties, ForwardedRef, HTMLAttributes } from 'react'
 import type { PresentationStyle } from './appearance.js'
-import type { SlideProps } from './Slide.js'
+import type { SlideDefaults } from './slideStyling.js'
 
 type VerticalItemAlignment = 'top' | 'center' | 'bottom' | 'stretch'
 
@@ -22,8 +22,8 @@ export interface LayoutProps
       | 'textAlign'
       | 'background'
     > {
-  align?: SlideProps['align']
-  valign?: SlideProps['valign'] | 'stretch'
+  align?: SlideDefaults['align']
+  valign?: SlideDefaults['valign'] | 'stretch'
   grow?: number
   shrink?: number
   style?: PresentationStyle

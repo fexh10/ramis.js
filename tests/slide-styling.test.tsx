@@ -18,6 +18,7 @@ import {
   Fragment,
   Grid,
   Presentation,
+  presentationThemes,
   Slide,
   SlideGroup,
 } from '../src'
@@ -91,6 +92,39 @@ test('inherits individual slide defaults and resolves whole backgrounds in appea
     gap: '12px',
     textAlign: 'justify',
   })
+})
+
+test('uses typography over theme defaults and preserves nearer inline appearance and local resets', () => {
+  const { container } = render(
+    <Presentation
+      presentationTheme={presentationThemes.academic}
+      typography={{ color: 'navy', fontFamily: 'monospace' }}
+      slideDefaults={{ textAlign: 'right' }}
+    >
+      <Slide
+        id="typography"
+        textAlign="left"
+        style={{ textAlign: undefined }}
+      />
+      <SlideGroup color="purple">
+        <Slide id="inline" style={{ fontFamily: 'serif' }} />
+      </SlideGroup>
+      <Slide id="theme" typography={null} />
+    </Presentation>,
+  )
+
+  const wrapper = content(container, 'typography')
+  expect(wrapper.style.color).toBe('')
+  expect(wrapper.style.fontFamily).toBe('')
+  expect(wrapper).toHaveStyle({
+    '--ramis-typography-color': 'navy',
+    '--ramis-typography-font-family': 'monospace',
+    textAlign: 'left',
+  })
+  expect(content(container, 'inline').style.color).toBe('purple')
+  expect(content(container, 'inline').style.fontFamily).toBe('serif')
+  expect(content(container, 'theme').style.color).toBe('rgb(30, 41, 59)')
+  expect(content(container, 'theme').style.fontFamily).toContain('Cambria')
 })
 
 test('merges typography field by field, clears settings locally, and keeps text-only defaults out of layout', () => {

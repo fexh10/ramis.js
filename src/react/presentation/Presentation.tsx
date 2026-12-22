@@ -143,10 +143,16 @@ export function Presentation({
     toggleFullscreen,
   })
   const appearance = useMemo(() => {
-    const themed = resolveAppearance(
-      { slideDefaults, typography },
+    const { style: themeStyle, ...theme } = resolveAppearance(
+      {},
       presentationTheme,
     )
+    const themed = {
+      ...theme,
+      themeStyle,
+      slideDefaults,
+      typography,
+    }
     return slideDefaults?.background === undefined
       ? themed
       : resolveAppearance(themed, { background: slideDefaults.background })

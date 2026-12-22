@@ -1,7 +1,8 @@
+@layer ramis-layout, ramis-typography;
 @import 'tailwindcss/theme.css' layer(theme) prefix(ramis);
 @import 'tailwindcss/utilities.css' layer(utilities) source('..');
 @import './layout.css';
-@import './layout-components.css';
+@import './layout-components.css' layer(ramis-layout);
 @import './typography.css';
 @import './backgrounds.css';
 @import './motion.css';

@@ -109,10 +109,16 @@ export function LayoutDemo({ fullPage }: { fullPage: boolean }) {
       <Slide
         title="Existing custom CSS"
         className="demo"
+        align="stretch"
+        valign="bottom"
+        padding={24}
+        gap={8}
         style={{ background: '#f5f8fc' }}
       >
         <h2>Existing custom CSS</h2>
-        <p>This slide uses the same class as the main playground deck.</p>
+        <p>
+          The main playground’s CSS class overrides this slide’s layout props.
+        </p>
       </Slide>
       <LayoutComponentsSlide />
     </Presentation>

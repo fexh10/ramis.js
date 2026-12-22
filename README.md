@@ -21,16 +21,17 @@ Built on top of [Reveal.js](https://revealjs.com/), Ramis.js provides a declarat
 
 ## Features
 
-| Feature             | Description                                                               |
-| ------------------- | ------------------------------------------------------------------------- |
-| Declarative slides  | Compose presentations with React components and JSX.                      |
-| Interactive content | Carousels, tabs, and contextual detail panels.                            |
-| Presenter tools     | Laser pointer, pen, highlighter, eraser, and annotation history.          |
-| Animations          | Fragments, slide transitions, and Auto-Animate.                           |
-| Theming             | Built-in themes, custom backgrounds, and scoped styles.                   |
-| Navigation          | Fullscreen, slide selection, progress indicators, and keyboard shortcuts. |
-| Extensibility       | Custom controls and the `usePresentation` hook.                           |
-| TypeScript          | Fully typed public API and bundled type declarations.                     |
+| Feature             | Description                                                                     |
+| ------------------- | ------------------------------------------------------------------------------- |
+| Declarative slides  | Compose presentations with React components and JSX.                            |
+| Layout              | Arrange content with flex and grid components, shared defaults, and typography. |
+| Interactive content | Carousels, tabs, and contextual detail panels.                                  |
+| Presenter tools     | Laser pointer, pen, highlighter, eraser, and annotation history.                |
+| Animations          | Fragments, slide transitions, and Auto-Animate.                                 |
+| Theming             | Built-in themes, custom backgrounds, and scoped styles.                         |
+| Navigation          | Fullscreen, slide selection, progress indicators, and keyboard shortcuts.       |
+| Extensibility       | Custom controls and the `usePresentation` hook.                                 |
+| TypeScript          | Fully typed public API and bundled type declarations.                           |
 
 ## Getting started
 
@@ -64,6 +65,39 @@ export default function App() {
   )
 }
 ```
+
+### Layout and typography
+
+Use `fullPage` on a standalone deck or give an embedded deck a sized parent. Use `slideDefaults` for shared canvas spacing and `typography` for deck-wide text styles.
+
+```tsx
+import { Box, Grid, Presentation, Slide } from 'ramisjs'
+import 'ramisjs/styles.css'
+
+export default function App() {
+  return (
+    <Presentation
+      fullPage
+      slideDefaults={{ padding: 80, gap: 24, background: { color: '#f5f8fc' } }}
+      typography={{ fontSize: 44, h1: { fontSize: 88, margin: 0 } }}
+    >
+      <Slide title="Pilot results">
+        <h1>Pilot results</h1>
+        <Grid columns={2} gap={24}>
+          <Box padding={32} background="#d9e7fa">
+            12 teams onboarded
+          </Box>
+          <Box padding={32} background="#e6edf6">
+            Two-day median setup
+          </Box>
+        </Grid>
+      </Slide>
+    </Presentation>
+  )
+}
+```
+
+See the [layout components](https://ramisjs.vercel.app/docs/layout-components) and [slide styling](https://ramisjs.vercel.app/docs/slide-styling) guides for nesting, sizing, and overrides.
 
 ### Interactive components
 
@@ -168,6 +202,8 @@ npm run setup:hooks
 npm run build
 npm test
 ```
+
+Run `npm run dev` to open the playground. Use `?layout=embedded` or `?layout=full-page` to try the same deck in either mode, and `?styling` for a complete deck using the layout and typography APIs.
 
 ## Built with
 

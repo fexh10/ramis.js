@@ -30,10 +30,11 @@ Pass `typography` to a `Slide` to override fields for that slide. A partial elem
 ## CSS precedence and scope
 
 1. A slide prop replaces the associated `slideDefaults` value. Slide typography overrides deck typography field by field.
-2. Consumer CSS classes can override the native layout declarations, default `textAlign`, and the typography rules. Element selectors can target individual headings or paragraphs. The existing named slide `textAlign`, `color`, and `fontFamily` are inline appearance settings and keep their usual precedence on the content wrapper.
-3. Use `Slide.style` or an element's inline `style` for the final CSS override on that element. Setting `display` in a class or inline style lets a slide keep a custom layout while sharing other defaults.
+2. Base typography supplies `color` and `fontFamily` in place of the corresponding presentation theme defaults. Group and slide appearance settings still apply inline on the wrapper. Element typography applies directly to the target, so it takes precedence over a property the element would otherwise inherit.
+3. Consumer CSS classes can override the native layout declarations, default `textAlign`, and typography rules. Element selectors can target individual headings or paragraphs. The existing named slide `textAlign`, `color`, and `fontFamily` are inline appearance settings and keep their usual precedence on the content wrapper.
+4. Use `Slide.style` or an element's inline `style` for the final CSS override on that element. Setting `display` in a class or inline style lets a slide keep a custom layout while sharing other defaults.
 
-Typography rules apply to slide content. A slide's authored color and font family also follow content into its detail panels and expanded carousels. Panel typography sizes and element spacing continue to use viewport styling. The toolbar's System, Light and Dark options control the UI independently. Each deck resolves its own defaults. Element-specific typography uses CSS `@scope` and stops at nested presentation roots. Ordinary CSS inheritance still applies to nested content.
+Typography rules apply to slide content. A slide's authored color and font family also follow content into its detail panels and expanded carousels. Panel typography sizes and element spacing continue to use viewport styling. The toolbar's System, Light and Dark options control the UI independently. Each deck resolves its own defaults, and element-specific settings stop at nested presentation roots. Ordinary CSS inheritance still applies to nested content. Typography uses CSS cascade layers and custom properties and works in browsers that lack `@scope`.
 
 ## Complete presentation
 

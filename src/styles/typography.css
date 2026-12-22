@@ -1,4 +1,83 @@
 @layer ramis-typography {
+  /* Reset slide tokens at nested deck boundaries. Ordinary text inheritance still applies. */
+  :where(.ramis-root) {
+    --ramis-typography-font-family: initial;
+    --ramis-typography-font-size: initial;
+    --ramis-typography-font-weight: initial;
+    --ramis-typography-line-height: initial;
+    --ramis-typography-color: initial;
+    --ramis-typography-h1-font-family: initial;
+    --ramis-typography-h1-font-size: initial;
+    --ramis-typography-h1-font-weight: initial;
+    --ramis-typography-h1-line-height: initial;
+    --ramis-typography-h1-color: initial;
+    --ramis-typography-h1-margin: initial;
+    --ramis-typography-h1-padding: initial;
+    --ramis-typography-h2-font-family: initial;
+    --ramis-typography-h2-font-size: initial;
+    --ramis-typography-h2-font-weight: initial;
+    --ramis-typography-h2-line-height: initial;
+    --ramis-typography-h2-color: initial;
+    --ramis-typography-h2-margin: initial;
+    --ramis-typography-h2-padding: initial;
+    --ramis-typography-h3-font-family: initial;
+    --ramis-typography-h3-font-size: initial;
+    --ramis-typography-h3-font-weight: initial;
+    --ramis-typography-h3-line-height: initial;
+    --ramis-typography-h3-color: initial;
+    --ramis-typography-h3-margin: initial;
+    --ramis-typography-h3-padding: initial;
+    --ramis-typography-h4-font-family: initial;
+    --ramis-typography-h4-font-size: initial;
+    --ramis-typography-h4-font-weight: initial;
+    --ramis-typography-h4-line-height: initial;
+    --ramis-typography-h4-color: initial;
+    --ramis-typography-h4-margin: initial;
+    --ramis-typography-h4-padding: initial;
+    --ramis-typography-h5-font-family: initial;
+    --ramis-typography-h5-font-size: initial;
+    --ramis-typography-h5-font-weight: initial;
+    --ramis-typography-h5-line-height: initial;
+    --ramis-typography-h5-color: initial;
+    --ramis-typography-h5-margin: initial;
+    --ramis-typography-h5-padding: initial;
+    --ramis-typography-h6-font-family: initial;
+    --ramis-typography-h6-font-size: initial;
+    --ramis-typography-h6-font-weight: initial;
+    --ramis-typography-h6-line-height: initial;
+    --ramis-typography-h6-color: initial;
+    --ramis-typography-h6-margin: initial;
+    --ramis-typography-h6-padding: initial;
+    --ramis-typography-p-font-family: initial;
+    --ramis-typography-p-font-size: initial;
+    --ramis-typography-p-font-weight: initial;
+    --ramis-typography-p-line-height: initial;
+    --ramis-typography-p-color: initial;
+    --ramis-typography-p-margin: initial;
+    --ramis-typography-p-padding: initial;
+    --ramis-typography-ul-font-family: initial;
+    --ramis-typography-ul-font-size: initial;
+    --ramis-typography-ul-font-weight: initial;
+    --ramis-typography-ul-line-height: initial;
+    --ramis-typography-ul-color: initial;
+    --ramis-typography-ul-margin: initial;
+    --ramis-typography-ul-padding: initial;
+    --ramis-typography-ol-font-family: initial;
+    --ramis-typography-ol-font-size: initial;
+    --ramis-typography-ol-font-weight: initial;
+    --ramis-typography-ol-line-height: initial;
+    --ramis-typography-ol-color: initial;
+    --ramis-typography-ol-margin: initial;
+    --ramis-typography-ol-padding: initial;
+    --ramis-typography-li-font-family: initial;
+    --ramis-typography-li-font-size: initial;
+    --ramis-typography-li-font-weight: initial;
+    --ramis-typography-li-line-height: initial;
+    --ramis-typography-li-color: initial;
+    --ramis-typography-li-margin: initial;
+    --ramis-typography-li-padding: initial;
+  }
+
   :where([data-ramis-default-text-align]) {
     text-align: var(--ramis-slide-default-text-align, revert-layer);
   }
@@ -11,96 +90,94 @@
     color: var(--ramis-typography-color, revert-layer);
   }
 
-  @scope ([data-ramis-typography]) to (.ramis-root) {
-    :where(h1) {
-      font-family: var(--ramis-typography-h1-font-family, revert-layer);
-      font-size: var(--ramis-typography-h1-font-size, revert-layer);
-      font-weight: var(--ramis-typography-h1-font-weight, revert-layer);
-      line-height: var(--ramis-typography-h1-line-height, revert-layer);
-      color: var(--ramis-typography-h1-color, revert-layer);
-      margin: var(--ramis-typography-h1-margin, revert-layer);
-      padding: var(--ramis-typography-h1-padding, revert-layer);
-    }
-    :where(h2) {
-      font-family: var(--ramis-typography-h2-font-family, revert-layer);
-      font-size: var(--ramis-typography-h2-font-size, revert-layer);
-      font-weight: var(--ramis-typography-h2-font-weight, revert-layer);
-      line-height: var(--ramis-typography-h2-line-height, revert-layer);
-      color: var(--ramis-typography-h2-color, revert-layer);
-      margin: var(--ramis-typography-h2-margin, revert-layer);
-      padding: var(--ramis-typography-h2-padding, revert-layer);
-    }
-    :where(h3) {
-      font-family: var(--ramis-typography-h3-font-family, revert-layer);
-      font-size: var(--ramis-typography-h3-font-size, revert-layer);
-      font-weight: var(--ramis-typography-h3-font-weight, revert-layer);
-      line-height: var(--ramis-typography-h3-line-height, revert-layer);
-      color: var(--ramis-typography-h3-color, revert-layer);
-      margin: var(--ramis-typography-h3-margin, revert-layer);
-      padding: var(--ramis-typography-h3-padding, revert-layer);
-    }
-    :where(h4) {
-      font-family: var(--ramis-typography-h4-font-family, revert-layer);
-      font-size: var(--ramis-typography-h4-font-size, revert-layer);
-      font-weight: var(--ramis-typography-h4-font-weight, revert-layer);
-      line-height: var(--ramis-typography-h4-line-height, revert-layer);
-      color: var(--ramis-typography-h4-color, revert-layer);
-      margin: var(--ramis-typography-h4-margin, revert-layer);
-      padding: var(--ramis-typography-h4-padding, revert-layer);
-    }
-    :where(h5) {
-      font-family: var(--ramis-typography-h5-font-family, revert-layer);
-      font-size: var(--ramis-typography-h5-font-size, revert-layer);
-      font-weight: var(--ramis-typography-h5-font-weight, revert-layer);
-      line-height: var(--ramis-typography-h5-line-height, revert-layer);
-      color: var(--ramis-typography-h5-color, revert-layer);
-      margin: var(--ramis-typography-h5-margin, revert-layer);
-      padding: var(--ramis-typography-h5-padding, revert-layer);
-    }
-    :where(h6) {
-      font-family: var(--ramis-typography-h6-font-family, revert-layer);
-      font-size: var(--ramis-typography-h6-font-size, revert-layer);
-      font-weight: var(--ramis-typography-h6-font-weight, revert-layer);
-      line-height: var(--ramis-typography-h6-line-height, revert-layer);
-      color: var(--ramis-typography-h6-color, revert-layer);
-      margin: var(--ramis-typography-h6-margin, revert-layer);
-      padding: var(--ramis-typography-h6-padding, revert-layer);
-    }
-    :where(p) {
-      font-family: var(--ramis-typography-p-font-family, revert-layer);
-      font-size: var(--ramis-typography-p-font-size, revert-layer);
-      font-weight: var(--ramis-typography-p-font-weight, revert-layer);
-      line-height: var(--ramis-typography-p-line-height, revert-layer);
-      color: var(--ramis-typography-p-color, revert-layer);
-      margin: var(--ramis-typography-p-margin, revert-layer);
-      padding: var(--ramis-typography-p-padding, revert-layer);
-    }
-    :where(ul) {
-      font-family: var(--ramis-typography-ul-font-family, revert-layer);
-      font-size: var(--ramis-typography-ul-font-size, revert-layer);
-      font-weight: var(--ramis-typography-ul-font-weight, revert-layer);
-      line-height: var(--ramis-typography-ul-line-height, revert-layer);
-      color: var(--ramis-typography-ul-color, revert-layer);
-      margin: var(--ramis-typography-ul-margin, revert-layer);
-      padding: var(--ramis-typography-ul-padding, revert-layer);
-    }
-    :where(ol) {
-      font-family: var(--ramis-typography-ol-font-family, revert-layer);
-      font-size: var(--ramis-typography-ol-font-size, revert-layer);
-      font-weight: var(--ramis-typography-ol-font-weight, revert-layer);
-      line-height: var(--ramis-typography-ol-line-height, revert-layer);
-      color: var(--ramis-typography-ol-color, revert-layer);
-      margin: var(--ramis-typography-ol-margin, revert-layer);
-      padding: var(--ramis-typography-ol-padding, revert-layer);
-    }
-    :where(li) {
-      font-family: var(--ramis-typography-li-font-family, revert-layer);
-      font-size: var(--ramis-typography-li-font-size, revert-layer);
-      font-weight: var(--ramis-typography-li-font-weight, revert-layer);
-      line-height: var(--ramis-typography-li-line-height, revert-layer);
-      color: var(--ramis-typography-li-color, revert-layer);
-      margin: var(--ramis-typography-li-margin, revert-layer);
-      padding: var(--ramis-typography-li-padding, revert-layer);
-    }
+  :where([data-ramis-typography] h1) {
+    font-family: var(--ramis-typography-h1-font-family, revert-layer);
+    font-size: var(--ramis-typography-h1-font-size, revert-layer);
+    font-weight: var(--ramis-typography-h1-font-weight, revert-layer);
+    line-height: var(--ramis-typography-h1-line-height, revert-layer);
+    color: var(--ramis-typography-h1-color, revert-layer);
+    margin: var(--ramis-typography-h1-margin, revert-layer);
+    padding: var(--ramis-typography-h1-padding, revert-layer);
+  }
+  :where([data-ramis-typography] h2) {
+    font-family: var(--ramis-typography-h2-font-family, revert-layer);
+    font-size: var(--ramis-typography-h2-font-size, revert-layer);
+    font-weight: var(--ramis-typography-h2-font-weight, revert-layer);
+    line-height: var(--ramis-typography-h2-line-height, revert-layer);
+    color: var(--ramis-typography-h2-color, revert-layer);
+    margin: var(--ramis-typography-h2-margin, revert-layer);
+    padding: var(--ramis-typography-h2-padding, revert-layer);
+  }
+  :where([data-ramis-typography] h3) {
+    font-family: var(--ramis-typography-h3-font-family, revert-layer);
+    font-size: var(--ramis-typography-h3-font-size, revert-layer);
+    font-weight: var(--ramis-typography-h3-font-weight, revert-layer);
+    line-height: var(--ramis-typography-h3-line-height, revert-layer);
+    color: var(--ramis-typography-h3-color, revert-layer);
+    margin: var(--ramis-typography-h3-margin, revert-layer);
+    padding: var(--ramis-typography-h3-padding, revert-layer);
+  }
+  :where([data-ramis-typography] h4) {
+    font-family: var(--ramis-typography-h4-font-family, revert-layer);
+    font-size: var(--ramis-typography-h4-font-size, revert-layer);
+    font-weight: var(--ramis-typography-h4-font-weight, revert-layer);
+    line-height: var(--ramis-typography-h4-line-height, revert-layer);
+    color: var(--ramis-typography-h4-color, revert-layer);
+    margin: var(--ramis-typography-h4-margin, revert-layer);
+    padding: var(--ramis-typography-h4-padding, revert-layer);
+  }
+  :where([data-ramis-typography] h5) {
+    font-family: var(--ramis-typography-h5-font-family, revert-layer);
+    font-size: var(--ramis-typography-h5-font-size, revert-layer);
+    font-weight: var(--ramis-typography-h5-font-weight, revert-layer);
+    line-height: var(--ramis-typography-h5-line-height, revert-layer);
+    color: var(--ramis-typography-h5-color, revert-layer);
+    margin: var(--ramis-typography-h5-margin, revert-layer);
+    padding: var(--ramis-typography-h5-padding, revert-layer);
+  }
+  :where([data-ramis-typography] h6) {
+    font-family: var(--ramis-typography-h6-font-family, revert-layer);
+    font-size: var(--ramis-typography-h6-font-size, revert-layer);
+    font-weight: var(--ramis-typography-h6-font-weight, revert-layer);
+    line-height: var(--ramis-typography-h6-line-height, revert-layer);
+    color: var(--ramis-typography-h6-color, revert-layer);
+    margin: var(--ramis-typography-h6-margin, revert-layer);
+    padding: var(--ramis-typography-h6-padding, revert-layer);
+  }
+  :where([data-ramis-typography] p) {
+    font-family: var(--ramis-typography-p-font-family, revert-layer);
+    font-size: var(--ramis-typography-p-font-size, revert-layer);
+    font-weight: var(--ramis-typography-p-font-weight, revert-layer);
+    line-height: var(--ramis-typography-p-line-height, revert-layer);
+    color: var(--ramis-typography-p-color, revert-layer);
+    margin: var(--ramis-typography-p-margin, revert-layer);
+    padding: var(--ramis-typography-p-padding, revert-layer);
+  }
+  :where([data-ramis-typography] ul) {
+    font-family: var(--ramis-typography-ul-font-family, revert-layer);
+    font-size: var(--ramis-typography-ul-font-size, revert-layer);
+    font-weight: var(--ramis-typography-ul-font-weight, revert-layer);
+    line-height: var(--ramis-typography-ul-line-height, revert-layer);
+    color: var(--ramis-typography-ul-color, revert-layer);
+    margin: var(--ramis-typography-ul-margin, revert-layer);
+    padding: var(--ramis-typography-ul-padding, revert-layer);
+  }
+  :where([data-ramis-typography] ol) {
+    font-family: var(--ramis-typography-ol-font-family, revert-layer);
+    font-size: var(--ramis-typography-ol-font-size, revert-layer);
+    font-weight: var(--ramis-typography-ol-font-weight, revert-layer);
+    line-height: var(--ramis-typography-ol-line-height, revert-layer);
+    color: var(--ramis-typography-ol-color, revert-layer);
+    margin: var(--ramis-typography-ol-margin, revert-layer);
+    padding: var(--ramis-typography-ol-padding, revert-layer);
+  }
+  :where([data-ramis-typography] li) {
+    font-family: var(--ramis-typography-li-font-family, revert-layer);
+    font-size: var(--ramis-typography-li-font-size, revert-layer);
+    font-weight: var(--ramis-typography-li-font-weight, revert-layer);
+    line-height: var(--ramis-typography-li-line-height, revert-layer);
+    color: var(--ramis-typography-li-color, revert-layer);
+    margin: var(--ramis-typography-li-margin, revert-layer);
+    padding: var(--ramis-typography-li-padding, revert-layer);
   }
 }

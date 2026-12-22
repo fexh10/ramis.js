@@ -61,11 +61,17 @@ export function Slide({
   const defaults = inherited.slideDefaults
   const slideKey = useId()
   const source = useRef<HTMLDivElement>(null)
-  const appearance = resolveAppearance(
+  const resolved = resolveAppearance(
     inherited,
     textAlign === undefined
       ? theme
-      : { ...theme, style: { textAlign, ...theme.style } },
+      : {
+          ...theme,
+          style: {
+            ...theme.style,
+            textAlign: theme.style?.textAlign ?? textAlign,
+          },
+        },
   )
   const horizontal = align ?? defaults?.align
   const vertical = valign ?? defaults?.valign
@@ -75,6 +81,16 @@ export function Slide({
     (value) => value !== undefined,
   )
   const typographyStyle = resolveTypography(inherited.typography, typography)
+  // Typography can replace theme defaults while nearer inline styles still win.
+  const themeStyle = { ...resolved.themeStyle }
+  if (typographyStyle?.['--ramis-typography-color'] !== undefined)
+    delete themeStyle.color
+  if (typographyStyle?.['--ramis-typography-font-family'] !== undefined)
+    delete themeStyle.fontFamily
+  const appearance = {
+    ...resolved,
+    style: { ...themeStyle, ...resolved.style },
+  }
   const style: PresentationStyle = {
     ...typographyStyle,
     '--ramis-slide-default-text-align':
