@@ -79,6 +79,7 @@ export interface PresentationProps {
   children: ReactNode
   controls?: ReactNode
   aspectRatio?: AspectRatio
+  fullPage?: boolean
   initialSlide?: number
   transition?: Transition
   transitionSpeed?: TransitionSpeed
@@ -99,6 +100,7 @@ export function Presentation({
   children,
   controls,
   aspectRatio = '16:9',
+  fullPage = false,
   initialSlide = 0,
   transition = 'none',
   transitionSpeed = 'default',
@@ -243,6 +245,7 @@ export function Presentation({
     aspectRatio,
     initialSlide,
     isFullscreen,
+    fullPage,
     showToolbar,
     blockBackgroundInteraction,
     isReady: state.isReady,
@@ -304,6 +307,7 @@ export function Presentation({
         aria-busy={!state.isReady}
         data-ramis-empty={!state.totalSlides || undefined}
         data-fullscreen={isFullscreen || undefined}
+        data-ramis-full-page={fullPage || undefined}
         data-ramis-theme={theme.resolved}
         style={{ aspectRatio: aspectRatio.replace(':', ' / '), ...style }}
         className={`ramis-root ramis:isolate ${className}`.trim()}

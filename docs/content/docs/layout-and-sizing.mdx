@@ -3,7 +3,7 @@ title: Layout and sizing
 description: Design content for the logical slide canvas.
 ---
 
-Ramis.js scales a logical slide canvas to fit the available viewport. Design slide content for that canvas, rather than for the physical width of a small embedded preview.
+The host element provides space for the presentation shell. The shell's viewport is the area available after embedded navigation and any in-flow controls have taken their space. Reveal fits the logical canvas inside that viewport, scales it uniformly and centers it. Slide layout props work in the logical canvas, so the same slide can render at different visual sizes.
 
 | Aspect ratio | Logical width | Logical height |
 | --- | ---: | ---: |
@@ -16,25 +16,28 @@ Ramis.js scales a logical slide canvas to fit the available viewport. Design sli
 
 ## Embedded presentations
 
-Let the surrounding application control the available width. Use the aspectRatio prop to select the canvas.
+Give the parent a definite width and height when you want a constrained embed. A percentage height needs a definite height further up the containing block chain. A width-only embed uses the root's preferred aspect ratio if its height is otherwise auto. Use `aspectRatio` to select the logical canvas.
 
 ```tsx
 import { Presentation, Slide } from 'ramisjs';
+import 'ramisjs/styles.css';
 
-<div style={{ width: '100%', maxWidth: 960, margin: '0 auto' }}>
-  <Presentation aspectRatio="16:9">
-    <Slide>
-      <div style={{ padding: 100 }}>
-        <h1 style={{ fontSize: 96 }}>A scaled slide</h1>
-        <p style={{ fontSize: 48 }}>Design for the logical canvas.</p>
-      </div>
-    </Slide>
-  </Presentation>
-</div>
+export default function QuarterlySummary() {
+  return (
+    <div style={{ width: '100%', maxWidth: 960, height: 520, margin: '0 auto' }}>
+      <Presentation aspectRatio="16:9">
+        <Slide title="Quarterly summary" padding={80} gap={24} valign="center">
+          <h1>Quarterly summary</h1>
+          <p>Three teams completed their pilot programs this quarter.</p>
+        </Slide>
+      </Presentation>
+    </div>
+  );
+}
 ```
 
-The logical ratio applies to the slide canvas. The embedded presentation also needs room for its navigation toolbar and any custom controls or expanded presenter tools. Use a wrapper to constrain the available width.
+If the host and canvas have different proportions, the viewport may show space around the scaled slide. See [Slides](/docs/slides#native-slide-layout) for layout within the canvas.
 
-## Fullscreen
+## Full-page and fullscreen sizing
 
-In [fullscreen](/docs/fullscreen), the canvas scales to the available space and keeps its selected aspect ratio.
+Set `fullPage` on [Presentation](/docs/presentation#embedded-and-full-page-sizing) to fill the browser viewport in a standalone route. The default is `false`. [Browser fullscreen](/docs/fullscreen) can be entered from either mode. The same canvas scaling rules apply throughout.

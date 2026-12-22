@@ -105,11 +105,20 @@ function SlideControls() {
 export const deck = (
   <Presentation
     aspectRatio="16:9"
+    fullPage
     presentationTheme={theme}
     tools={tools}
     keyboardShortcuts={keyboardShortcuts}
   >
-    <Slide id="demo" title="Demo">
+    <Slide
+      id="demo"
+      title="Demo"
+      align="stretch"
+      valign="center"
+      padding={80}
+      gap="1em"
+      textAlign="left"
+    >
       <SlideControls />
       <Tabs defaultValue="images" style={{ margin: 4, '--panel-gap': 8 }}>
         <TabsList

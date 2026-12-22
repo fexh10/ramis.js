@@ -45,13 +45,20 @@ function scene(ramis) {
     h(
       Presentation,
       {
+        fullPage: true,
         showToolbar: false,
         controls: h(Navigation),
         keyboardShortcuts: { next: 'J' },
       },
       h(
         Slide,
-        { title: 'First slide' },
+        {
+          title: 'First slide',
+          align: 'left',
+          valign: 'center',
+          padding: 80,
+          gap: '1em',
+        },
         h(InfoTrigger, { target: 'details' }, 'Open details'),
         h(DetailPanel, { id: 'details', title: 'Details' }, 'Detail content'),
         h(
@@ -149,6 +156,16 @@ if (argv.includes('--server')) {
   const act = React.act ?? (await import('react-dom/test-utils')).act
   const container = window.document.getElementById('root')
   const viewport = container.querySelector('.ramis-viewport')
+  const slideContent = container.querySelector('[data-ramis-layout]')
+  assert.equal(
+    viewport.parentElement.hasAttribute('data-ramis-full-page'),
+    true,
+  )
+  assert.equal(slideContent.getAttribute('data-ramis-layout'), 'left')
+  assert.equal(
+    slideContent.style.getPropertyValue('--ramis-slide-layout-padding'),
+    '80px',
+  )
   const region = container.querySelector('[aria-label="Packed gallery"]')
   const counter = region.querySelector('[data-counter]')
   const inactive = container.querySelector(
@@ -174,6 +191,10 @@ if (argv.includes('--server')) {
 
     assert.deepEqual(recoverableErrors, [])
     assert.equal(container.querySelector('.ramis-viewport'), viewport)
+    assert.equal(
+      viewport.querySelector('.present > [data-ramis-layout]'),
+      slideContent,
+    )
     assert.equal(
       container.querySelector('[aria-label="Packed gallery"]'),
       region,

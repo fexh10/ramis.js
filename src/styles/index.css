@@ -65,6 +65,11 @@
   overflow: hidden;
 }
 
+.ramis-root:where([data-ramis-full-page]) {
+  position: fixed;
+  inset: 0;
+}
+
 .ramis-root[data-fullscreen],
 .ramis-root[data-fullscreen] > .ramis-viewport {
   margin: 0;

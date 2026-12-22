@@ -64,6 +64,7 @@ type EngineEffects = EngineSettings & {
   aspectRatio: AspectRatio
   initialSlide: number
   isFullscreen: boolean
+  fullPage: boolean
   showToolbar: boolean
   blockBackgroundInteraction: boolean
   isReady: boolean
@@ -86,6 +87,7 @@ export function usePresentationEngineEffects({
   aspectRatio,
   initialSlide,
   isFullscreen,
+  fullPage,
   showToolbar,
   blockBackgroundInteraction,
   isReady,
@@ -164,7 +166,7 @@ export function usePresentationEngineEffects({
   useIsomorphicLayoutEffect(() => {
     engineRef.current?.layout()
     layoutAnnotations.current?.()
-  }, [isFullscreen, showToolbar, engineRef, layoutAnnotations])
+  }, [isFullscreen, fullPage, showToolbar, engineRef, layoutAnnotations])
 
   useIsomorphicLayoutEffect(() => {
     engineRef.current?.setBackgroundInteraction(blockBackgroundInteraction)

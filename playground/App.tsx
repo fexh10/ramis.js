@@ -269,6 +269,7 @@ export function App() {
           <button type="button" onClick={() => setShowThemes(true)}>
             Compare presentation themes
           </button>
+          <a href="?layout=embedded">Explore layout foundations</a>
         </Slide>
         <Slide title="Layout" className="demo">
           <h2>One canvas</h2>

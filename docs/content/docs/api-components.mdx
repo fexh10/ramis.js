@@ -12,6 +12,7 @@ Import all components from `ramisjs` and load `ramisjs/styles.css` once. Props a
 | children | ReactNode (required) | — |
 | controls | ReactNode | — |
 | aspectRatio | AspectRatio | 16:9 |
+| fullPage | boolean | false |
 | initialSlide | number | 0 |
 | transition | Transition | none |
 | transitionSpeed | TransitionSpeed | default |
@@ -39,6 +40,10 @@ SlideProps extends SlideMetadata and PresentationTheme.
 | --- | --- |
 | children | ReactNode |
 | id, title, className | string |
+| align | `left`, `center`, `right`, `stretch` |
+| valign | `top`, `center`, `bottom`, `space-between`, `space-around`, `space-evenly` |
+| padding, gap | number or CSS string |
+| textAlign | CSS text alignment |
 | autoAnimate, autoAnimateRestart | boolean |
 | autoAnimateDuration | number |
 | autoAnimateEasing, autoAnimateId | string |
@@ -48,6 +53,8 @@ SlideProps extends SlideMetadata and PresentationTheme.
 | fontFamily | CSS font family |
 | style | PresentationStyle |
 | background | SlideBackground or null |
+
+See [Native slide layout](/docs/slides#native-slide-layout) for opt-in behavior and defaults.
 
 ## SlideGroup
 

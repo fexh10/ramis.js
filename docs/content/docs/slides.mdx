@@ -32,6 +32,44 @@ import { Slide } from 'ramisjs';
 </Slide>
 ```
 
+## Native slide layout
+
+Each slide section fills the logical canvas. Provide any of `align`, `valign`, `padding` or `gap` to make the existing slide content wrapper a full-size, border-box flex column. Its direct children are flex items.
+
+| Prop | Values | Default with native layout |
+| --- | --- | --- |
+| `align` | `left`, `center`, `right`, `stretch` | `stretch` |
+| `valign` | `top`, `center`, `bottom`, `space-between`, `space-around`, `space-evenly` | `top` |
+| `padding` | Number or CSS padding value | `0` |
+| `gap` | Number or CSS gap value | `0` |
+| `textAlign` | CSS `text-align` value | Inherited |
+
+`align` positions the child boxes horizontally. `textAlign` aligns text within those boxes and can also be used on its own to keep the slide's existing layout. `valign` aligns or distributes the children vertically. `gap` adds space between items in addition to any margins defined by the browser or your CSS.
+
+Numbers are logical slide pixels and scale with the canvas. Strings follow CSS rules, including percentages, relative units, `calc()` and shorthand such as `padding="32px 64px"`. Padding takes up space inside the wrapper. Keep content within the canvas to avoid clipping.
+
+```tsx
+import { Presentation, Slide } from 'ramisjs';
+import 'ramisjs/styles.css';
+
+export default function ProjectReview() {
+  return (
+    <Presentation aspectRatio="4:3">
+      <Slide title="Project review" align="left" padding={80} gap={24}>
+        <h1>Project review</h1>
+        <p>The team finished the first round of customer interviews.</p>
+      </Slide>
+      <Slide title="Discussion" align="stretch" valign="center" padding="5%" gap="1em" textAlign="center">
+        <h2>Discussion</h2>
+        <p>Which findings should we validate in the next round?</p>
+      </Slide>
+    </Presentation>
+  );
+}
+```
+
+Existing slides with none of the four layout props keep their current block flow or custom layout. `className` and `style` still target the same content wrapper. Class rules can override the native flex styles, and inline `style` takes precedence over the native props. Fragments still participate in navigation and generally keep their space in the layout while hidden.
+
 ## Slide groups
 
 `SlideGroup` shares appearance settings across its descendants without adding a DOM wrapper or a navigation level. Groups can nest. See [Themes](/docs/themes) for inheritance rules.
