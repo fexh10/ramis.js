@@ -27,6 +27,29 @@ test('separates standalone lines but ignores fenced and indented code', () => {
   expect(splitSlides('a\n***\nb', '***')).toEqual(['a', 'b'])
   expect(splitSlides('a\n----\nb')).toHaveLength(1)
   expect(splitSlides('- ```md\n  ---\n  ```\n\n---\n# Next')).toHaveLength(2)
+  expect(splitSlides('```md\n    ```\n---\n```\n---\n# Next')).toHaveLength(2)
+})
+
+test('preserves ordinary Markdown without Math and renders task markers once', async () => {
+  render(
+    <Presentation plugins={[Markdown]}>
+      <Slide markdown>
+        {'Price $item *with emphasis*$\n\n- [x] Done\n- [ ] Todo'}
+      </Slide>
+    </Presentation>,
+  )
+  expect(
+    await screen.findByText('with emphasis', { selector: 'em' }),
+  ).toBeVisible()
+  const completed = screen.getByRole('checkbox', { name: 'Completed task' })
+  expect(completed).toBeChecked()
+  expect(completed).toBeDisabled()
+  expect(
+    screen.getByRole('checkbox', { name: 'Incomplete task' }),
+  ).not.toBeChecked()
+  expect(screen.getByText('Done', { selector: 'li' })).toHaveTextContent(
+    /^Done$/,
+  )
 })
 
 test('renders Markdown safely with math, code, tables, links and images', async () => {

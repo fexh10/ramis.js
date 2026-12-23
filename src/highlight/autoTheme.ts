@@ -75,55 +75,70 @@ export function resolveAutoTheme(source: HTMLElement): AutoTheme {
   return luminance < 0.179 ? 'github-dark' : 'github'
 }
 
-export function observeAutoTheme(
-  source: HTMLElement,
-  update: (theme: AutoTheme) => void,
-) {
-  const root = source.closest<HTMLElement>('.ramis-root')
-  let active = true
+/** Share the DOM subscriptions for all slide sources in a presentation. */
+export function createAutoThemeObserver() {
+  const sources = new Map<HTMLElement, (theme: AutoTheme) => void>()
   let queued = false
-  const refresh = () => {
-    if (queued || !active) return
+  let disconnect: (() => void) | undefined
+  function refresh() {
+    if (queued) return
     queued = true
     queueMicrotask(() => {
       queued = false
-      if (active) update(resolveAutoTheme(source))
+      for (const [source, update] of sources) update(resolveAutoTheme(source))
     })
   }
-  const observer = new MutationObserver(refresh)
-  if (root)
-    observer.observe(root, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-    })
-  for (
-    let ancestor = root?.parentElement;
-    ancestor;
-    ancestor = ancestor.parentElement
-  )
-    observer.observe(ancestor, { attributes: true })
-  observer.observe(document.head, {
-    subtree: true,
-    childList: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ['media', 'href', 'disabled', 'class'],
-  })
-  const colorScheme = window.matchMedia?.('(prefers-color-scheme: dark)')
-  colorScheme?.addEventListener?.('change', refresh)
-  document.head.addEventListener('load', refresh, true)
-  window.addEventListener('resize', refresh)
-  root?.addEventListener('transitionend', refresh)
-  root?.addEventListener('animationend', refresh)
-  refresh()
-  return () => {
-    active = false
-    observer.disconnect()
-    colorScheme?.removeEventListener?.('change', refresh)
-    document.head.removeEventListener('load', refresh, true)
-    window.removeEventListener('resize', refresh)
-    root?.removeEventListener('transitionend', refresh)
-    root?.removeEventListener('animationend', refresh)
+  function stop() {
+    sources.clear()
+    disconnect?.()
+    disconnect = undefined
   }
+  function observe(source: HTMLElement, update: (theme: AutoTheme) => void) {
+    const root = source.closest<HTMLElement>('.ramis-root')
+    if (!root) return () => {}
+    sources.set(source, update)
+    if (!disconnect) {
+      const head = root.ownerDocument.head
+      const view = root.ownerDocument.defaultView
+      const observer = new MutationObserver(refresh)
+      observer.observe(root, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+      })
+      for (
+        let ancestor = root.parentElement;
+        ancestor;
+        ancestor = ancestor.parentElement
+      )
+        observer.observe(ancestor, { attributes: true })
+      observer.observe(head, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['media', 'href', 'disabled', 'class'],
+      })
+      const colorScheme = view?.matchMedia?.('(prefers-color-scheme: dark)')
+      colorScheme?.addEventListener?.('change', refresh)
+      head.addEventListener('load', refresh, true)
+      view?.addEventListener('resize', refresh)
+      root.addEventListener('transitionend', refresh)
+      root.addEventListener('animationend', refresh)
+      disconnect = () => {
+        observer.disconnect()
+        colorScheme?.removeEventListener?.('change', refresh)
+        head.removeEventListener('load', refresh, true)
+        view?.removeEventListener('resize', refresh)
+        root.removeEventListener('transitionend', refresh)
+        root.removeEventListener('animationend', refresh)
+      }
+    }
+    refresh()
+    return () => {
+      sources.delete(source)
+      if (!sources.size) stop()
+    }
+  }
+  return { observe, stop }
 }

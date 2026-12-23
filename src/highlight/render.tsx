@@ -1,8 +1,8 @@
 import { Code } from '../highlight/Code.js'
 import { codeStyle } from './style.js'
-import { observeAutoTheme } from './autoTheme.js'
+import { createAutoThemeObserver } from './autoTheme.js'
 import type { PresentationStyle } from '../react/appearance.js'
-import { Children, cloneElement, Fragment, isValidElement } from 'react'
+import { cloneElement, Fragment, isValidElement } from 'react'
 import type { ReactNode } from 'react'
 import hljs from 'highlight.js/lib/core'
 import type { LanguageFn } from 'highlight.js'
@@ -14,6 +14,7 @@ import type {
 } from './types.js'
 import type { RamisPluginContext } from '../core/plugins.js'
 import { Presentation } from '../react/presentation/Presentation.js'
+import { mapChildren } from '../react/mapChildren.js'
 
 const languages: Record<
   HighlightLanguage,
@@ -76,7 +77,7 @@ export async function createHighlightInstance(
   options: HighlightOptions,
 ): Promise<HighlightInstance> {
   const theme = options.theme ?? 'auto'
-  if (theme !== 'auto' && !themes[theme])
+  if (theme !== 'auto' && !Object.hasOwn(themes, theme))
     throw new Error(`Unknown highlight theme: ${theme}`)
   const selected = options.languages ?? [
     'javascript',
@@ -97,8 +98,8 @@ export async function createHighlightInstance(
       ),
     ),
     Promise.all(
-      selected.map(async (name) => {
-        if (!languages[name])
+      [...new Set(selected)].map(async (name) => {
+        if (!Object.hasOwn(languages, name))
           throw new Error(`Unknown highlight language: ${name}`)
         return [name, (await languages[name]()).default] as const
       }),
@@ -106,6 +107,7 @@ export async function createHighlightInstance(
   ])
   for (const [name, definition] of definitions)
     engine.registerLanguage(name, definition)
+  const autoTheme = theme === 'auto' ? createAutoThemeObserver() : undefined
   let context: RamisPluginContext | undefined
   let style: HTMLStyleElement | undefined
   function renderCode(
@@ -181,7 +183,7 @@ export async function createHighlightInstance(
     children: ReactNode,
     autoTheme: 'github' | 'github-dark' = 'github',
   ): ReactNode {
-    return Children.map(children, (child) => {
+    return mapChildren(children, (child) => {
       if (
         !isValidElement<{
           children?: ReactNode
@@ -237,7 +239,7 @@ export async function createHighlightInstance(
   return {
     theme,
     fontSize: options.fontSize,
-    observeTheme: theme === 'auto' ? observeAutoTheme : undefined,
+    observeTheme: autoTheme?.observe,
     renderChildren,
     renderCode,
     initialize(value) {
@@ -260,6 +262,7 @@ export async function createHighlightInstance(
     },
     dispose() {
       context = undefined
+      autoTheme?.stop()
       style?.remove()
       style = undefined
     },

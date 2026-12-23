@@ -123,7 +123,7 @@ const MathWithMacros = createMath({
 // <Presentation plugins={[MathWithMacros]}>…</Presentation>
 ```
 
-KaTeX and its local WOFF2 fonts load only when a deck selects Math. Source text is rendered on the server and during hydration; KaTeX output appears after loading. The plugin refreshes slide layout after rendering and when fonts are ready. Macros are scoped to each expression; KaTeX trust is disabled. Change the plugin configuration by remounting the presentation, as with other plugins.
+KaTeX loads when a deck selects Math. The browser requests local WOFF2 fonts as formulas use them. Source text is rendered on the server and during hydration. KaTeX output appears after loading. The plugin refreshes slide layout after rendering and when fonts are ready. Macros are scoped to each expression. Ramis disables KaTeX trust, uses the default expansion limit and caps author-specified dimensions at 50 em. Change the plugin configuration by remounting the presentation, as with other plugins.
 
 ## Markdown
 
@@ -169,7 +169,7 @@ export function Deck() {
 
 Add `Math` alongside `Markdown` to render `$…$`, `\(…\)`, `$$…$$` and `\[…\]`. Math delimiters and formula text are protected from Markdown parsing, including underscores and LaTeX braces. Math inside inline or fenced code remains code. In JavaScript template literals, use `String.raw` or escape backslashes; external `.md` files do not need that treatment.
 
-Marked is loaded only when selected, after the initial client render. Server rendering and hydration show a lightweight loading message until Markdown has loaded. If the plugin is missing or fails to load, the source remains visible as a fallback. Raw HTML is displayed as text, and links and images with unsafe URL schemes are suppressed. Links allow HTTP(S), `mailto`, `tel`, and relative URLs; images allow HTTP(S) and relative URLs. There is no unsafe-HTML opt-in. Markdown content is rendered as React elements and is refreshed when its source or selected Math plugin changes.
+Marked is loaded only when selected, after the initial client render. Server rendering and hydration show a lightweight loading message until Markdown has loaded. If the plugin is missing or fails to load, the source remains visible as a fallback. Raw HTML is displayed as text, and links and images with unsafe URL schemes are suppressed. Links allow HTTP(S), `mailto`, `tel`, and relative URLs. Images allow HTTP(S) and relative URLs and can make requests to external hosts. Markdown source follows regular Markdown syntax until Math is available. The slide refreshes when its source or Math instance changes.
 
 
 ### Stable slide identity
@@ -188,7 +188,7 @@ First result.
 ## Conclusion
 ```
 
-Identifiers are case-sensitive, start with an ASCII letter, and may contain ASCII letters, digits, `.`, `_` and `-`. They are scoped to one `MarkdownSlides` component and are not HTML element IDs. The leading comment is removed from the rendered slide. Only the first leading marker is recognized. Invalid markers are treated as ordinary Markdown; repeated valid identifiers in the same source are treated as unkeyed slides and have no identity guarantee.
+Identifiers are case-sensitive, start with an ASCII letter, and may contain ASCII letters, digits, `.`, `_` and `-`. They are scoped to one `MarkdownSlides` component. The leading comment may have up to three spaces of indentation and is removed from the rendered slide. Only the first leading marker is recognized. Invalid markers are treated as ordinary Markdown. Repeated valid identifiers in the same source are treated as unkeyed slides and have no identity guarantee.
 
 Identity matching uses the previously committed source. It preserves a slide's React element, active selection and annotation history when a match is retained. It cannot infer intent reliably for duplicate content, equally similar edits, wholesale replacements without IDs, or slides removed and later re-added; these may get fresh identities. Explicit identifiers also cannot preserve state across a component or presentation unmount. If a slide is removed, the presentation selects a remaining slide using its normal fallback. Markdown does not define Ramis fragments; fragments in adjacent JSX slides keep their state when those JSX slide elements remain mounted.
 
@@ -244,3 +244,5 @@ By default, every code block inherits its effective font size from its surroundi
 The same default container styling applies to JSX and Markdown code blocks. Use a class or inline style on `Code` or on a JSX `pre` to override the defaults; Markdown blocks can be styled through their surrounding slide. Highlight themes remain independent for each presentation.
 
 `highlightLines` uses one-based line numbers. Line numbers are decorative and hidden from assistive technology. Stepped line highlighting is not currently supported: fragments own visibility and navigation, and changing individual token markup behind React would be fragile. Standard JSX blocks must be present in the `Slide` children tree; for blocks produced inside another component, use `Code`. Rendering starts as plain text on the server and becomes highlighted after the plugin loads in the browser.
+
+Math and syntax highlighting load their styles by inserting style elements into the document. Check your Content Security Policy before enabling these plugins on a site that restricts inline styles.

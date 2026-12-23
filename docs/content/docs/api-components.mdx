@@ -44,6 +44,7 @@ SlideProps extends SlideMetadata, PresentationTheme and SlideDefaults.
 | --- | --- |
 | children | ReactNode |
 | id, title, className | string |
+| markdown | boolean (default `false`) |
 | align | `left`, `center`, `right`, `stretch` |
 | valign | `top`, `center`, `bottom`, `space-between`, `space-around`, `space-evenly` |
 | padding, gap | number or CSS string |
@@ -60,6 +61,8 @@ SlideProps extends SlideMetadata, PresentationTheme and SlideDefaults.
 | background | SlideBackground or null |
 
 See [Native slide layout](/docs/slides#native-slide-layout) for opt-in behavior and defaults.
+
+See [Markdown](/docs/plugins#markdown) for string content and the required plugin.
 
 ## Layout components
 
@@ -91,5 +94,7 @@ The following guides contain the complete component-specific prop tables.
 | InfoTrigger | [InfoTrigger](/docs/info-trigger) |
 | DetailPanel | [DetailPanel](/docs/detail-panel) |
 | Highlight | [Highlight](/docs/highlight) |
+
+`MarkdownSlides` and `Code` are exported from `ramisjs/plugins`. See [Plugins](/docs/plugins) for their props.
 
 See [Types](/docs/api-types) for the public TypeScript exports.

@@ -20,11 +20,7 @@
   "dependencies": {
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
-    "entities": "^9.0.0",
-    "highlight.js": "^11.13.0",
-    "katex": "^0.19.1",
     "lucide-react": "^1.94.0",
-    "marked": "^18.4.4",
     "reveal.js": "^6.0.2"
   },
   "devDependencies": {
@@ -37,11 +33,15 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
+    "entities": "^9.0.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "highlight.js": "^11.13.0",
     "husky": "^9.1.7",
     "jsdom": "^31.3.0",
+    "katex": "^0.19.1",
+    "marked": "^18.4.4",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "react": "^19.3.1",

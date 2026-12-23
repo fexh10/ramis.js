@@ -63,6 +63,17 @@ type FragmentEffect =
 
 `PresentationStyle` combines React’s `CSSProperties` with `--*` custom properties whose values may be strings, numbers or `undefined`.
 
+## Plugin types
+
+Import these types from `ramisjs/plugins`.
+
+| Type | Reference |
+| --- | --- |
+| RamisPlugin, RamisPluginInstance, RamisPluginContext, RamisPluginError | [Lifecycle](/docs/plugins#lifecycle) |
+| MathOptions, MathInstance | [Math](/docs/plugins#math) |
+| MarkdownSlidesProps, MarkdownInstance | [Markdown](/docs/plugins#markdown) |
+| CodeProps, HighlightOptions, HighlightInstance, HighlightLanguage, HighlightTheme | [Syntax highlighting](/docs/plugins#syntax-highlighting) |
+
 ## Runtime exports
 
 The package also exports `presentationThemes`, a read-only object of the [named presets](/docs/themes#presets), and `version`, a string containing the installed package version.

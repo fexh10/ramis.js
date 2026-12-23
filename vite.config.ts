@@ -4,6 +4,7 @@ import dts from 'vite-plugin-dts'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  base: './',
   plugins: [
     react(),
     tailwindcss(),

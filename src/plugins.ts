@@ -27,8 +27,9 @@ export function createMath(
 ): RamisPlugin<MathInstance> {
   return {
     id: 'math',
-    async load() {
+    async load(signal) {
       const { createMathInstance } = await import('./math/render.js')
+      if (signal.aborted) throw signal.reason
       return createMathInstance(options)
     },
   }
@@ -44,8 +45,9 @@ export type { MarkdownInstance } from './markdown/types.js'
 /** Render Markdown in selected slides. */
 export const Markdown: RamisPlugin<MarkdownInstance> = {
   id: 'markdown',
-  async load() {
+  async load(signal) {
     const { createMarkdownInstance } = await import('./markdown/render.js')
+    if (signal.aborted) throw signal.reason
     return createMarkdownInstance()
   },
 }
@@ -65,8 +67,9 @@ export function createHighlight(
 ): RamisPlugin<HighlightInstance> {
   return {
     id: 'highlight',
-    async load() {
+    async load(signal) {
       const { createHighlightInstance } = await import('./highlight/render.js')
+      if (signal.aborted) throw signal.reason
       return createHighlightInstance(options)
     },
   }

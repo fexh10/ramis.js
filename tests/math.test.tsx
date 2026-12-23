@@ -89,6 +89,37 @@ test('server rendering leaves source intact', () => {
   ).toContain('$x$')
 })
 
+test('keeps stateful JSX mounted when Math finishes loading', async () => {
+  let release!: () => void
+  const pending = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const delayed = {
+    id: Math.id,
+    async load(signal: AbortSignal) {
+      await pending
+      return Math.load(signal)
+    },
+  }
+  function Counter() {
+    const [count, setCount] = useState(0)
+    return <button onClick={() => setCount(count + 1)}>{count}</button>
+  }
+  const { container } = render(
+    <Presentation plugins={[delayed]}>
+      <Slide>
+        <Counter />
+        {'$x^2$'}
+      </Slide>
+    </Presentation>,
+  )
+  const button = screen.getByRole('button', { name: '0' })
+  fireEvent.click(button)
+  release()
+  await waitFor(() => expect(container.querySelector('.katex')).not.toBeNull())
+  expect(screen.getByRole('button', { name: '1' })).toBe(button)
+})
+
 test('hydrates the server source before rendering math', async () => {
   const deck = (
     <Presentation plugins={[Math]}>

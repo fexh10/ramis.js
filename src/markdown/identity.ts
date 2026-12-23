@@ -18,7 +18,7 @@ function drafts(source: string, separator?: string): SlideDraft[] {
   const slides = splitSlides(source, separator).map((text) => {
     // Metadata is recognized only before slide content, never inside code.
     const match =
-      /^(\s*)<!--\s*slide-id:\s*([A-Za-z][A-Za-z0-9._-]*)\s*-->(?:[ \t]*(?:\r?\n|$))/.exec(
+      /^((?:[ \t]*\r?\n)*) {0,3}<!--[ \t]*slide-id:[ \t]*([A-Za-z][A-Za-z0-9._-]*)[ \t]*-->(?:[ \t]*(?:\r?\n|$))/.exec(
         text,
       )
     return match

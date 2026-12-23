@@ -101,6 +101,8 @@ async function checkPluginTreeShaking(consumer) {
     configFile: false,
     logLevel: 'silent',
     build: {
+      // Check every packaged font URL, including fonts small enough to inline.
+      assetsInlineLimit: 0,
       write: false,
       rolldownOptions: { input: entry, external: ['react'] },
     },
@@ -115,7 +117,26 @@ async function checkPluginTreeShaking(consumer) {
     1,
     'Math selection bundled another renderer',
   )
-  log('  Vite emitted Math alone in a separate lazy chunk')
+  const mathRenderer = mathBuild.output.find((chunk) =>
+    chunk.fileName.includes('render-'),
+  )
+  const fontUrls = [...mathRenderer.code.matchAll(/KaTeX_[^"'/]+\.woff2/g)]
+  assert.ok(
+    fontUrls.length > 0,
+    'Math renderer must reference local WOFF2 assets',
+  )
+  for (const [url] of fontUrls)
+    assert.ok(
+      mathBuild.output.some((asset) => asset.fileName.endsWith(`/${url}`)),
+      `Missing bundled Math font: ${url}`,
+    )
+  assert.ok(
+    !mathRenderer.code.includes('data:font/woff2'),
+    'Unexpected inlined Math font',
+  )
+  log(
+    '  Vite emitted Math alone in a separate lazy chunk with local WOFF2 assets',
+  )
 
   writeFileSync(
     entry,

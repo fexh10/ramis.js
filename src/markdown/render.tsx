@@ -3,30 +3,21 @@ import type { ReactNode } from 'react'
 import { Marked } from 'marked'
 import type { Token, Tokens } from 'marked'
 import { decodeHTML } from 'entities'
-import { splitMath } from '../math/delimiters.js'
+import { mathExpressions } from '../math/delimiters.js'
 import type { MathInstance } from '../math/types.js'
 import type { MarkdownInstance } from './types.js'
 import type { RamisPluginContext } from '../core/plugins.js'
 
-function firstMath(src: string) {
-  const parts = splitMath(src)
-  const index = parts.findIndex((part) => part.type === 'math')
-  if (index < 0) return undefined
-  return { offset: index === 0 ? 0 : parts[0].value.length, part: parts[index] }
-}
-
-const marked = new Marked({
+const markdown = new Marked()
+const markdownWithMath = new Marked({
   extensions: [
     {
       name: 'ramisMathBlock',
       level: 'block',
       tokenizer(src) {
-        const found = firstMath(src)
-        if (
-          found?.offset === 0 &&
-          found.part.type === 'math' &&
-          found.part.display
-        )
+        if (!src.startsWith('$$') && !src.startsWith('\\[')) return
+        const found = mathExpressions(src, true).next().value
+        if (found?.part.display)
           return { type: 'ramisMathBlock', raw: found.part.source }
       },
     },
@@ -34,12 +25,12 @@ const marked = new Marked({
       name: 'ramisMath',
       level: 'inline',
       start(src) {
-        return firstMath(src)?.offset
+        return mathExpressions(src).next().value?.offset
       },
       tokenizer(src) {
-        const found = firstMath(src)
-        if (found?.offset === 0 && found.part.type === 'math')
-          return { type: 'ramisMath', raw: found.part.source }
+        if (src[0] !== '$' && src[0] !== '\\') return
+        const found = mathExpressions(src, true).next().value
+        if (found) return { type: 'ramisMath', raw: found.part.source }
       },
     },
   ],
@@ -145,20 +136,21 @@ function renderTokens(tokens: Token[], math?: MathInstance): ReactNode[] {
           <Fragment key={key}>{decodeHTML(token.text)}</Fragment>
         )
       }
+      case 'checkbox':
+        return (
+          <input
+            key={key}
+            type="checkbox"
+            checked={token.checked}
+            aria-label={token.checked ? 'Completed task' : 'Incomplete task'}
+            readOnly
+            disabled
+          />
+        )
       case 'list': {
         const items = token.items.map(
           (item: Tokens.ListItem, index: number) => (
-            <li key={index}>
-              {item.task && (
-                <input
-                  type="checkbox"
-                  checked={!!item.checked}
-                  readOnly
-                  disabled
-                />
-              )}
-              {inline(item.tokens)}
-            </li>
+            <li key={index}>{inline(item.tokens)}</li>
           ),
         )
         return token.ordered ? (
@@ -210,7 +202,10 @@ export function createMarkdownInstance(): MarkdownInstance {
       context = value
     },
     render(source, math) {
-      return renderTokens(marked.lexer(source), math)
+      return renderTokens(
+        (math ? markdownWithMath : markdown).lexer(source),
+        math,
+      )
     },
     refresh() {
       context?.invalidate()

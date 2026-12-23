@@ -50,3 +50,7 @@ For example, render the status with `controls={<Status />}`. The hook returns `P
 | clearAnnotations() | boolean |
 
 `next` and `previous` traverse fragments as well as slides. `goTo` selects a slide directly by zero-based index. Annotation history actions operate on the active slide and return `true` when they change history. `selectTool` has no effect when tools are unavailable. Invoke fullscreen from a user interaction and read `isFullscreen` for the browser-confirmed result.
+
+## usePlugin
+
+Import `usePlugin` from `ramisjs/plugins`. Pass the same descriptor object registered with the nearest presentation. The hook returns its initialized instance or `undefined`. See [plugin lifecycle](/docs/plugins#lifecycle).

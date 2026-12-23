@@ -1,5 +1,5 @@
 import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js'
-import { useContext, useEffect, useId, useRef, useState } from 'react'
+import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   AutoHighlightThemeContext,
   MarkdownStatusContext,
@@ -100,21 +100,20 @@ export function Slide({
     'renderCode' in highlightCandidate
       ? (highlightCandidate as HighlightInstance)
       : undefined
-  const rawContent =
-    markdown && typeof children === 'string'
-      ? (markdownPlugin?.render(children, math) ??
-        (markdownStatus === 'pending' ? (
-          <span role="status">Loading Markdown…</span>
-        ) : (
-          children
-        )))
-      : math
-        ? math.renderChildren(children)
-        : children
+  const rawContent = useMemo(() => {
+    if (markdown && typeof children === 'string') {
+      if (markdownPlugin) return markdownPlugin.render(children, math)
+      if (markdownStatus === 'pending')
+        return <span role="status">Loading Markdown…</span>
+      return children
+    }
+    return math ? math.renderChildren(children) : children
+  }, [children, markdown, markdownPlugin, markdownStatus, math])
   const [autoTheme, setAutoTheme] = useState<'github' | 'github-dark'>('github')
-  const content = highlight
-    ? highlight.renderChildren(rawContent, autoTheme)
-    : rawContent
+  const content = useMemo(
+    () => highlight?.renderChildren(rawContent, autoTheme) ?? rawContent,
+    [highlight, rawContent, autoTheme],
+  )
   const inherited = useContext(AppearanceContext)
   useEffect(() => {
     highlight?.refresh()

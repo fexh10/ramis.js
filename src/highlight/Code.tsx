@@ -1,4 +1,4 @@
-import { useContext, useEffect } from 'react'
+import { useContext, useEffect, useMemo } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import type { PresentationStyle } from '../react/appearance.js'
 import {
@@ -35,9 +35,23 @@ export function Code({
 }: CodeProps): ReactElement {
   const instances = useContext(PluginInstancesContext)
   const autoTheme = useContext(AutoHighlightThemeContext)
-  const instance = [...(instances?.entries() ?? [])].find(
+  const candidate = [...(instances?.entries() ?? [])].find(
     ([plugin]) => plugin.id === 'highlight',
-  )?.[1] as HighlightInstance | undefined
+  )?.[1]
+  const instance =
+    candidate &&
+    'renderCode' in candidate &&
+    typeof candidate.renderCode === 'function' &&
+    'refresh' in candidate &&
+    typeof candidate.refresh === 'function'
+      ? (candidate as HighlightInstance)
+      : undefined
+  const code = useMemo(
+    () =>
+      instance?.renderCode(children, language, highlightLines, lineNumbers) ??
+      children,
+    [instance, children, language, highlightLines, lineNumbers],
+  )
   useEffect(() => {
     instance?.refresh()
   }, [
@@ -75,9 +89,7 @@ export function Code({
             .join(' ') || undefined
         }
       >
-        {instance
-          ? instance.renderCode(children, language, highlightLines, lineNumbers)
-          : children}
+        {code}
       </code>
     </pre>
   )

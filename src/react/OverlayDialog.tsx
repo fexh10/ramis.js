@@ -90,6 +90,12 @@ export function OverlayDialog({
           values.set(property, slideStyle.getPropertyValue(property))
       }
     }
+    // Keep authored text on a matching surface, even over slide media.
+    if (
+      (authoredColor || appearance.style?.color) &&
+      appearance.solidBackground
+    )
+      values.set('background-color', appearance.solidBackground)
 
     for (const [property, value] of Object.entries(appearance.style ?? {})) {
       const cssProperty = property === 'fontFamily' ? 'font-family' : property
@@ -104,12 +110,6 @@ export function OverlayDialog({
         )
       }
     }
-    // Keep authored text on a matching surface, even over slide media.
-    if (
-      (authoredColor || appearance.style?.color) &&
-      appearance.solidBackground
-    )
-      values.set('background-color', appearance.solidBackground)
     if (slideStyle) copyCustomProperties(values, slideStyle, rootStyle)
     if (inline) {
       // When expanding inside a panel, the slide supplies current appearance.

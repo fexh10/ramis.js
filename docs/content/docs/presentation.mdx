@@ -50,6 +50,8 @@ By default, the presentation fills the width and height available in its parent.
 
 Use `fullPage` for a dedicated presentation route. The presentation root is fixed to the browser viewport and requires no page-level CSS. Browser fullscreen remains a separate action. Exiting fullscreen returns the deck to its previous embedded or full-page sizing.
 
+Place a full-page deck outside ancestors that establish a containing block for fixed positioning, such as a wrapper with a CSS transform.
+
 ```tsx
 import { Presentation, Slide } from 'ramisjs';
 import 'ramisjs/styles.css';
