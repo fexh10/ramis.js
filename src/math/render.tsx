@@ -1,3 +1,4 @@
+import { Code } from '../highlight/Code.js'
 import { Children, cloneElement, isValidElement } from 'react'
 import type { ReactNode } from 'react'
 import katex from 'katex'
@@ -44,7 +45,7 @@ export function createMathInstance(options: MathOptions): MathInstance {
         }>(child)
       )
         return child
-      if (child.type === Presentation) return child
+      if (child.type === Presentation || child.type === Code) return child
       if (
         typeof child.type === 'string' &&
         [

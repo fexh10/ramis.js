@@ -103,7 +103,15 @@ function renderTokens(tokens: Token[], math?: MathInstance): ReactNode[] {
       case 'code':
         return (
           <pre key={key}>
-            <code>{token.text}</code>
+            <code
+              className={
+                token.lang
+                  ? `language-${token.lang.split(/\s+/)[0]}`
+                  : undefined
+              }
+            >
+              {token.text}
+            </code>
           </pre>
         )
       case 'br':

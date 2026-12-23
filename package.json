@@ -21,6 +21,7 @@
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
     "entities": "^9.0.0",
+    "highlight.js": "^11.13.0",
     "katex": "^0.19.1",
     "lucide-react": "^1.94.0",
     "marked": "^18.4.4",

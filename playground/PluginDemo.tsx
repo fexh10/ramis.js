@@ -1,8 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Fragment, Presentation, Slide } from '../src'
-import { Markdown, MarkdownSlides, Math, usePlugin } from '../src/plugins'
+import {
+  Code,
+  createHighlight,
+  Markdown,
+  MarkdownSlides,
+  Math,
+  usePlugin,
+} from '../src/plugins'
 import markdownDeck from './markdown-slides.md?raw'
 import type { RamisPlugin } from '../src/plugins'
+
+const Highlight = createHighlight({
+  theme: 'github-dark',
+  languages: ['typescript', 'python'],
+})
 
 const DemoPlugin = {
   id: 'playground-example',
@@ -64,6 +76,54 @@ Markdown slides sit alongside React components.
 
 $$E = mc^2$$`}
       </Slide>
+      <Slide title="Syntax highlighting" align="left" padding={80} gap={16}>
+        <h1>Build a release summary</h1>
+        <Code
+          language="typescript"
+          lineNumbers
+          highlightLines={[4, 5]}
+          fontSize={30}
+        >{`type Release = { name: string; checks: boolean[] }
+
+function isReady(release: Release): boolean {
+  const allChecksPassed = release.checks.every(Boolean)
+  return allChecksPassed && release.name.length > 0
+}
+
+console.log(isReady({ name: 'v1.0', checks: [true, true] }))`}</Code>
+      </Slide>
+      <Slide title="Scrollable code" align="left" padding={80} gap={16}>
+        <h1>A narrower code block</h1>
+        <Code
+          language="typescript"
+          width="65%"
+          height={240}
+          padding={24}
+          borderRadius={16}
+          fontSize={26}
+          lineNumbers
+          highlightLines={[2]}
+        >{`const baseUrl = 'https://api.example.com'
+const requestUrl = \`\${baseUrl}/projects/ramis/releases?include=contributors,checks,notes&sort=published_at&order=descending\`
+
+console.log(requestUrl)`}</Code>
+      </Slide>
+      <Slide title="JSX code block" align="left" padding={80} gap={16}>
+        <h1>Plain JSX</h1>
+        <pre>
+          <code className="language-typescript">{`const contributors = ['Ada', 'Grace', 'Linus']
+const welcome = contributors.map((name) => {
+  return \`Welcome to the project, \${name}!\`
+})
+
+console.log(welcome.join('\\n'))`}</code>
+        </pre>
+      </Slide>
+      <Slide markdown title="Markdown code" padding={80}>
+        {
+          '## Markdown code\n\n```python\ndef summarize(values):\n    total = sum(values)\n    average = total / len(values) if values else 0\n    return {"total": total, "average": average}\n\nprint(summarize([3, 5, 8, 13]))\n```'
+        }
+      </Slide>
       <MarkdownSlides source={markdownDeck} />
       <MarkdownSlides
         source={
@@ -85,7 +145,7 @@ export function PluginDemo() {
   return (
     <main>
       <Presentation
-        plugins={[DemoPlugin, Markdown, Math]}
+        plugins={[DemoPlugin, Markdown, Math, Highlight]}
         progress
         slideNumber="c/t"
         typography={{ color: '#f8fafc' }}

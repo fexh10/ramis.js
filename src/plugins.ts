@@ -3,6 +3,7 @@ import type { RamisPlugin, RamisPluginInstance } from './core/plugins.js'
 import { PluginInstancesContext } from './react/pluginContext.js'
 import type { MathInstance, MathOptions } from './math/types.js'
 import type { MarkdownInstance } from './markdown/types.js'
+import type { HighlightInstance, HighlightOptions } from './highlight/types.js'
 
 export type {
   RamisPlugin,
@@ -48,3 +49,28 @@ export const Markdown: RamisPlugin<MarkdownInstance> = {
     return createMarkdownInstance()
   },
 }
+
+export { Code } from './highlight/Code.js'
+export type { CodeProps } from './highlight/Code.js'
+export type {
+  HighlightOptions,
+  HighlightInstance,
+  HighlightLanguage,
+  HighlightTheme,
+} from './highlight/types.js'
+
+/** Create a deck-scoped syntax highlighting plugin. */
+export function createHighlight(
+  options: HighlightOptions = {},
+): RamisPlugin<HighlightInstance> {
+  return {
+    id: 'highlight',
+    async load() {
+      const { createHighlightInstance } = await import('./highlight/render.js')
+      return createHighlightInstance(options)
+    },
+  }
+}
+
+/** Syntax highlighting with the default languages and dark theme. */
+export const Highlight = /*#__PURE__*/ createHighlight()

@@ -191,3 +191,52 @@ First result.
 Identifiers are case-sensitive, start with an ASCII letter, and may contain ASCII letters, digits, `.`, `_` and `-`. They are scoped to one `MarkdownSlides` component and are not HTML element IDs. The leading comment is removed from the rendered slide. Only the first leading marker is recognized. Invalid markers are treated as ordinary Markdown; repeated valid identifiers in the same source are treated as unkeyed slides and have no identity guarantee.
 
 Identity matching uses the previously committed source. It preserves a slide's React element, active selection and annotation history when a match is retained. It cannot infer intent reliably for duplicate content, equally similar edits, wholesale replacements without IDs, or slides removed and later re-added; these may get fresh identities. Explicit identifiers also cannot preserve state across a component or presentation unmount. If a slide is removed, the presentation selects a remaining slide using its normal fallback. Markdown does not define Ramis fragments; fragments in adjacent JSX slides keep their state when those JSX slide elements remain mounted.
+
+
+## Syntax highlighting
+
+Add `Highlight` for JSX code blocks, the `Code` component, and Markdown fences. It is separate from the inline `Highlight` component exported by `ramisjs`.
+
+```tsx
+import { Presentation, Slide } from 'ramisjs'
+import { Code, Highlight, Markdown } from 'ramisjs/plugins'
+
+<Presentation plugins={[Highlight, Markdown]}>
+  <Slide>
+    <pre><code className="language-typescript">{'const x: number = 42'}</code></pre>
+    <Code language="typescript" lineNumbers highlightLines={[2]}>{`const x = 42
+const y = x * 2
+console.log(y)`}</Code>
+  </Slide>
+  <Slide markdown>{'```python\nprint("Hello")\n```'}</Slide>
+</Presentation>
+```
+
+To choose a theme and the languages loaded for a deck, create a descriptor outside the component:
+
+```tsx
+import { createHighlight } from 'ramisjs/plugins'
+
+const Highlight = createHighlight({
+  theme: 'github-dark',
+  languages: ['typescript', 'python', 'java'],
+  fontSize: '0.9em', // optional deck-wide code size
+})
+```
+
+Themes are `github-dark` (default), `github`, `atom-one-dark`, `atom-one-light`, `monokai`, `vs`, and `vs2015`. Supported languages are `javascript`, `typescript`, `python`, `java`, `bash`, `json`, `xml`, `css`, `sql`, `rust`, `go`, `c`, `cpp`, `csharp`, `yaml`, and `plaintext`. By default JavaScript, TypeScript, Python, XML, CSS, JSON and Bash are loaded. Highlight.js aliases work for loaded definitions. Unknown or unloaded languages render as plain text; there is no automatic language detection. Themes are scoped to code blocks and independent of the presentation UI theme. Plugin configuration is fixed for the lifetime of a mounted presentation.
+
+Code blocks fill the available width, preserve indentation, and scroll when a line is too long. The theme colors the entire padded container. `Code` accepts `width`, `height`, `padding`, `borderRadius`, and `fontSize` as CSS values (numbers use React's usual pixel units), as well as `className` and `style`. As with the layout components, values in `style` take precedence over the corresponding props. For example:
+
+```tsx
+<Code language="typescript" width="80%" height={240} padding={24} borderRadius={12} fontSize={20}>
+  {`const message = 'Hello, world!'
+console.log(message)`}
+</Code>
+```
+
+By default, every code block inherits its effective font size from its surrounding slide, including changes to presentation or slide typography at runtime. Code retains a monospace font. Set `fontSize` in `createHighlight` to choose a default for that deck, or set `fontSize` on an individual `Code`. A `style` font size or a more specific consumer CSS rule can override these defaults. Numbers are interpreted as pixels; CSS lengths such as `0.9em` are also supported.
+
+The same default container styling applies to JSX and Markdown code blocks. Use a class or inline style on `Code` or on a JSX `pre` to override the defaults; Markdown blocks can be styled through their surrounding slide. Highlight themes remain independent for each presentation.
+
+`highlightLines` uses one-based line numbers. Line numbers are decorative and hidden from assistive technology. Stepped line highlighting is not currently supported: fragments own visibility and navigation, and changing individual token markup behind React would be fragile. Standard JSX blocks must be present in the `Slide` children tree; for blocks produced inside another component, use `Code`. Rendering starts as plain text on the server and becomes highlighted after the plugin loads in the browser.

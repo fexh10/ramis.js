@@ -137,6 +137,45 @@ async function checkPluginTreeShaking(consumer) {
     'Markdown must emit only its own lazy renderer',
   )
   log('  Vite emitted Markdown alone in a separate lazy chunk')
+
+  writeFileSync(
+    entry,
+    `import { Highlight } from 'ramisjs/plugins'; globalThis.highlight = Highlight`,
+  )
+  const highlightBuild = await build({
+    root: consumer,
+    configFile: false,
+    logLevel: 'silent',
+    build: {
+      write: false,
+      rolldownOptions: { input: entry, external: ['react'] },
+    },
+  })
+  assert.ok(
+    highlightBuild.output.some((chunk) =>
+      chunk.fileName.includes('typescript-'),
+    ),
+    'Highlight language chunk is missing',
+  )
+  assert.ok(
+    highlightBuild.output.some((chunk) =>
+      chunk.fileName.includes('github-dark-'),
+    ),
+    'Highlight theme chunk is missing',
+  )
+  assert.equal(
+    highlightBuild.output.filter((chunk) => chunk.fileName.includes('render-'))
+      .length,
+    1,
+    'Highlight must emit only its own lazy renderer',
+  )
+  assert.ok(
+    output.every((chunk) => !chunk.fileName.includes('typescript-')),
+    'Unused Highlight language was bundled',
+  )
+  log(
+    '  Vite omitted unused Highlight and emitted its renderer, themes and languages lazily when selected',
+  )
 }
 
 function versionOf(modules, name) {

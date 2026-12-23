@@ -15,6 +15,7 @@ export default defineConfig({
         'src/index.ts',
         'src/plugins.ts',
         'src/math/types.ts',
+        'src/highlight/{types.ts,Code.tsx}',
         'src/markdown/{types.ts,MarkdownSlides.tsx}',
         'src/styles.d.ts',
         'src/core/{background,plugins,presentation}.ts',

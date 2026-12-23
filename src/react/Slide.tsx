@@ -6,6 +6,7 @@ import {
 } from './pluginContext.js'
 import type { MathInstance } from '../math/types.js'
 import type { MarkdownInstance } from '../markdown/types.js'
+import type { HighlightInstance } from '../highlight/types.js'
 import type { ReactElement, ReactNode } from 'react'
 import type {
   SlideMetadata,
@@ -89,7 +90,16 @@ export function Slide({
   useEffect(() => {
     if (markdown) markdownPlugin?.refresh()
   }, [markdown, markdownPlugin, children, math])
-  const content =
+  const highlightCandidate = [...(instances?.entries() ?? [])].find(
+    ([plugin]) => plugin.id === 'highlight',
+  )?.[1]
+  const highlight =
+    highlightCandidate &&
+    'renderChildren' in highlightCandidate &&
+    'renderCode' in highlightCandidate
+      ? (highlightCandidate as HighlightInstance)
+      : undefined
+  const rawContent =
     markdown && typeof children === 'string'
       ? (markdownPlugin?.render(children, math) ??
         (markdownStatus === 'pending' ? (
@@ -100,7 +110,18 @@ export function Slide({
       : math
         ? math.renderChildren(children)
         : children
+  const content = highlight ? highlight.renderChildren(rawContent) : rawContent
   const inherited = useContext(AppearanceContext)
+  useEffect(() => {
+    highlight?.refresh()
+  }, [
+    highlight,
+    children,
+    markdownPlugin,
+    math,
+    typography,
+    inherited.typography,
+  ])
   const defaults = inherited.slideDefaults
   const slideKey = useId()
   const source = useRef<HTMLDivElement>(null)

@@ -35,7 +35,14 @@ import type {
   TypographyElementStyle,
   TypographyStyle,
 } from 'ramisjs'
-import { Markdown, MarkdownSlides, Math, usePlugin } from 'ramisjs/plugins'
+import {
+  Code,
+  createHighlight,
+  Markdown,
+  MarkdownSlides,
+  Math,
+  usePlugin,
+} from 'ramisjs/plugins'
 import type {
   RamisPlugin,
   RamisPluginContext,
@@ -278,5 +285,25 @@ export const MarkdownConsumer = () => (
   <Presentation plugins={[Markdown, Math]}>
     <Slide markdown>{'# Markdown'}</Slide>
     <MarkdownSlides source={'# One\n\n---\n\n# Two'} separator="---" />
+  </Presentation>
+)
+
+const configuredHighlight = createHighlight({ fontSize: '1.2em' })
+
+export const CodeConsumer = () => (
+  <Presentation plugins={[configuredHighlight]}>
+    <Slide>
+      <Code
+        language="typescript"
+        width="80%"
+        height={240}
+        padding={24}
+        borderRadius={12}
+        fontSize={20}
+        style={{ width: '75%', '--example': 'value' }}
+      >
+        {'const x = 1'}
+      </Code>
+    </Slide>
   </Presentation>
 )
