@@ -92,5 +92,7 @@ export function usePresentationPlugins(
           !failed.has('markdown')
         ? 'pending'
         : 'unavailable'
-  return { instances, markdownStatus } as const
+  const transformsSlideContent =
+    selected?.some(({ id }) => id === 'math' || id === 'highlight') ?? false
+  return { instances, markdownStatus, transformsSlideContent } as const
 }

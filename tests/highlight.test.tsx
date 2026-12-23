@@ -1,7 +1,15 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
-import { act, cleanup, render, waitFor } from '@testing-library/react'
-import { StrictMode } from 'react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
+import { StrictMode, useState } from 'react'
+import type { ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { hydrateRoot } from 'react-dom/client'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -24,6 +32,7 @@ afterEach(() => {
 
 test('highlights JSX, Code and Markdown, updates and cleans up per deck', async () => {
   const refresh = vi.spyOn(RevealAdapter.prototype, 'reconcileContent')
+  const errors = vi.spyOn(console, 'error')
   const configured = createHighlight({
     theme: 'github',
     languages: ['typescript', 'python'],
@@ -65,7 +74,7 @@ test('highlights JSX, Code and Markdown, updates and cleans up per deck', async 
     ).toHaveTextContent('print(x)'),
   )
   expect(document.querySelectorAll('.ramis-code-line-number')).toHaveLength(2)
-  expect(refresh).toHaveBeenCalled()
+  await waitFor(() => expect(refresh).toHaveBeenCalled())
   view.rerender(
     <Presentation plugins={[configured]}>
       <Slide>
@@ -80,6 +89,51 @@ test('highlights JSX, Code and Markdown, updates and cleans up per deck', async 
   expect(document.querySelectorAll('style[data-ramis-highlight]')).toHaveLength(
     0,
   )
+  expect(errors).not.toHaveBeenCalled()
+})
+
+test('keeps stateful JSX mounted when Highlight finishes loading', async () => {
+  const errors = vi.spyOn(console, 'error')
+  let release!: () => void
+  const pending = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const delayed = {
+    id: Highlight.id,
+    async load(signal: AbortSignal) {
+      await pending
+      return darkHighlight.load(signal)
+    },
+  }
+  function Counter({ children }: { children: ReactNode }) {
+    const [count, setCount] = useState(0)
+    return (
+      <div>
+        <button onClick={() => setCount(count + 1)}>{count}</button>
+        {children}
+      </div>
+    )
+  }
+  const { container } = render(
+    <Presentation plugins={[delayed]}>
+      <Slide>
+        <Counter>
+          <pre>
+            <code className="language-typescript">{'const x = 1'}</code>
+          </pre>
+        </Counter>
+        <p>Other content</p>
+      </Slide>
+    </Presentation>,
+  )
+  const button = screen.getByRole('button', { name: '0' })
+  fireEvent.click(button)
+  release()
+  await waitFor(() =>
+    expect(container.querySelector('.hljs-keyword')).toHaveTextContent('const'),
+  )
+  expect(screen.getByRole('button', { name: '1' })).toBe(button)
+  expect(errors).not.toHaveBeenCalled()
 })
 
 test('keeps source safe and renders plain text on server and for unknown languages', async () => {

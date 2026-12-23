@@ -4,7 +4,9 @@ import {
   AutoHighlightThemeContext,
   MarkdownStatusContext,
   PluginInstancesContext,
+  SlideContentPluginsContext,
 } from './pluginContext.js'
+import { keyPluginChildren } from './mapChildren.js'
 import type { MathInstance } from '../math/types.js'
 import type { MarkdownInstance } from '../markdown/types.js'
 import type { HighlightInstance } from '../highlight/types.js'
@@ -69,6 +71,11 @@ export function Slide({
 }: SlideProps): ReactElement {
   const instances = useContext(PluginInstancesContext)
   const markdownStatus = useContext(MarkdownStatusContext)
+  const transformsSlideContent = useContext(SlideContentPluginsContext)
+  const jsxContent = useMemo(
+    () => (transformsSlideContent ? keyPluginChildren(children) : children),
+    [children, transformsSlideContent],
+  )
   const candidate = [...(instances?.entries() ?? [])].find(
     ([plugin]) => plugin.id === 'math',
   )?.[1]
@@ -107,8 +114,8 @@ export function Slide({
         return <span role="status">Loading Markdown…</span>
       return children
     }
-    return math ? math.renderChildren(children) : children
-  }, [children, markdown, markdownPlugin, markdownStatus, math])
+    return math ? math.renderChildren(jsxContent) : jsxContent
+  }, [children, jsxContent, markdown, markdownPlugin, markdownStatus, math])
   const [autoTheme, setAutoTheme] = useState<'github' | 'github-dark'>('github')
   const content = useMemo(
     () => highlight?.renderChildren(rawContent, autoTheme) ?? rawContent,

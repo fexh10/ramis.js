@@ -1,5 +1,9 @@
 import type { RamisPlugin, RamisPluginError } from '../../core/plugins.js'
-import { MarkdownStatusContext, PluginInstancesContext } from '../pluginContext'
+import {
+  MarkdownStatusContext,
+  PluginInstancesContext,
+  SlideContentPluginsContext,
+} from '../pluginContext'
 import { usePresentationPlugins } from './usePresentationPlugins'
 import {
   usePresentationEngine,
@@ -274,12 +278,11 @@ export function Presentation({
     isReady: state.isReady,
   })
 
-  const { instances: pluginInstances, markdownStatus } = usePresentationPlugins(
-    plugins,
-    onPluginError,
-    engine,
-    layoutAnnotations,
-  )
+  const {
+    instances: pluginInstances,
+    markdownStatus,
+    transformsSlideContent,
+  } = usePresentationPlugins(plugins, onPluginError, engine, layoutAnnotations)
 
   useSlideIndicators({
     viewport,
@@ -443,7 +446,9 @@ export function Presentation({
   return (
     <PluginInstancesContext.Provider value={pluginInstances}>
       <MarkdownStatusContext.Provider value={markdownStatus}>
-        {presentation}
+        <SlideContentPluginsContext.Provider value={transformsSlideContent}>
+          {presentation}
+        </SlideContentPluginsContext.Provider>
       </MarkdownStatusContext.Provider>
     </PluginInstancesContext.Provider>
   )

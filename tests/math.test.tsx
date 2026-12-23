@@ -8,6 +8,7 @@ import {
   waitFor,
 } from '@testing-library/react'
 import { StrictMode, useState } from 'react'
+import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { Presentation, Slide } from '../src'
@@ -41,6 +42,7 @@ test('splits all delimiters, preserves escaped and currency text', () => {
 
 test('renders JSX text, updates, isolates decks, reconciles and cleans up', async () => {
   const refresh = vi.spyOn(RevealAdapter.prototype, 'reconcileContent')
+  const errors = vi.spyOn(console, 'error')
   const configured = createMath({ macros: { '\\RR': '\\mathbb{R}' } })
   function Content() {
     const [changed, setChanged] = useState(false)
@@ -70,13 +72,16 @@ test('renders JSX text, updates, isolates decks, reconciles and cleans up', asyn
   expect(document.querySelectorAll('style[data-ramis-math]')).toHaveLength(1)
   expect(screen.getByText('$x$', { selector: 'code' })).toBeInTheDocument()
   expect(screen.getByText(String.raw`$\badcommand$`)).toBeInTheDocument()
-  expect(refresh).toHaveBeenCalled()
+  await waitFor(() => expect(new Set(refresh.mock.contexts).size).toBe(2))
+  refresh.mockClear()
   fireEvent.click(screen.getByText('Change'))
   await waitFor(() =>
     expect(document.querySelector('annotation')?.textContent).toBe('y'),
   )
+  await waitFor(() => expect(refresh).toHaveBeenCalled())
   view.unmount()
   expect(document.querySelector('style[data-ramis-math]')).toBeNull()
+  expect(errors).not.toHaveBeenCalled()
 })
 
 test('server rendering leaves source intact', () => {
@@ -90,6 +95,7 @@ test('server rendering leaves source intact', () => {
 })
 
 test('keeps stateful JSX mounted when Math finishes loading', async () => {
+  const errors = vi.spyOn(console, 'error')
   let release!: () => void
   const pending = new Promise<void>((resolve) => {
     release = resolve
@@ -101,15 +107,20 @@ test('keeps stateful JSX mounted when Math finishes loading', async () => {
       return Math.load(signal)
     },
   }
-  function Counter() {
+  function Counter({ children }: { children: ReactNode }) {
     const [count, setCount] = useState(0)
-    return <button onClick={() => setCount(count + 1)}>{count}</button>
+    return (
+      <div>
+        <button onClick={() => setCount(count + 1)}>{count}</button>
+        {children}
+      </div>
+    )
   }
   const { container } = render(
     <Presentation plugins={[delayed]}>
       <Slide>
-        <Counter />
-        {'$x^2$'}
+        <Counter>{'$x^2$'}</Counter>
+        <p>Other content</p>
       </Slide>
     </Presentation>,
   )
@@ -118,6 +129,7 @@ test('keeps stateful JSX mounted when Math finishes loading', async () => {
   release()
   await waitFor(() => expect(container.querySelector('.katex')).not.toBeNull())
   expect(screen.getByRole('button', { name: '1' })).toBe(button)
+  expect(errors).not.toHaveBeenCalled()
 })
 
 test('hydrates the server source before rendering math', async () => {
