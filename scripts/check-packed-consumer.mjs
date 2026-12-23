@@ -109,7 +109,34 @@ async function checkPluginTreeShaking(consumer) {
     mathBuild.output.some((chunk) => chunk.fileName.includes('render-')),
     'Selected Math renderer is missing',
   )
-  log('  Vite emitted Math in a separate lazy chunk')
+  assert.equal(
+    mathBuild.output.filter((chunk) => chunk.fileName.includes('render-'))
+      .length,
+    1,
+    'Math selection bundled another renderer',
+  )
+  log('  Vite emitted Math alone in a separate lazy chunk')
+
+  writeFileSync(
+    entry,
+    `import { Markdown, MarkdownSlides } from 'ramisjs/plugins'; globalThis.markdown = [Markdown, MarkdownSlides]`,
+  )
+  const markdownBuild = await build({
+    root: consumer,
+    configFile: false,
+    logLevel: 'silent',
+    build: {
+      write: false,
+      rolldownOptions: { input: entry, external: ['react'] },
+    },
+  })
+  assert.equal(
+    markdownBuild.output.filter((chunk) => chunk.fileName.includes('render-'))
+      .length,
+    1,
+    'Markdown must emit only its own lazy renderer',
+  )
+  log('  Vite emitted Markdown alone in a separate lazy chunk')
 }
 
 function versionOf(modules, name) {

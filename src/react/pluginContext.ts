@@ -4,3 +4,7 @@ import type { RamisPlugin, RamisPluginInstance } from '../core/plugins'
 export const PluginInstancesContext = createContext<
   ReadonlyMap<RamisPlugin, RamisPluginInstance> | undefined
 >(undefined)
+
+export const MarkdownStatusContext = createContext<
+  'pending' | 'unavailable' | 'ready'
+>('unavailable')

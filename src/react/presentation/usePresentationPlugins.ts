@@ -19,6 +19,7 @@ export function usePresentationPlugins(
   )
   const [instances, setInstances] =
     useState<ReadonlyMap<RamisPlugin, RamisPluginInstance>>()
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set())
   const errorHandler = useRef(onPluginError)
   useIsomorphicLayoutEffect(() => {
     errorHandler.current = onPluginError
@@ -31,6 +32,11 @@ export function usePresentationPlugins(
     let dispose: (() => void) | undefined
 
     function report(failure: RamisPluginError) {
+      if (
+        !disposed &&
+        (failure.phase === 'load' || failure.phase === 'initialize')
+      )
+        setFailed((current) => new Set(current).add(failure.pluginId))
       try {
         if (errorHandler.current) errorHandler.current(failure)
         else
@@ -78,5 +84,13 @@ export function usePresentationPlugins(
     }
   }, [selected, engine, layoutAnnotations])
 
-  return instances
+  const markdownStatus =
+    instances &&
+    [...instances.keys()].some((plugin) => plugin.id === 'markdown')
+      ? 'ready'
+      : selected?.some((plugin) => plugin.id === 'markdown') &&
+          !failed.has('markdown')
+        ? 'pending'
+        : 'unavailable'
+  return { instances, markdownStatus } as const
 }

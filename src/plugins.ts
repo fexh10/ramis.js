@@ -2,6 +2,7 @@ import { useContext } from 'react'
 import type { RamisPlugin, RamisPluginInstance } from './core/plugins.js'
 import { PluginInstancesContext } from './react/pluginContext.js'
 import type { MathInstance, MathOptions } from './math/types.js'
+import type { MarkdownInstance } from './markdown/types.js'
 
 export type {
   RamisPlugin,
@@ -34,3 +35,16 @@ export function createMath(
 
 /** KaTeX math rendering with default settings. */
 export const Math = /*#__PURE__*/ createMath()
+
+export { MarkdownSlides } from './markdown/MarkdownSlides.js'
+export type { MarkdownSlidesProps } from './markdown/MarkdownSlides.js'
+export type { MarkdownInstance } from './markdown/types.js'
+
+/** Render Markdown in selected slides. */
+export const Markdown: RamisPlugin<MarkdownInstance> = {
+  id: 'markdown',
+  async load() {
+    const { createMarkdownInstance } = await import('./markdown/render.js')
+    return createMarkdownInstance()
+  },
+}

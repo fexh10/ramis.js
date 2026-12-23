@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Fragment, Presentation, Slide } from '../src'
-import { Math, usePlugin } from '../src/plugins'
+import { Markdown, MarkdownSlides, Math, usePlugin } from '../src/plugins'
+import markdownDeck from './markdown-slides.md?raw'
 import type { RamisPlugin } from '../src/plugins'
 
 const DemoPlugin = {
@@ -14,6 +15,7 @@ const DemoPlugin = {
 function DemoSlides() {
   const plugin = usePlugin(DemoPlugin)
   const [expanded, setExpanded] = useState(false)
+  const [reordered, setReordered] = useState(false)
 
   useEffect(() => {
     plugin?.refresh()
@@ -28,6 +30,9 @@ function DemoSlides() {
           {expanded ? 'Remove plugin content' : 'Add plugin content'}
         </button>
         {expanded && <Fragment as="p">Plugin fragment</Fragment>}
+        <button onClick={() => setReordered((value) => !value)}>
+          {reordered ? 'Restore Markdown order' : 'Reorder Markdown slides'}
+        </button>
       </Slide>
       <Slide
         title="Mathematics"
@@ -43,6 +48,30 @@ function DemoSlides() {
         <p>{String.raw`\[ \int_0^1 x^2 \, dx = \frac{1}{3} \]`}</p>
         <p>A sample costs $5 and the larger one costs $10.</p>
       </Slide>
+      <Slide
+        markdown
+        title="Markdown introduction"
+        padding={80}
+        style={{ color: '#f8fafc' }}
+      >
+        {String.raw`## A mixed presentation
+
+Markdown slides sit alongside React components.
+
+- **Readable** source
+- Tables and links
+- Math: \(v = d/t\)
+
+$$E = mc^2$$`}
+      </Slide>
+      <MarkdownSlides source={markdownDeck} />
+      <MarkdownSlides
+        source={
+          reordered
+            ? '<!-- slide-id: result -->\n## Updated result\n\nThe result can change and keep its identity.\n\n---\n\n## Next steps'
+            : '## Next steps\n\n---\n\n<!-- slide-id: result -->\n## Initial result\n\nThe result can change and keep its identity.'
+        }
+      />
       {expanded && (
         <Slide title="Plugin slide">
           <h2>Plugin slide</h2>
@@ -55,7 +84,12 @@ function DemoSlides() {
 export function PluginDemo() {
   return (
     <main>
-      <Presentation plugins={[DemoPlugin, Math]} progress slideNumber="c/t">
+      <Presentation
+        plugins={[DemoPlugin, Markdown, Math]}
+        progress
+        slideNumber="c/t"
+        typography={{ color: '#f8fafc' }}
+      >
         <DemoSlides />
       </Presentation>
     </main>

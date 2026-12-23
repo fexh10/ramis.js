@@ -124,3 +124,70 @@ const MathWithMacros = createMath({
 ```
 
 KaTeX and its local WOFF2 fonts load only when a deck selects Math. Source text is rendered on the server and during hydration; KaTeX output appears after loading. The plugin refreshes slide layout after rendering and when fonts are ready. Macros are scoped to each expression; KaTeX trust is disabled. Change the plugin configuration by remounting the presentation, as with other plugins.
+
+## Markdown
+
+Add `Markdown` to a presentation and mark an individual slide with the `markdown` prop. Its child must be a single Markdown string. Regular JSX slides, layout components, fragments and presenter tools can be used in the same presentation.
+
+```tsx
+import { Presentation, Slide } from 'ramisjs'
+import { Markdown, Math } from 'ramisjs/plugins'
+
+export function Deck() {
+  return (
+    <Presentation plugins={[Markdown, Math]}>
+      <Slide><h1>A JSX slide</h1></Slide>
+      <Slide markdown>{String.raw`
+## Introduction
+
+**Ramis.js** supports tables, lists, links and code.
+
+The equation is $E = mc^2$, or \(v = d/t\).
+      `}</Slide>
+    </Presentation>
+  )
+}
+```
+
+For a complete Markdown presentation, use `MarkdownSlides`. A standalone `---` line starts the next slide. Fenced code blocks do not split slides. You can change the literal separator with the `separator` prop; for example, use `separator="==="` and then use `---` as a Markdown horizontal rule. With the default separator, use `***` or `___` for a horizontal rule. Each generated slide inherits the presentation's slide defaults and typography.
+
+```tsx
+import { Presentation } from 'ramisjs'
+import { Markdown, MarkdownSlides } from 'ramisjs/plugins'
+import content from './presentation.md?raw' // Vite raw import
+
+export function Deck() {
+  return (
+    <Presentation plugins={[Markdown]}>
+      <MarkdownSlides source={content} />
+    </Presentation>
+  )
+}
+```
+
+`source` can also be a string literal or React state. Separator lines can have at most three leading spaces; lines in backtick or tilde fences and indented code do not split slides. Generated slides reconcile their identities across updates. Unique unchanged content follows a slide through insertions and reordering; a clear, unique similarity match can preserve an edited slide. Ambiguous matches, including repeated identical content, receive new identities rather than inheriting another slide's state.
+
+Add `Math` alongside `Markdown` to render `$…$`, `\(…\)`, `$$…$$` and `\[…\]`. Math delimiters and formula text are protected from Markdown parsing, including underscores and LaTeX braces. Math inside inline or fenced code remains code. In JavaScript template literals, use `String.raw` or escape backslashes; external `.md` files do not need that treatment.
+
+Marked is loaded only when selected, after the initial client render. Server rendering and hydration show a lightweight loading message until Markdown has loaded. If the plugin is missing or fails to load, the source remains visible as a fallback. Raw HTML is displayed as text, and links and images with unsafe URL schemes are suppressed. Links allow HTTP(S), `mailto`, `tel`, and relative URLs; images allow HTTP(S) and relative URLs. There is no unsafe-HTML opt-in. Markdown content is rendered as React elements and is refreshed when its source or selected Math plugin changes.
+
+
+### Stable slide identity
+
+Add an optional identifier as the first nonblank line of a slide when its identity must survive extensive content changes and reordering:
+
+```md
+<!-- slide-id: experiment -->
+## Experiment
+
+First result.
+
+---
+
+<!-- slide-id: conclusion -->
+## Conclusion
+```
+
+Identifiers are case-sensitive, start with an ASCII letter, and may contain ASCII letters, digits, `.`, `_` and `-`. They are scoped to one `MarkdownSlides` component and are not HTML element IDs. The leading comment is removed from the rendered slide. Only the first leading marker is recognized. Invalid markers are treated as ordinary Markdown; repeated valid identifiers in the same source are treated as unkeyed slides and have no identity guarantee.
+
+Identity matching uses the previously committed source. It preserves a slide's React element, active selection and annotation history when a match is retained. It cannot infer intent reliably for duplicate content, equally similar edits, wholesale replacements without IDs, or slides removed and later re-added; these may get fresh identities. Explicit identifiers also cannot preserve state across a component or presentation unmount. If a slide is removed, the presentation selects a remaining slide using its normal fallback. Markdown does not define Ramis fragments; fragments in adjacent JSX slides keep their state when those JSX slide elements remain mounted.

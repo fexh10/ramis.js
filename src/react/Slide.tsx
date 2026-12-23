@@ -1,7 +1,11 @@
 import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js'
 import { useContext, useEffect, useId, useRef } from 'react'
-import { PluginInstancesContext } from './pluginContext.js'
+import {
+  MarkdownStatusContext,
+  PluginInstancesContext,
+} from './pluginContext.js'
 import type { MathInstance } from '../math/types.js'
+import type { MarkdownInstance } from '../markdown/types.js'
 import type { ReactElement, ReactNode } from 'react'
 import type {
   SlideMetadata,
@@ -17,6 +21,7 @@ import type { PresentationTypography, SlideDefaults } from './slideStyling.js'
 export interface SlideProps
   extends SlideMetadata, PresentationTheme, SlideDefaults {
   children?: ReactNode
+  markdown?: boolean
   className?: string
   typography?: PresentationTypography | null
   autoAnimate?: boolean
@@ -40,6 +45,7 @@ const verticalAlignment = {
 
 export function Slide({
   children,
+  markdown = false,
   title,
   id,
   className,
@@ -60,6 +66,7 @@ export function Slide({
   ...theme
 }: SlideProps): ReactElement {
   const instances = useContext(PluginInstancesContext)
+  const markdownStatus = useContext(MarkdownStatusContext)
   const candidate = [...(instances?.entries() ?? [])].find(
     ([plugin]) => plugin.id === 'math',
   )?.[1]
@@ -70,6 +77,29 @@ export function Slide({
   useEffect(() => {
     math?.refresh()
   }, [math, children])
+  const markdownCandidate = [...(instances?.entries() ?? [])].find(
+    ([plugin]) => plugin.id === 'markdown',
+  )?.[1]
+  const markdownPlugin =
+    markdownCandidate &&
+    'render' in markdownCandidate &&
+    'refresh' in markdownCandidate
+      ? (markdownCandidate as MarkdownInstance)
+      : undefined
+  useEffect(() => {
+    if (markdown) markdownPlugin?.refresh()
+  }, [markdown, markdownPlugin, children, math])
+  const content =
+    markdown && typeof children === 'string'
+      ? (markdownPlugin?.render(children, math) ??
+        (markdownStatus === 'pending' ? (
+          <span role="status">Loading Markdown…</span>
+        ) : (
+          children
+        )))
+      : math
+        ? math.renderChildren(children)
+        : children
   const inherited = useContext(AppearanceContext)
   const defaults = inherited.slideDefaults
   const slideKey = useId()
@@ -167,9 +197,7 @@ export function Slide({
         style={style}
       >
         <AppearanceContext.Provider value={{ ...appearance, source }}>
-          <SlideActivity slideKey={slideKey}>
-            {math ? math.renderChildren(children) : children}
-          </SlideActivity>
+          <SlideActivity slideKey={slideKey}>{content}</SlideActivity>
         </AppearanceContext.Provider>
       </div>
     </section>

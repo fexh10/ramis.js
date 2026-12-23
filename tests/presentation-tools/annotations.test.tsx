@@ -263,3 +263,48 @@ test('a release outside the surface finishes the stroke and toolbar controls wor
   fireEvent.click(button(root, 'Undo annotation'))
   expect(button(root, 'Clear slide annotations')).toBeDisabled()
 })
+
+test('keeps annotations on a reconciled Markdown slide through edits and reordering', async () => {
+  const { Markdown, MarkdownSlides } = await import('../../src/plugins')
+  const join = (...slides: string[]) => slides.join('\n\n---\n\n')
+  const a = '<!-- slide-id: alpha -->\n# Alpha'
+  const b = '<!-- slide-id: beta -->\n# Beta'
+  const c = '<!-- slide-id: gamma -->\n# Gamma'
+  function Deck({ source }: { source: string }) {
+    return (
+      <Presentation plugins={[Markdown]} initialSlide={1}>
+        <MarkdownSlides source={source} />
+      </Presentation>
+    )
+  }
+  const { container, rerender } = render(<Deck source={join(a, b, c)} />)
+  const root = await ready(container)
+  await waitFor(() =>
+    expect(root.querySelector('section.present h1')).toHaveTextContent('Beta'),
+  )
+  const active = root.querySelector('section.present')
+  key(root, 't')
+  key(root, 'p')
+  draw(surfaceOf(root))
+  const undo = button(root, 'Undo annotation')
+  expect(undo).toBeEnabled()
+  rerender(
+    <Deck
+      source={join(c, a, '<!-- slide-id: beta -->\n# New content for beta')}
+    />,
+  )
+  await waitFor(() =>
+    expect(root.querySelector('section.present h1')).toHaveTextContent(
+      'New content for beta',
+    ),
+  )
+  expect(root.querySelector('section.present')).toBe(active)
+  expect(undo).toBeEnabled()
+  key(root, 'ArrowLeft')
+  expect(undo).toBeDisabled()
+  key(root, 'ArrowRight')
+  expect(undo).toBeEnabled()
+  rerender(<Deck source={join(c, a)} />)
+  await waitFor(() => expect(active).not.toBeInTheDocument())
+  expect(undo).toBeDisabled()
+})

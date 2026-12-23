@@ -1,5 +1,5 @@
 import type { RamisPlugin, RamisPluginError } from '../../core/plugins.js'
-import { PluginInstancesContext } from '../pluginContext'
+import { MarkdownStatusContext, PluginInstancesContext } from '../pluginContext'
 import { usePresentationPlugins } from './usePresentationPlugins'
 import {
   usePresentationEngine,
@@ -274,7 +274,7 @@ export function Presentation({
     isReady: state.isReady,
   })
 
-  const pluginInstances = usePresentationPlugins(
+  const { instances: pluginInstances, markdownStatus } = usePresentationPlugins(
     plugins,
     onPluginError,
     engine,
@@ -442,7 +442,9 @@ export function Presentation({
   )
   return (
     <PluginInstancesContext.Provider value={pluginInstances}>
-      {presentation}
+      <MarkdownStatusContext.Provider value={markdownStatus}>
+        {presentation}
+      </MarkdownStatusContext.Provider>
     </PluginInstancesContext.Provider>
   )
 }

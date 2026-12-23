@@ -35,7 +35,7 @@ import type {
   TypographyElementStyle,
   TypographyStyle,
 } from 'ramisjs'
-import { usePlugin } from 'ramisjs/plugins'
+import { Markdown, MarkdownSlides, Math, usePlugin } from 'ramisjs/plugins'
 import type {
   RamisPlugin,
   RamisPluginContext,
@@ -273,3 +273,10 @@ export const invalidBackground: SlideBackground = {
 }
 // @ts-expect-error Theme presets have named keys.
 export const invalidTheme = presentationThemes.unknown
+
+export const MarkdownConsumer = () => (
+  <Presentation plugins={[Markdown, Math]}>
+    <Slide markdown>{'# Markdown'}</Slide>
+    <MarkdownSlides source={'# One\n\n---\n\n# Two'} separator="---" />
+  </Presentation>
+)
