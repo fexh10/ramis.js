@@ -1,7 +1,10 @@
 import { useContext, useEffect } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import type { PresentationStyle } from '../react/appearance.js'
-import { PluginInstancesContext } from '../react/pluginContext.js'
+import {
+  AutoHighlightThemeContext,
+  PluginInstancesContext,
+} from '../react/pluginContext.js'
 import type { HighlightInstance } from './types.js'
 import { codeStyle } from './style.js'
 
@@ -31,6 +34,7 @@ export function Code({
   style,
 }: CodeProps): ReactElement {
   const instances = useContext(PluginInstancesContext)
+  const autoTheme = useContext(AutoHighlightThemeContext)
   const instance = [...(instances?.entries() ?? [])].find(
     ([plugin]) => plugin.id === 'highlight',
   )?.[1] as HighlightInstance | undefined
@@ -51,7 +55,9 @@ export function Code({
   ])
   return (
     <pre
-      data-ramis-code-theme={instance?.theme}
+      data-ramis-code-theme={
+        instance?.theme === 'auto' ? autoTheme : instance?.theme
+      }
       className={className}
       style={codeStyle(instance?.fontSize, {
         width,

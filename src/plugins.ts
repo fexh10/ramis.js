@@ -72,5 +72,5 @@ export function createHighlight(
   }
 }
 
-/** Syntax highlighting with the default languages and dark theme. */
+/** Syntax highlighting with the default languages and automatic theme. */
 export const Highlight = /*#__PURE__*/ createHighlight()

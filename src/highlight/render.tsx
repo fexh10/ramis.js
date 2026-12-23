@@ -1,5 +1,6 @@
 import { Code } from '../highlight/Code.js'
 import { codeStyle } from './style.js'
+import { observeAutoTheme } from './autoTheme.js'
 import type { PresentationStyle } from '../react/appearance.js'
 import { Children, cloneElement, Fragment, isValidElement } from 'react'
 import type { ReactNode } from 'react'
@@ -35,7 +36,10 @@ const languages: Record<
   yaml: () => import('highlight.js/lib/languages/yaml'),
   plaintext: () => import('highlight.js/lib/languages/plaintext'),
 }
-const themes: Record<HighlightTheme, () => Promise<{ default: string }>> = {
+const themes: Record<
+  Exclude<HighlightTheme, 'auto'>,
+  () => Promise<{ default: string }>
+> = {
   github: () => import('highlight.js/styles/github.css?inline'),
   'github-dark': () => import('highlight.js/styles/github-dark.css?inline'),
   'atom-one-dark': () => import('highlight.js/styles/atom-one-dark.css?inline'),
@@ -48,7 +52,7 @@ const themes: Record<HighlightTheme, () => Promise<{ default: string }>> = {
 
 // The supported upstream themes contain only ordinary rules; prefix every selector
 // so two decks can use different themes without touching the application UI.
-function scopedCss(css: string, theme: HighlightTheme) {
+function scopedCss(css: string, theme: Exclude<HighlightTheme, 'auto'>) {
   const scope = `:where([data-ramis-code-theme="${theme}"])`
   return css
     .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -71,8 +75,9 @@ function scopedCss(css: string, theme: HighlightTheme) {
 export async function createHighlightInstance(
   options: HighlightOptions,
 ): Promise<HighlightInstance> {
-  const theme = options.theme ?? 'github-dark'
-  if (!themes[theme]) throw new Error(`Unknown highlight theme: ${theme}`)
+  const theme = options.theme ?? 'auto'
+  if (theme !== 'auto' && !themes[theme])
+    throw new Error(`Unknown highlight theme: ${theme}`)
   const selected = options.languages ?? [
     'javascript',
     'typescript',
@@ -83,8 +88,14 @@ export async function createHighlightInstance(
     'bash',
   ]
   const engine = hljs.newInstance()
-  const [css, definitions] = await Promise.all([
-    themes[theme](),
+  const selectedThemes =
+    theme === 'auto' ? (['github', 'github-dark'] as const) : [theme]
+  const [styles, definitions] = await Promise.all([
+    Promise.all(
+      selectedThemes.map(
+        async (name) => [name, (await themes[name]()).default] as const,
+      ),
+    ),
     Promise.all(
       selected.map(async (name) => {
         if (!languages[name])
@@ -166,7 +177,10 @@ export async function createHighlightInstance(
       </Fragment>
     ))
   }
-  function renderChildren(children: ReactNode): ReactNode {
+  function renderChildren(
+    children: ReactNode,
+    autoTheme: 'github' | 'github-dark' = 'github',
+  ): ReactNode {
     return Children.map(children, (child) => {
       if (
         !isValidElement<{
@@ -194,7 +208,7 @@ export async function createHighlightInstance(
         return cloneElement(
           child,
           {
-            'data-ramis-code-theme': theme,
+            'data-ramis-code-theme': theme === 'auto' ? autoTheme : theme,
             style: codeStyle(options.fontSize, child.props.style),
           } as never,
           cloneElement(
@@ -216,13 +230,14 @@ export async function createHighlightInstance(
       return cloneElement(
         child,
         undefined,
-        renderChildren(child.props.children),
+        renderChildren(child.props.children, autoTheme),
       )
     })
   }
   return {
     theme,
     fontSize: options.fontSize,
+    observeTheme: theme === 'auto' ? observeAutoTheme : undefined,
     renderChildren,
     renderCode,
     initialize(value) {
@@ -230,7 +245,7 @@ export async function createHighlightInstance(
       style = document.createElement('style')
       style.dataset.ramisHighlight = theme
       style.textContent =
-        scopedCss(css.default, theme) +
+        styles.map(([name, css]) => scopedCss(css, name)).join('\n') +
         `
 :where([data-ramis-code-theme]) { box-sizing: border-box; width: 100%; min-width: 0; padding: 1em; border-radius: 0.5em; overflow: auto; text-align: left; font-family: monospace; font-size: var(--ramis-code-font-size, inherit); }
 :where([data-ramis-code-theme] > code.hljs) { display: block; box-sizing: border-box; width: max-content; min-width: 100%; padding: 0; white-space: pre; background: transparent; font-family: inherit; font-size: inherit; }

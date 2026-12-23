@@ -15,6 +15,8 @@ import {
 } from '../src/plugins'
 import { RevealAdapter } from '../src/adapters/RevealAdapter'
 
+const darkHighlight = createHighlight({ theme: 'github-dark' })
+
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
@@ -39,7 +41,7 @@ test('highlights JSX, Code and Markdown, updates and cleans up per deck', async 
         </Slide>
         <Slide markdown>{'```typescript\nconst y = 2\n```'}</Slide>
       </Presentation>
-      <Presentation plugins={[Highlight]}>
+      <Presentation plugins={[darkHighlight]}>
         <Slide>
           <Code language="javascript">{'const z = 3'}</Code>
         </Slide>
@@ -84,7 +86,7 @@ test('keeps source safe and renders plain text on server and for unknown languag
   const source = '<img src=x onerror=alert(1)>\nhello'
   expect(
     renderToString(
-      <Presentation plugins={[Highlight]}>
+      <Presentation plugins={[darkHighlight]}>
         <Slide>
           <Code language="javascript">{source}</Code>
         </Slide>
@@ -181,7 +183,7 @@ test('styles all block forms and honors Code sizing overrides', async () => {
           {'```typescript\nconst first = 1\n  const longer = first + 2\n```'}
         </Slide>
       </Presentation>
-      <Presentation plugins={[Highlight]}>
+      <Presentation plugins={[darkHighlight]}>
         <Slide>
           <Code language="javascript">{'let second = 2'}</Code>
         </Slide>
@@ -333,4 +335,66 @@ test('isolates deck font sizes and preserves individual and CSS overrides', asyn
   expect(
     document.querySelector('style[data-ramis-highlight]')!.textContent,
   ).toContain(':where([data-ramis-code-theme])')
+})
+
+test('automatically selects per-slide themes and tracks background changes', async () => {
+  const view = render(
+    <Presentation
+      plugins={[Highlight, Markdown]}
+      presentationTheme={{ background: { color: '#ffffff' } }}
+    >
+      <Slide id="light">
+        <Code language="typescript">{'const a = 1'}</Code>
+      </Slide>
+      <Slide id="dark" background={{ color: '#101820' }}>
+        <pre>
+          <code className="language-typescript">{'const b = 2'}</code>
+        </pre>
+      </Slide>
+      <Slide id="css-dark" style={{ backgroundColor: '#111111' }} markdown>
+        {'```typescript\nconst c = 3\n```'}
+      </Slide>
+    </Presentation>,
+  )
+  const themed = (id: string) => view.container.querySelector(`#${id} pre`)
+  await waitFor(() => {
+    expect(themed('light')).toHaveAttribute('data-ramis-code-theme', 'github')
+    expect(themed('dark')).toHaveAttribute(
+      'data-ramis-code-theme',
+      'github-dark',
+    )
+    expect(themed('css-dark')).toHaveAttribute(
+      'data-ramis-code-theme',
+      'github-dark',
+    )
+  })
+  view.rerender(
+    <Presentation
+      plugins={[Highlight, Markdown]}
+      presentationTheme={{ background: { color: '#000000' } }}
+    >
+      <Slide id="light">
+        <Code language="typescript">{'const a = 1'}</Code>
+      </Slide>
+      <Slide id="dark" background={{ color: '#ffffff' }}>
+        <pre>
+          <code className="language-typescript">{'const b = 2'}</code>
+        </pre>
+      </Slide>
+      <Slide id="css-dark" style={{ backgroundColor: '#ffffff' }} markdown>
+        {'```typescript\nconst c = 3\n```'}
+      </Slide>
+    </Presentation>,
+  )
+  await waitFor(() => {
+    expect(themed('light')).toHaveAttribute(
+      'data-ramis-code-theme',
+      'github-dark',
+    )
+    expect(themed('dark')).toHaveAttribute('data-ramis-code-theme', 'github')
+    expect(themed('css-dark')).toHaveAttribute(
+      'data-ramis-code-theme',
+      'github',
+    )
+  })
 })

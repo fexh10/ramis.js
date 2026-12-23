@@ -12,7 +12,6 @@ import markdownDeck from './markdown-slides.md?raw'
 import type { RamisPlugin } from '../src/plugins'
 
 const Highlight = createHighlight({
-  theme: 'github-dark',
   languages: ['typescript', 'python'],
 })
 
@@ -28,6 +27,7 @@ function DemoSlides() {
   const plugin = usePlugin(DemoPlugin)
   const [expanded, setExpanded] = useState(false)
   const [reordered, setReordered] = useState(false)
+  const [darkCodeSlide, setDarkCodeSlide] = useState(false)
 
   useEffect(() => {
     plugin?.refresh()
@@ -75,6 +75,30 @@ Markdown slides sit alongside React components.
 - Math: \(v = d/t\)
 
 $$E = mc^2$$`}
+      </Slide>
+      <Slide
+        title="Automatic code themes"
+        padding={80}
+        gap={16}
+        background={{ color: darkCodeSlide ? '#172033' : '#f5f7fb' }}
+        style={{ color: darkCodeSlide ? '#fff' : '#172033' }}
+      >
+        <h1>Automatic code themes</h1>
+        <button onClick={() => setDarkCodeSlide(!darkCodeSlide)}>
+          Toggle slide background
+        </button>
+        <Code language="typescript">{`const colors = ['light', 'dark']
+console.log(colors.join(' / '))`}</Code>
+      </Slide>
+      <Slide
+        title="Dark code theme"
+        padding={80}
+        background={{ color: '#172033' }}
+      >
+        <h1>Dark slide</h1>
+        <Code language="python">
+          {'def greet(name):\n    return f"Hello, {name}"'}
+        </Code>
       </Slide>
       <Slide title="Syntax highlighting" align="left" padding={80} gap={16}>
         <h1>Build a release summary</h1>

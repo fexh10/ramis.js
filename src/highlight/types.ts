@@ -19,6 +19,7 @@ export type HighlightLanguage =
   | 'yaml'
   | 'plaintext'
 export type HighlightTheme =
+  | 'auto'
   | 'github'
   | 'github-dark'
   | 'atom-one-dark'
@@ -27,6 +28,7 @@ export type HighlightTheme =
   | 'vs'
   | 'vs2015'
 export interface HighlightOptions {
+  /** Select a code theme, or use 'auto' (the default) for each slide. */
   theme?: HighlightTheme
   languages?: readonly HighlightLanguage[]
   /** Default code font size for this deck; inherits the surrounding slide when omitted. */
@@ -35,7 +37,14 @@ export interface HighlightOptions {
 export interface HighlightInstance extends RamisPluginInstance {
   theme: HighlightTheme
   fontSize?: CSSProperties['fontSize']
-  renderChildren(children: ReactNode): ReactNode
+  observeTheme?(
+    source: HTMLElement,
+    update: (theme: 'github' | 'github-dark') => void,
+  ): () => void
+  renderChildren(
+    children: ReactNode,
+    theme?: 'github' | 'github-dark',
+  ): ReactNode
   renderCode(
     source: string,
     language?: string,

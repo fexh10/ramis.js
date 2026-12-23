@@ -1,6 +1,7 @@
 import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js'
-import { useContext, useEffect, useId, useRef } from 'react'
+import { useContext, useEffect, useId, useRef, useState } from 'react'
 import {
+  AutoHighlightThemeContext,
   MarkdownStatusContext,
   PluginInstancesContext,
 } from './pluginContext.js'
@@ -110,7 +111,10 @@ export function Slide({
       : math
         ? math.renderChildren(children)
         : children
-  const content = highlight ? highlight.renderChildren(rawContent) : rawContent
+  const [autoTheme, setAutoTheme] = useState<'github' | 'github-dark'>('github')
+  const content = highlight
+    ? highlight.renderChildren(rawContent, autoTheme)
+    : rawContent
   const inherited = useContext(AppearanceContext)
   useEffect(() => {
     highlight?.refresh()
@@ -121,10 +125,15 @@ export function Slide({
     math,
     typography,
     inherited.typography,
+    autoTheme,
   ])
   const defaults = inherited.slideDefaults
   const slideKey = useId()
   const source = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (highlight?.theme !== 'auto' || !source.current) return
+    return highlight.observeTheme?.(source.current, setAutoTheme)
+  }, [highlight])
   const resolved = resolveAppearance(
     inherited,
     textAlign === undefined
@@ -218,7 +227,9 @@ export function Slide({
         style={style}
       >
         <AppearanceContext.Provider value={{ ...appearance, source }}>
-          <SlideActivity slideKey={slideKey}>{content}</SlideActivity>
+          <AutoHighlightThemeContext.Provider value={autoTheme}>
+            <SlideActivity slideKey={slideKey}>{content}</SlideActivity>
+          </AutoHighlightThemeContext.Provider>
         </AppearanceContext.Provider>
       </div>
     </section>

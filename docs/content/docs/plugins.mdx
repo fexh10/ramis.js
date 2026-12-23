@@ -218,13 +218,17 @@ To choose a theme and the languages loaded for a deck, create a descriptor outsi
 import { createHighlight } from 'ramisjs/plugins'
 
 const Highlight = createHighlight({
-  theme: 'github-dark',
+  theme: 'github-dark', // optional: defaults to 'auto'
   languages: ['typescript', 'python', 'java'],
   fontSize: '0.9em', // optional deck-wide code size
 })
 ```
 
-Themes are `github-dark` (default), `github`, `atom-one-dark`, `atom-one-light`, `monokai`, `vs`, and `vs2015`. Supported languages are `javascript`, `typescript`, `python`, `java`, `bash`, `json`, `xml`, `css`, `sql`, `rust`, `go`, `c`, `cpp`, `csharp`, `yaml`, and `plaintext`. By default JavaScript, TypeScript, Python, XML, CSS, JSON and Bash are loaded. Highlight.js aliases work for loaded definitions. Unknown or unloaded languages render as plain text; there is no automatic language detection. Themes are scoped to code blocks and independent of the presentation UI theme. Plugin configuration is fixed for the lifetime of a mounted presentation.
+Themes are `auto` (default), `github`, `github-dark`, `atom-one-dark`, `atom-one-light`, `monokai`, `vs`, and `vs2015`. Supported languages are `javascript`, `typescript`, `python`, `java`, `bash`, `json`, `xml`, `css`, `sql`, `rust`, `go`, `c`, `cpp`, `csharp`, `yaml`, and `plaintext`. By default JavaScript, TypeScript, Python, XML, CSS, JSON and Bash are loaded. Highlight.js aliases work for loaded definitions. Unknown or unloaded languages render as plain text; there is no automatic language detection. Themes are scoped to code blocks and independent of the presentation UI theme. Plugin configuration is fixed for the lifetime of a mounted presentation.
+
+With `auto`, each slide independently uses `github` on a light background and `github-dark` on a dark background. Ramis reads the computed slide content and background layers, including inherited slide backgrounds and consumer CSS; changes to slide properties, classes, inline styles, stylesheets and viewport size trigger a fresh reading. An explicit theme always wins. Automatic selection does not use the Ramis UI theme or the system preference as its own color choice.
+
+For semi-transparent solid colors, Ramis composites the slide layers over white before comparing relative luminance (dark below 0.179). Fully transparent or unavailable backgrounds use the light `github` fallback. Gradients, images, video, iframes, and unsupported computed color formats also use that fallback when visible; their pixels are not sampled. An opaque solid slide-content background takes precedence over media behind it. The surrounding Ramis UI shell is excluded from the calculation, so a transparent slide has the same fallback in both UI themes. CSS transitions are rechecked when they finish; changes made only through CSSOM methods such as `insertRule()` are not observed until another refresh trigger. Set an explicit theme for backgrounds where the fallback is unsuitable. During server rendering and initial hydration, code remains plain text until the plugin loads and measures the slide.
 
 Code blocks fill the available width, preserve indentation, and scroll when a line is too long. The theme colors the entire padded container. `Code` accepts `width`, `height`, `padding`, `borderRadius`, and `fontSize` as CSS values (numbers use React's usual pixel units), as well as `className` and `style`. As with the layout components, values in `style` take precedence over the corresponding props. For example:
 

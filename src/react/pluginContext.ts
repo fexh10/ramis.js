@@ -8,3 +8,7 @@ export const PluginInstancesContext = createContext<
 export const MarkdownStatusContext = createContext<
   'pending' | 'unavailable' | 'ready'
 >('unavailable')
+
+export const AutoHighlightThemeContext = createContext<
+  'github' | 'github-dark'
+>('github')
