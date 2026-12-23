@@ -82,3 +82,45 @@ export function createExample() {
 Server rendering and the initial hydration render can use the same fallback because plugin loaders run only after mount. A plugin that supplies its own UI should render through React and keep any imperative renderer inside a dedicated container whose children React does not manage.
 
 Call `invalidate()` after the content change commits, for example in an effect keyed to the rendered content, or after an imperative renderer updates its dedicated container. Ramis coalesces requests in the same turn and refreshes slide discovery, fragment ordering, and layout. Render slide structure with `Slide` and use stable React keys for dynamic slides. For plugins that change their own data after initialization, use React state or an external store to drive the render. `invalidate()` refreshes the deck’s view of committed content.
+
+## Math
+
+Add `Math` to render KaTeX in text passed to a slide:
+
+```tsx
+import { Presentation, Slide } from 'ramisjs'
+import { Math } from 'ramisjs/plugins'
+
+export function Deck() {
+  return (
+    <Presentation plugins={[Math]}>
+      <Slide title="Rates of change">
+        The velocity $v$ is distance over time: \(v = d/t\).
+        <p>$$E = mc^2$$</p>
+        <p>\[a^2 + b^2 = c^2\]</p>
+        <p>{String.raw`$$f(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}$$`}</p>
+      </Slide>
+    </Presentation>
+  )
+}
+```
+
+Inline delimiters are `$…$` and `\(…\)`; display delimiters are `$$…$$` and `\[…\]`. Delimiters must be in the same text node. An escaped delimiter stays as text. Single-dollar openers followed by whitespace or a currency amount such as `$5` are ignored; use `\(…\)` when a numeric expression is ambiguous. Invalid KaTeX remains visible as its original source. Code, preformatted text, textareas and raw HTML are left alone.
+
+JSX treats `{` and `}` as JavaScript syntax, even in text, so expressions such as `\frac{1}{2}` cannot be written directly as JSX text. Use a JavaScript string expression with `String.raw` for formulas with braces or many backslashes, as above. In ordinary JavaScript strings, escape backslashes as `\\`. JSX text can contain backslashes directly. Math can appear directly inside a `Slide`, or inside elements passed as its children; the renderer cannot inspect text generated internally by a custom component. Put the math text in the children passed to that component, or render a `Slide` inside it.
+
+For per-deck macros and display settings, create a stable descriptor outside your component:
+
+```tsx
+import { createMath } from 'ramisjs/plugins'
+
+const MathWithMacros = createMath({
+  macros: { '\\RR': '\\mathbb{R}' },
+  fleqn: true,
+  leqno: false,
+})
+
+// <Presentation plugins={[MathWithMacros]}>…</Presentation>
+```
+
+KaTeX and its local WOFF2 fonts load only when a deck selects Math. Source text is rendered on the server and during hydration; KaTeX output appears after loading. The plugin refreshes slide layout after rendering and when fonts are ready. Macros are scoped to each expression; KaTeX trust is disabled. Change the plugin configuration by remounting the presentation, as with other plugins.

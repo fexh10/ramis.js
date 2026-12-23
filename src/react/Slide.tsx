@@ -1,5 +1,7 @@
 import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js'
-import { useContext, useId, useRef } from 'react'
+import { useContext, useEffect, useId, useRef } from 'react'
+import { PluginInstancesContext } from './pluginContext.js'
+import type { MathInstance } from '../math/types.js'
 import type { ReactElement, ReactNode } from 'react'
 import type {
   SlideMetadata,
@@ -57,6 +59,17 @@ export function Slide({
   backgroundTransition,
   ...theme
 }: SlideProps): ReactElement {
+  const instances = useContext(PluginInstancesContext)
+  const candidate = [...(instances?.entries() ?? [])].find(
+    ([plugin]) => plugin.id === 'math',
+  )?.[1]
+  const math =
+    candidate && 'renderChildren' in candidate && 'refresh' in candidate
+      ? (candidate as MathInstance)
+      : undefined
+  useEffect(() => {
+    math?.refresh()
+  }, [math, children])
   const inherited = useContext(AppearanceContext)
   const defaults = inherited.slideDefaults
   const slideKey = useId()
@@ -154,7 +167,9 @@ export function Slide({
         style={style}
       >
         <AppearanceContext.Provider value={{ ...appearance, source }}>
-          <SlideActivity slideKey={slideKey}>{children}</SlideActivity>
+          <SlideActivity slideKey={slideKey}>
+            {math ? math.renderChildren(children) : children}
+          </SlideActivity>
         </AppearanceContext.Provider>
       </div>
     </section>

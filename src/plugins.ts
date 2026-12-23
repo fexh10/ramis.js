@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import type { RamisPlugin, RamisPluginInstance } from './core/plugins.js'
 import { PluginInstancesContext } from './react/pluginContext.js'
+import type { MathInstance, MathOptions } from './math/types.js'
 
 export type {
   RamisPlugin,
@@ -15,3 +16,21 @@ export function usePlugin<Instance extends RamisPluginInstance>(
 ): Instance | undefined {
   return useContext(PluginInstancesContext)?.get(plugin) as Instance | undefined
 }
+
+export type { MathOptions, MathInstance } from './math/types.js'
+
+/** Create a deck-scoped math plugin with optional KaTeX settings. */
+export function createMath(
+  options: MathOptions = {},
+): RamisPlugin<MathInstance> {
+  return {
+    id: 'math',
+    async load() {
+      const { createMathInstance } = await import('./math/render.js')
+      return createMathInstance(options)
+    },
+  }
+}
+
+/** KaTeX math rendering with default settings. */
+export const Math = /*#__PURE__*/ createMath()

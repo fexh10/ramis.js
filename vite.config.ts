@@ -14,6 +14,7 @@ export default defineConfig({
       include: [
         'src/index.ts',
         'src/plugins.ts',
+        'src/math/types.ts',
         'src/styles.d.ts',
         'src/core/{background,plugins,presentation}.ts',
         'src/react/{appearance,context,presentationThemes,slideStyling}.ts',

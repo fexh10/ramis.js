@@ -86,7 +86,30 @@ async function checkPluginTreeShaking(consumer) {
   const emitted = output.map((chunk) => chunk.fileName)
   assert.ok(emitted.some((name) => name.includes('selected-plugin')))
   assert.ok(emitted.every((name) => !name.includes('unused-plugin')))
-  log('  Vite omitted the unused plugin implementation from the bundle')
+  assert.ok(
+    output.every((chunk) => !chunk.fileName.includes('render-')),
+    'Unused Math renderer was bundled',
+  )
+  log('  Vite omitted unused plugin implementations including Math')
+
+  writeFileSync(
+    entry,
+    `import { Math } from 'ramisjs/plugins'; globalThis.math = Math`,
+  )
+  const mathBuild = await build({
+    root: consumer,
+    configFile: false,
+    logLevel: 'silent',
+    build: {
+      write: false,
+      rolldownOptions: { input: entry, external: ['react'] },
+    },
+  })
+  assert.ok(
+    mathBuild.output.some((chunk) => chunk.fileName.includes('render-')),
+    'Selected Math renderer is missing',
+  )
+  log('  Vite emitted Math in a separate lazy chunk')
 }
 
 function versionOf(modules, name) {
