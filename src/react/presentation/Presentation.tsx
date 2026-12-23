@@ -1,3 +1,6 @@
+import type { RamisPlugin, RamisPluginError } from '../../core/plugins.js'
+import { PluginInstancesContext } from '../pluginContext'
+import { usePresentationPlugins } from './usePresentationPlugins'
 import {
   usePresentationEngine,
   usePresentationEngineEffects,
@@ -79,6 +82,8 @@ export interface PresentationKeyboardShortcuts {
 export interface PresentationProps {
   children: ReactNode
   controls?: ReactNode
+  plugins?: readonly RamisPlugin[]
+  onPluginError?: (failure: RamisPluginError) => void
   aspectRatio?: AspectRatio
   fullPage?: boolean
   initialSlide?: number
@@ -102,6 +107,8 @@ export interface PresentationProps {
 export function Presentation({
   children,
   controls,
+  plugins,
+  onPluginError,
   aspectRatio = '16:9',
   fullPage = false,
   initialSlide = 0,
@@ -267,6 +274,13 @@ export function Presentation({
     isReady: state.isReady,
   })
 
+  const pluginInstances = usePresentationPlugins(
+    plugins,
+    onPluginError,
+    engine,
+    layoutAnnotations,
+  )
+
   useSlideIndicators({
     viewport,
     activeElement,
@@ -315,7 +329,7 @@ export function Presentation({
     ],
   )
 
-  return (
+  const presentation = (
     <PresentationContext.Provider value={value}>
       <div
         ref={root}
@@ -425,5 +439,10 @@ export function Presentation({
         </OverlayContext.Provider>
       </div>
     </PresentationContext.Provider>
+  )
+  return (
+    <PluginInstancesContext.Provider value={pluginInstances}>
+      {presentation}
+    </PluginInstancesContext.Provider>
   )
 }

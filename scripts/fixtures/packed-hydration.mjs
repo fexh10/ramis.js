@@ -4,7 +4,46 @@ import { fileURLToPath } from 'node:url'
 import { argv, execPath, exit, stdout } from 'node:process'
 import { setTimeout } from 'node:timers/promises'
 import { JSDOM } from 'jsdom'
-import React, { createElement as h, StrictMode, useState } from 'react'
+import React, {
+  createElement as h,
+  StrictMode,
+  useEffect,
+  useState,
+} from 'react'
+import { usePlugin } from 'ramisjs/plugins'
+
+let loads = 0
+let disposals = 0
+const plugin = {
+  id: 'packed-fixture',
+  async load() {
+    loads++
+    let context
+    return {
+      message: 'Plugin ready',
+      initialize(value) {
+        context = value
+      },
+      refresh() {
+        context.invalidate()
+      },
+      dispose() {
+        assert.equal(context.signal.aborted, true)
+        disposals++
+      },
+    }
+  },
+}
+
+function PluginStatus() {
+  const instance = usePlugin(plugin)
+  useEffect(() => instance?.refresh(), [instance])
+  return h(
+    'p',
+    { 'data-plugin-status': '' },
+    instance?.message ?? 'Plugin pending',
+  )
+}
 
 function Counter() {
   const [count, setCount] = useState(0)
@@ -51,6 +90,7 @@ function scene(ramis) {
       Presentation,
       {
         fullPage: true,
+        plugins: [plugin],
         showToolbar: false,
         controls: h(Navigation),
         keyboardShortcuts: { next: 'J' },
@@ -80,6 +120,7 @@ function scene(ramis) {
             h(InfoTrigger, { target: 'details' }, 'Open details'),
           ),
           h(DetailPanel, { id: 'details', title: 'Details' }, 'Detail content'),
+          h(PluginStatus),
           h(
             Grid,
             { columns: 2 },
@@ -122,6 +163,7 @@ if (argv.includes('--server')) {
   const ramis = await import('ramisjs')
   const { renderToString } = await import('react-dom/server')
   stdout.write(renderToString(scene(ramis)))
+  assert.equal(loads, 0)
 } else {
   const server = spawnSync(
     execPath,
@@ -137,6 +179,7 @@ if (argv.includes('--server')) {
     'First caption',
     'Second slide content',
     'Active tab content',
+    'Plugin pending',
   ])
     assert.ok(server.stdout.includes(text), `SSR missing "${text}"`)
 
@@ -180,6 +223,7 @@ if (argv.includes('--server')) {
   const act = React.act ?? (await import('react-dom/test-utils')).act
   const container = window.document.getElementById('root')
   const viewport = container.querySelector('.ramis-viewport')
+  const pluginStatus = container.querySelector('[data-plugin-status]')
   const slideContent = container.querySelector('[data-ramis-layout]')
   const layoutColumn = slideContent.querySelector('[data-layout-column]')
   assert.equal(
@@ -227,12 +271,17 @@ if (argv.includes('--server')) {
     })
     for (
       let attempt = 0;
-      navigation.textContent === 'Preparing' && attempt < 50;
+      (navigation.textContent === 'Preparing' ||
+        pluginStatus.textContent === 'Plugin pending') &&
+      attempt < 50;
       attempt++
     )
       await act(() => setTimeout(10))
 
     assert.deepEqual(recoverableErrors, [])
+    assert.equal(loads, 1)
+    assert.equal(container.querySelector('[data-plugin-status]'), pluginStatus)
+    assert.equal(pluginStatus.textContent, 'Plugin ready')
     assert.equal(container.querySelector('.ramis-viewport'), viewport)
     assert.equal(
       viewport.querySelector('.present > [data-ramis-layout]'),
@@ -289,6 +338,7 @@ if (argv.includes('--server')) {
     window.close()
   }
   assert.equal(viewport.hasAttribute('data-ramis-deck'), false)
+  assert.equal(disposals, 1)
   // Reveal 6.0.2 retains a Node interval after destroying the deck.
   exit(0)
 }

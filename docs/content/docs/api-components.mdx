@@ -29,6 +29,8 @@ Import all components from `ramisjs` and load `ramisjs/styles.css` once. Props a
 | presentationTheme | PresentationTheme | — |
 | slideDefaults | SlideDefaults | — |
 | typography | PresentationTypography | — |
+| plugins | readonly RamisPlugin[] | — |
+| onPluginError | (failure: RamisPluginError) => void | — |
 
 `slideNumber={true}` uses `c` (current slide). Use `c/t` for current and total. The `h.v` and `h/v` formats are also accepted, and reduce to a single horizontal number in a Ramis.js deck. `progress` enables the [slide progress control](/docs/navigation#slide-progress), which supports pointer and keyboard navigation.
 

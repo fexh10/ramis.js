@@ -81,5 +81,6 @@ export interface PresentationEngine {
   goTo(index: number): void
   getState(): EngineSnapshot
   subscribe(listener: (state: EngineSnapshot) => void): () => void
+  reconcileContent(): void
   layout(): void
 }

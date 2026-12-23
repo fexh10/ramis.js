@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { argv, env, execPath } from 'node:process'
 import { fileURLToPath, URL } from 'node:url'
+import { build } from 'vite'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const npm = env.npm_execpath
@@ -45,6 +46,47 @@ function checkPackedTargets(files) {
     assert.ok(size > 0, `Missing or empty packed entry point: ${target}`)
   }
   log(`  All ${targets.size} package entry points are present in the archive`)
+}
+
+async function checkPluginTreeShaking(consumer) {
+  const entry = join(consumer, 'plugin-entry.mjs')
+  writeFileSync(
+    entry,
+    `
+    import { usePlugin } from 'ramisjs/plugins'
+    import { selected } from './plugin-descriptors.mjs'
+    globalThis.readPlugin = () => usePlugin(selected)
+  `,
+  )
+  writeFileSync(
+    join(consumer, 'plugin-descriptors.mjs'),
+    `
+    export const selected = { id: 'selected', load: () => import('./selected-plugin.mjs') }
+    export const unused = { id: 'unused', load: () => import('./unused-plugin.mjs') }
+  `,
+  )
+  writeFileSync(
+    join(consumer, 'selected-plugin.mjs'),
+    'export const marker = "selected"',
+  )
+  writeFileSync(
+    join(consumer, 'unused-plugin.mjs'),
+    'export const marker = "unused"',
+  )
+
+  const { output } = await build({
+    root: consumer,
+    configFile: false,
+    logLevel: 'silent',
+    build: {
+      write: false,
+      rolldownOptions: { input: entry, external: ['react'] },
+    },
+  })
+  const emitted = output.map((chunk) => chunk.fileName)
+  assert.ok(emitted.some((name) => name.includes('selected-plugin')))
+  assert.ok(emitted.every((name) => !name.includes('unused-plugin')))
+  log('  Vite omitted the unused plugin implementation from the bundle')
 }
 
 function versionOf(modules, name) {
@@ -222,6 +264,7 @@ try {
         },
       )
       checkConsumer(consumer, types === '18.0.0')
+      if (index === 0) await checkPluginTreeShaking(consumer)
     }
   } else {
     // Keep the default CI check offline using the workspace's locked dependencies.
@@ -253,6 +296,7 @@ try {
         'junction',
       )
     checkConsumer(workspace)
+    await checkPluginTreeShaking(workspace)
   }
 } finally {
   rmSync(workspace, { recursive: true, force: true })

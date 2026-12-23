@@ -35,6 +35,13 @@ import type {
   TypographyElementStyle,
   TypographyStyle,
 } from 'ramisjs'
+import { usePlugin } from 'ramisjs/plugins'
+import type {
+  RamisPlugin,
+  RamisPluginContext,
+  RamisPluginError,
+} from 'ramisjs/plugins'
+import type * as Plugins from 'ramisjs/plugins'
 import 'ramisjs/styles.css'
 
 // @ts-expect-error The package declares only its own stylesheet subpath.
@@ -43,11 +50,50 @@ import 'ramisjs/missing.css'
 // @ts-expect-error The engine adapter contract is private.
 export type { PresentationEngine } from 'ramisjs'
 
+// @ts-expect-error The Reveal adapter is private to Ramis.
+export type { RevealAdapter } from 'ramisjs/plugins'
+
+const fixturePlugin = {
+  id: 'packed-fixture',
+  async load(signal) {
+    signal.throwIfAborted()
+    return {
+      message: 'Hello from a plugin',
+      initialize({ invalidate }: RamisPluginContext) {
+        invalidate()
+      },
+    }
+  },
+} satisfies RamisPlugin
+
+export function PluginsConsumer() {
+  const descriptor = [fixturePlugin] as const
+  const onPluginError = ({ pluginId, error }: RamisPluginError) => {
+    void [pluginId, error]
+  }
+  return (
+    <Presentation plugins={descriptor} onPluginError={onPluginError}>
+      <Slide>
+        <PluginContent />
+      </Slide>
+    </Presentation>
+  )
+}
+
+function PluginContent() {
+  const instance = usePlugin(fixturePlugin)
+  const value: string | undefined = instance?.message
+  // @ts-expect-error The hook preserves only the properties of the actual instance.
+  void instance?.unknownMethod
+  return <p>{value}</p>
+}
+
 type AnyExports<Exports> = {
   [Name in keyof Exports]: 0 extends 1 & Exports[Name] ? Name : never
 }[keyof Exports]
 type ExpectNever<T extends never> = T
 export type PublicValuesAreTyped = ExpectNever<AnyExports<typeof Ramis>>
+export type PluginValuesAreTyped = ExpectNever<AnyExports<typeof Plugins>>
 export type ConfigurationIsTyped = ExpectNever<
   AnyExports<{
     background: SlideBackground

@@ -33,12 +33,16 @@ export default function App() {
 | progress | false | Progress indicator |
 | slideDefaults | — | Shared slide layout, text alignment and background |
 | typography | — | Base and element-specific slide typography |
+| plugins | — | Plugins to load when this presentation mounts |
+| onPluginError | — | Receive plugin lifecycle errors |
 
 Supported transitions are `none`, `fade`, `slide`, `convex`, `concave` and `zoom`. Transition speeds are `default`, `fast` and `slow`. The presentation reduces transition motion when the browser requests reduced motion.
 
 `initialSlide` takes an integer and clamps it to the available range. Changing it, or changing the aspect ratio, reinitializes the engine. Use `goTo` for navigation after startup. See the [complete prop reference](/docs/api-components#presentation).
 
 Use the [slide styling guide](/docs/slide-styling) to set shared defaults, author typography and override individual slides.
+
+See the [plugin guide](/docs/plugins) for the plugin contract and lifecycle.
 
 ## Embedded and full-page sizing
 

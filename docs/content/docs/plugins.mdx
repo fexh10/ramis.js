@@ -1,0 +1,84 @@
+---
+title: Plugins
+description: Define and load presentation-scoped Ramis.js plugins.
+---
+
+Pass plugin descriptors to the `plugins` prop on `Presentation`. A descriptor has a unique `id` and a `load(signal)` function that creates a fresh instance. Use a dynamic import inside `load` to fetch an implementation only when a deck selects it. Export descriptors as plain objects checked with `satisfies RamisPlugin` so bundlers can drop unused exports and their lazy imports.
+
+`ramisjs/plugins` exports `usePlugin` and the types `RamisPlugin`, `RamisPluginInstance`, `RamisPluginContext`, and `RamisPluginError`.
+
+```tsx
+import { useEffect } from 'react'
+import { Fragment, Presentation, Slide } from 'ramisjs'
+import { usePlugin } from 'ramisjs/plugins'
+import type { RamisPlugin } from 'ramisjs/plugins'
+import 'ramisjs/styles.css'
+
+const Example = {
+  id: 'example',
+  async load() {
+    const { createExample } = await import('./example-plugin')
+    return createExample()
+  },
+} satisfies RamisPlugin
+
+function PluginSlide() {
+  const example = usePlugin(Example)
+  useEffect(() => {
+    example?.refresh()
+  }, [example])
+
+  return (
+    <Slide title="Example">
+      {example ? <Fragment>{example.message}</Fragment> : <p>Loading…</p>}
+    </Slide>
+  )
+}
+
+export function Deck() {
+  return (
+    <Presentation
+      plugins={[Example]}
+      onPluginError={({ pluginId, phase, error }) => {
+        console.error(pluginId, phase, error)
+      }}
+    >
+      <PluginSlide />
+    </Presentation>
+  )
+}
+```
+
+```ts
+// example-plugin.ts
+import type { RamisPluginContext } from 'ramisjs/plugins'
+
+export function createExample() {
+  let context: RamisPluginContext | undefined
+
+  return {
+    message: 'Ready',
+    initialize(value: RamisPluginContext) {
+      context = value
+    },
+    refresh() {
+      context?.invalidate()
+    },
+    dispose() {
+      context = undefined
+    },
+  }
+}
+```
+
+## Lifecycle
+
+1. The deck captures its initial plugin list. Ordinary re-renders and engine resets caused by changes to `aspectRatio` or `initialSlide` keep the existing plugin instances. Remount the presentation to change the list.
+2. After hydration or client mount, each selected descriptor loads independently. The deck can become navigable while plugins load. Repeated IDs use the first descriptor and report a registration error for each duplicate.
+3. Ramis calls `initialize({ signal, invalidate })` on each loaded instance. The optional promise must resolve before `usePlugin(descriptor)` returns that instance. Inside the nearest deck, the hook returns `undefined` for absent, pending, or failed plugins. Use the same descriptor object you passed to the deck.
+4. On unmount or failed initialization, Ramis aborts the plugin signal and calls optional `dispose()` once per loaded instance. If a loader resolves after unmount, Ramis disposes the returned instance without initializing it. Cleanup may overlap pending initialization, so forward the signal to cancellable work and check it before acquiring resources or applying async results. A loader that fails before returning an instance owns cleanup of resources it acquired.
+5. The optional `onPluginError` prop receives `{ pluginId, phase, error }` for registration, load, initialization, and disposal failures. Without a handler, Ramis reports them to the console. Other plugins and the deck continue independently.
+
+Server rendering and the initial hydration render can use the same fallback because plugin loaders run only after mount. A plugin that supplies its own UI should render through React and keep any imperative renderer inside a dedicated container whose children React does not manage.
+
+Call `invalidate()` after the content change commits, for example in an effect keyed to the rendered content, or after an imperative renderer updates its dedicated container. Ramis coalesces requests in the same turn and refreshes slide discovery, fragment ordering, and layout. Render slide structure with `Slide` and use stable React keys for dynamic slides. For plugins that change their own data after initialization, use React state or an external store to drive the render. `invalidate()` refreshes the deck’s view of committed content.

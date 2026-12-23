@@ -39,8 +39,15 @@ export class RevealReconciliation {
     mutations: MutationRecord[],
     state: EngineSnapshot,
     progressEnabled: boolean,
-    starting = false,
-    settings?: RevealConfig,
+    {
+      starting = false,
+      settings,
+      contentInvalidated = false,
+    }: {
+      starting?: boolean
+      settings?: RevealConfig
+      contentInvalidated?: boolean
+    } = {},
   ) {
     const deck = this.deck
     const previous = this.slideCollection.slides
@@ -49,7 +56,11 @@ export class RevealReconciliation {
       this.canvas,
       mutations,
     )
-    if (readSlides || starting) this.slideCollection.refreshSlides(this.canvas)
+    if (readSlides || starting || contentInvalidated)
+      this.slideCollection.refreshSlides(this.canvas)
+    if (contentInvalidated)
+      for (const { element } of this.slideCollection.slides)
+        fragmentSlides.add(element)
     const structureChanged =
       this.slideCollection.slides.length !== previous.length ||
       this.slideCollection.slides.some(

@@ -36,6 +36,7 @@ export class RevealAdapter implements PresentationEngine {
       ),
   )
   private backgroundInteractionBlocked = false
+  private contentInvalidated = false
   private lifecycle = new RevealLifecycle(
     this.slideCollection,
     this.reconciliation,
@@ -53,13 +54,17 @@ export class RevealAdapter implements PresentationEngine {
           this.state,
           !!this.settings?.progress,
         ),
-      ready: (records) =>
+      ready: (records) => {
+        const contentInvalidated = this.contentInvalidated
+        this.contentInvalidated = false
         this.reconciliation.reconcile(
           records,
           this.state,
           !!this.settings?.progress,
-          true,
-        ),
+          { starting: true, contentInvalidated },
+        )
+        if (contentInvalidated) this.layout()
+      },
       configureMotion: (matches) =>
         this.configureDeck({ autoAnimate: !matches }),
       flushContent: () => this.flushContent(),
@@ -96,8 +101,7 @@ export class RevealAdapter implements PresentationEngine {
         this.lifecycle.contentObserver.takeRecords(),
         this.state,
         !!this.settings?.progress,
-        false,
-        options,
+        { settings: options },
       )
     else
       this.slideCollection.withSlideQueries(() =>
@@ -263,6 +267,21 @@ export class RevealAdapter implements PresentationEngine {
         this.reconciliation.deck?.slide(index),
       )
   }
+  reconcileContent() {
+    if (this.lifecycle.isDisposed) return
+    if (!this.state.isReady) {
+      this.contentInvalidated = true
+      return
+    }
+    this.reconciliation.reconcile(
+      this.lifecycle.contentObserver?.takeRecords() ?? [],
+      this.state,
+      !!this.settings?.progress,
+      { contentInvalidated: true },
+    )
+    this.layout()
+  }
+
   layout() {
     if (this.state.isReady)
       this.slideCollection.withSlideQueries(() =>
